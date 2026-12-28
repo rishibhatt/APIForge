@@ -8,8 +8,8 @@ export async function generateMetadata({
   params: { id: string };
 }): Promise<Metadata> {
   return createBaseMetadata({
-    title: `Auto-Fix Preview: ${params.id}`,
-    description: `Preview automated fixes for OpenAPI violations in ${params.id}: missing responses, parameters and schema issues, laid out for review before you apply.`,
+    title: "Auto-fix preview",
+    description: "Preview automated fixes for OpenAPI violations: missing responses, parameters and schema issues, laid out for review before you apply.",
     path: `/auto-fix/${params.id}`,
     ogLabel: "Report",
     noindex: true,

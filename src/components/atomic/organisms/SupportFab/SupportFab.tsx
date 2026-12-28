@@ -7,7 +7,6 @@ import { useWorkspaceStore } from "@/store/workspaceStore";
 import styles from "./SupportFab.module.css";
 
 const DISMISS_KEY = "apiforge-support-fab-dismissed";
-const COLLAPSE_SCROLL_Y = 600;
 
 function readDismissed(): boolean {
   try {
@@ -25,7 +24,7 @@ export default function SupportFab() {
 
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState(true);
-  const [collapsed, setCollapsed] = useState(false);
+  const [away, setAway] = useState(false);
 
   useEffect(() => {
     setDismissed(readDismissed());
@@ -33,8 +32,15 @@ export default function SupportFab() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setCollapsed(window.scrollY > COLLAPSE_SCROLL_Y);
-    onScroll();
+    // Reading down moves it out of the text; scrolling back up brings it in. Phones have no margin for it, so it starts away.
+    setAway(window.matchMedia("(max-width: 640px)").matches);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      if (Math.abs(y - last) < 8) return;
+      setAway(y > last);
+      last = y;
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -53,7 +59,7 @@ export default function SupportFab() {
   // While the modal is open the button stays mounted (hidden) so the modal can return focus to it.
 
   return (
-    <div className={`${styles.fab} ${collapsed ? styles.collapsed : ""} ${modalOpen ? styles.hidden : ""}`}>
+    <div className={`${styles.fab} ${away ? styles.away : ""} ${modalOpen ? styles.hidden : ""}`}>
       <button
         type="button"
         className={styles.button}
@@ -64,8 +70,8 @@ export default function SupportFab() {
         <span className={styles.heart} aria-hidden>
           <MaterialIcon name="favorite" size="sm" />
         </span>
-        <span className={styles.text} aria-hidden>
-          <span className={styles.label}>Support APIForge</span>
+        <span className={styles.label} aria-hidden>
+          <span>Support APIForge</span>
         </span>
       </button>
       <button

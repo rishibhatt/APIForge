@@ -1,12 +1,32 @@
 {
   "slug": "api-versioning",
   "term": "API Versioning",
-  "definition": "API Versioning is the practice of managing changes to an API specification across multiple released iterations without breaking existing client integrations.",
+  "definition": "API versioning is how a team changes an API without breaking existing clients, usually by running the old and new behaviour side by side under different version labels.",
   "category": "api-design",
-  "detailedExplanation": "Common strategies include URL path versioning (/v1/users), custom header versioning (X-API-Version: 1), and Accept header content negotiation.",
-  "commonMistakes": ["Changing field types in minor releases", "Deprecating endpoints without deprecation headers"],
-  "relatedTerms": ["API Contract", "REST API", "OpenAPI"],
+  "detailedExplanation": "A version is a promise that an existing client keeps working. You need a new one only for breaking changes, such as a removed field, a changed type or a new required parameter. Additions that old clients can ignore do not need one.\n\nThree places are common for the version label. URL path versioning puts it in the address, as in `/v1/users`. It is visible in logs, easy to try in a browser and simple to route. Header versioning keeps URLs stable but hides the version from anyone reading a link. Media type versioning puts it in the Accept header, which suits APIs that version single resources and is the hardest of the three to test by hand.\n\nRetiring a version is part of the job. [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745) defines a Deprecation response header that says a resource is or will be deprecated. [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594) defines a Sunset header with the date it is expected to stop responding. Together they let client teams find out from their own logs.\n\nAPIForge's score detects path versioning only. A spec with a segment such as `/v1` in at least one path gets the full 10 points. A spec that versions by header gets 1, so read that deduction with your own choice in mind. The [API versioning guide](/guides/api-versioning-best-practices) compares the options in depth.",
+  "commonMistakes": [
+    "Releasing a new version for changes that old clients could safely ignore.",
+    "Changing a field's type inside an existing version.",
+    "Switching off an old version with no Deprecation or Sunset header and no published date."
+  ],
   "relatedToolHref": "/api-score",
   "relatedToolTitle": "Verify Version Prefixes with APIForge",
-  "publishedAt": "2026-09-26"
+  "related": [
+    "api-versioning-best-practices",
+    "api-contract",
+    "rest-api",
+    "api-naming-conventions"
+  ],
+  "faqs": [
+    {
+      "question": "Which API versioning strategy should I use?",
+      "answer": "URL path versioning is the simplest default for a public API because the version is visible in every link and log line. Choose headers if keeping URLs stable matters more to you than easy testing."
+    },
+    {
+      "question": "Do I need a new version to add a field?",
+      "answer": "Usually not. Clients should ignore response fields they do not know. Adding a required request field is different, because calls that worked before will start to fail."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

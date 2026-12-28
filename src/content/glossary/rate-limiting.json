@@ -1,12 +1,32 @@
 {
   "slug": "rate-limiting",
   "term": "Rate Limiting",
-  "definition": "Rate limiting restricts the number of API requests a client can make within a specified time window.",
+  "definition": "Rate limiting caps how many requests a client can send in a period of time, and rejects or delays the rest to protect the API for everyone.",
   "category": "api-security",
-  "detailedExplanation": "APIs enforce rate limits to protect infrastructure capacity and prevent abuse. Standard HTTP responses use 429 Too Many Requests alongside X-RateLimit-Limit, X-RateLimit-Remaining, and Retry-After headers.",
-  "commonMistakes": ["Omitting Retry-After header on 429 responses", "Not documenting rate limits in OpenAPI security schemes"],
-  "relatedTerms": ["API Security", "HTTP Status Code", "API Gateway"],
+  "detailedExplanation": "A rate limit has three parts: who is counted (an API key, a user or an IP address), how many requests they get, and over what period. Sixty requests per minute per IP is a complete limit.\n\nThe way time is counted changes how it feels to use. A fixed window resets on the clock, so a client can send a full quota just before the reset and another just after. A sliding window counts back from now and removes that burst. A token bucket refills at a steady rate and allows short bursts up to its size.\n\nWhen a client goes over, the standard answer is `429 Too Many Requests`, defined in [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585). The response may carry a `Retry-After` header that says how long to wait. Many APIs also send headers with the limit and what remains, though names such as `X-RateLimit-Remaining` are a convention that varies between providers.\n\nGood clients wait for the time in `Retry-After`. If it is missing, they back off for longer after each failure and add a little randomness, so a thousand clients do not all retry in the same second.\n\nDocument the 429 response in your spec like any other. APIForge's own request proxy allows 60 requests per minute per IP and answers 429 past that. The [rate limiting guide](/guides/api-rate-limiting-best-practices) covers algorithms, headers and client behaviour, and [HTTP status codes](/glossary/http-status-code) lists the related codes.",
+  "commonMistakes": [
+    "Returning 429 with no hint about when to try again.",
+    "Retrying straight away after a 429, which keeps the client blocked.",
+    "Leaving the 429 response out of the OpenAPI file, so generated clients do not expect it."
+  ],
   "relatedToolHref": "/api-testing",
   "relatedToolTitle": "Test Rate Limits in APIForge",
-  "publishedAt": "2026-09-26"
+  "related": [
+    "api-rate-limiting-best-practices",
+    "http-status-code",
+    "api-gateway",
+    "idempotency"
+  ],
+  "faqs": [
+    {
+      "question": "What does HTTP 429 mean?",
+      "answer": "It means Too Many Requests. The client has sent more requests than allowed in the current period and should wait before trying again, for as long as the Retry-After header says if one is present."
+    },
+    {
+      "question": "What is the difference between rate limiting and a quota?",
+      "answer": "A rate limit covers a short period and protects the service from bursts. A quota covers a long one, such as a month, and usually follows a pricing plan."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

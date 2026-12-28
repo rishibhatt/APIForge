@@ -9,6 +9,9 @@
   font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
   line-height: 1.15;
   overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.022em;
 }
 
 .path {

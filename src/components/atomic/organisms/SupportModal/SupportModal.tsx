@@ -1,59 +1,26 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
-import btn from "@/components/atomic/atoms/Button/Button.module.css";
-import type { TranslateFn } from "@/context/LanguageContext";
-import { useTabsPill } from "@/hooks/useTabsPill";
+import UpiCard from "@/components/support/UpiCard";
 import { usePresence } from "@/hooks/usePresence";
+import { SUPPORT_PATH } from "@/lib/ai/usage-types";
+import { BUY_ME_A_COFFEE_URL, GITHUB_REPO_URL } from "@/lib/support/links";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import styles from "./SupportModal.module.css";
 
-const UPI_ID = "bhattrishu07-1@oksbi";
-const UPI_PAYEE_NAME = "Rishi Bhatt";
-const UPI_URI = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&cu=INR`;
-const UPI_QR_IMG_URL = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=8&data=${encodeURIComponent(UPI_URI)}`;
-
-const BUY_ME_A_COFFEE_WIDGET_URL = "https://www.buymeacoffee.com/widget/page/bhattrishuu";
-const BUY_ME_A_COFFEE_URL = "https://www.buymeacoffee.com/bhattrishuu";
-
-const GITHUB_REPO_URL = "https://github.com/rishibhatt/APIForge";
-
-const UPI_APPS = ["GPay", "PhonePe", "Paytm", "Cred", "BHIM"];
-
 const FOCUSABLE =
-  'a[href], button:not([disabled]), iframe, input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-type Tab = "bmac" | "upi";
-
-interface SupportModalProps {
-  t: TranslateFn;
-}
-
-export default function SupportModal({ t }: SupportModalProps) {
+export default function SupportModal() {
   const open = useWorkspaceStore((s) => s.supportModalOpen);
   const setOpen = useWorkspaceStore((s) => s.setSupportModalOpen);
-  const [activeTab, setActiveTab] = useState<Tab>("bmac");
-  const [copied, setCopied] = useState(false);
-  const [qrLoaded, setQrLoaded] = useState(false);
-  const [bmacLoaded, setBmacLoaded] = useState(false);
-  const { listRef, pillRef } = useTabsPill(open ? activeTab : "");
   const { mounted, state } = usePresence(open, "--modal-close-dur");
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   const onClose = useCallback(() => setOpen(false), [setOpen]);
-
-  const onCopyUPI = useCallback(async () => {
-    try {
-      await navigator.clipboard?.writeText(UPI_ID);
-    } catch {
-      /* clipboard blocked: the ID stays visible and selectable */
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2500);
-  }, []);
 
   // Lock page scroll while open.
   useEffect(() => {
@@ -103,11 +70,6 @@ export default function SupportModal({ t }: SupportModalProps) {
 
   if (!mounted || typeof document === "undefined") return null;
 
-  const tabs: { id: Tab; label: string; icon: string }[] = [
-    { id: "bmac", label: "Card", icon: "credit_card" },
-    { id: "upi", label: "UPI", icon: "qr_code_2" },
-  ];
-
   return createPortal(
     <div
       className={styles.backdrop}
@@ -126,154 +88,34 @@ export default function SupportModal({ t }: SupportModalProps) {
         aria-describedby="support-modal-desc"
         tabIndex={-1}
       >
-        <header className={styles.header}>
-          <div className={styles.headerText}>
-            <h2 id="support-modal-title" className={styles.title}>
-              Support APIForge
-            </h2>
-            <p id="support-modal-desc" className={styles.subtitle}>
-              APIForge is free and MIT-licensed, and runs on free-tier AI models. Contributions pay
-              for model usage and hosting.
-            </p>
-          </div>
-          <button
-            type="button"
-            className={`${btn.btn} ${btn.ghost} ${btn.md} ${btn.iconOnly} ${styles.close}`}
-            onClick={onClose}
-            aria-label="Close support dialog"
-          >
+        <header className={`dark ${styles.header}`}>
+          <h2 id="support-modal-title" className={styles.title}>
+            Keep the AI free
+          </h2>
+          <p id="support-modal-desc" className={styles.subtitle}>
+            APIForge is open source and runs on free models. What you give pays for model usage and hosting.
+          </p>
+          <button type="button" className={`${styles.close} focusRing`} onClick={onClose} aria-label="Close support dialog">
             <MaterialIcon name="close" size="sm" />
           </button>
         </header>
 
-        <div ref={listRef} className={`t-tabs ${styles.tabs}`} role="tablist" aria-label="Payment method">
-          <span ref={pillRef} className="t-tabs-pill" aria-hidden />
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              id={`support-tab-${tab.id}`}
-              aria-selected={activeTab === tab.id}
-              aria-controls={`support-panel-${tab.id}`}
-              className={`t-tab ${styles.tab}`}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              <MaterialIcon name={tab.icon} size="xs" />
-              <span>{tab.label}</span>
-            </button>
-          ))}
-        </div>
-
-        <div
-          className={styles.body}
-          role="tabpanel"
-          id={`support-panel-${activeTab}`}
-          aria-labelledby={`support-tab-${activeTab}`}
-        >
-          {activeTab === "bmac" ? (
-            <div className={styles.stack}>
-              <div className={styles.widget}>
-                {!bmacLoaded && (
-                  <div className={styles.loader}>
-                    <span className={styles.spinner} aria-hidden />
-                    <span className={styles.loaderText}>Loading Buy Me a Coffee…</span>
-                  </div>
-                )}
-                <iframe
-                  src={BUY_ME_A_COFFEE_WIDGET_URL}
-                  title="Buy Me a Coffee payment form"
-                  className={`${styles.iframe} ${bmacLoaded ? styles.iframeLoaded : ""}`}
-                  onLoad={() => setBmacLoaded(true)}
-                  allow="payment"
-                  scrolling="no"
-                  frameBorder="0"
-                />
-              </div>
-              <div className={styles.altRow}>
-                <span className={styles.altHint}>Prefer a full page?</span>
-                <a
-                  href={BUY_ME_A_COFFEE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${btn.btn} ${btn.secondary} ${btn.md}`}
-                >
-                  Open Buy Me a Coffee
-                  <MaterialIcon name="open_in_new" size="xs" />
-                </a>
-              </div>
-            </div>
-          ) : (
-            <div className={styles.stack}>
-              <div className={styles.qrRow}>
-                <div className={styles.qr}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={UPI_QR_IMG_URL}
-                    alt={`UPI QR code for ${UPI_ID}`}
-                    className={`${styles.qrImg} ${qrLoaded ? styles.qrImgLoaded : ""}`}
-                    onLoad={() => setQrLoaded(true)}
-                    width={132}
-                    height={132}
-                  />
-                  {!qrLoaded && (
-                    <div className={styles.qrPlaceholder}>
-                      <span className={styles.spinner} aria-hidden />
-                    </div>
-                  )}
-                </div>
-                <div className={styles.qrMeta}>
-                  <h3 className={styles.qrTitle}>Scan with any UPI app</h3>
-                  <p className={styles.qrText}>India only. Pick any amount in your app.</p>
-                  <ul className={styles.apps} aria-label="Supported apps">
-                    {UPI_APPS.map((app) => (
-                      <li key={app}>{app}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className={styles.vpa}>
-                <div className={styles.vpaText}>
-                  <span className={styles.vpaLabel}>UPI ID</span>
-                  <code className={styles.vpaCode}>{UPI_ID}</code>
-                </div>
-                <button
-                  type="button"
-                  className={`${btn.btn} ${btn.secondary} ${btn.sm} ${copied ? styles.copied : ""}`}
-                  onClick={onCopyUPI}
-                  aria-live="polite"
-                >
-                  <MaterialIcon name={copied ? "check" : "content_copy"} size="xs" />
-                  <span>{copied ? "Copied" : "Copy"}</span>
-                </button>
-              </div>
-
-              <a
-                href={UPI_URI}
-                className={`${btn.btn} ${btn.primary} ${btn.md} ${styles.fullWidth}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t("support.openUpiApp")}
-                <MaterialIcon name="open_in_new" size="xs" />
-              </a>
-            </div>
-          )}
+        <div className={styles.body}>
+          <a href={BUY_ME_A_COFFEE_URL} target="_blank" rel="noopener noreferrer" className={`${styles.coffee} focusRing`}>
+            Buy me a coffee
+            <MaterialIcon name="open_in_new" size="xs" />
+          </a>
+          <p className={styles.or}>or pay by UPI</p>
+          <UpiCard />
         </div>
 
         <footer className={styles.footer}>
-          <MaterialIcon name="favorite" size="xs" className={styles.footerIcon} />
-          <p className={styles.footerText}>
-            Can&apos;t contribute money? Code, issues, and stars help too.{" "}
-            <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={styles.footerLink}>
-              Contribute on GitHub
-            </a>
-            {" · "}
-            <a href="/support" className={styles.footerLink}>
-              Why is there an AI limit?
-            </a>
-          </p>
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={styles.footerLink}>
+            Help with code instead
+          </a>
+          <a href={SUPPORT_PATH} className={styles.footerLink}>
+            Why is there an AI limit?
+          </a>
         </footer>
       </div>
     </div>,

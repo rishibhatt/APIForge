@@ -41,7 +41,7 @@ export default function NotFound() {
           <ToolSpecForm id="not-found-spec" />
 
           <div className={styles.actions}>
-            <Link href="/" className={`${btn.btn} ${btn.secondary} ${btn.md}`}>
+            <Link href="/" className={`${btn.btn} ${btn.secondary} ${btn.page}`}>
               <MaterialIcon name="arrow_back" size="xs" />
               Back to the homepage
             </Link>
@@ -49,7 +49,7 @@ export default function NotFound() {
               href={ISSUES_HREF}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${btn.btn} ${btn.ghost} ${btn.md}`}
+              className={`${btn.btn} ${btn.ghost} ${btn.page}`}
             >
               Report a broken link
             </a>

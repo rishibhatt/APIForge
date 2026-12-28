@@ -184,6 +184,10 @@
   --grid-line: transparent;
   --grid-size: 44px;
 
+  /* Arrow for native selects. A data URI cannot read a token; this grey passes 3:1 on both themes. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23857e75' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 10px center;
+
   --radius-xs: 5px;
   --radius-sm: 9px;
   --radius-md: 14px;
@@ -228,7 +232,7 @@
   --font-jetbrains-mono: var(--font-mono);
 
   /* Small label (tabs, panel labels), sentence case. */
-  --label-size: 0.75rem;
+  --label-size: 0.8125rem;
   --label-weight: 500;
   --label-tracking: 0;
 

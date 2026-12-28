@@ -1,54 +1,112 @@
 {
   "slug": "apiforge-vs-spectral",
-  "title": "APIForge vs Spectral: OpenAPI Quality & Linting Comparison",
-  "description": "Compare APIForge's instant visual API quality workbench with Stoplight Spectral CLI linter.",
+  "title": "APIForge vs Spectral: OpenAPI Scoring and Linting Compared",
+  "description": "Spectral lints OpenAPI files in your terminal and CI with rules you can change. APIForge scores a spec in the browser and sends live requests to the API.",
   "competitorName": "Spectral",
-  "heroSubtitle": "Visual API Workbench vs CLI Linter Framework",
-  "verdict": "Spectral is an excellent CLI-first rule engine for custom YAML linter rule sets in CI/CD. APIForge provides an instant visual quality score, interactive CORS-free API testing, automated test generation, and AI schema auto-fixing directly in the browser.",
+  "heroSubtitle": "A browser workspace and a command line linter",
+  "verdict": "Use Spectral when you need a check that runs on every commit, or rules specific to your company. Use APIForge when you want to look at a spec now: paste a link, get a design score from 0 to 100, and send requests to the API in the same tab.\n\nMany teams will want both. We checked the Spectral claims below against its own README and CLI documentation in December 2026.",
   "featuresTable": [
     {
-      "feature": "Interface",
-      "apiforge": "Interactive Web & Workbench UI",
-      "competitor": "Command Line Interface (CLI)",
-      "notes": "APIForge requires zero installation"
+      "feature": "Where it runs",
+      "apiforge": "In the browser, with nothing to install.",
+      "competitor": "In a terminal, in CI, in VS Code, or from JavaScript.",
+      "notes": "Spectral installs through npm, yarn or Docker."
     },
     {
-      "feature": "Quality Scoring",
-      "apiforge": "Deterministic 0-100 Score & Category Breakdown",
-      "competitor": "Rule Pass/Fail Diagnostics Output",
-      "notes": "APIForge categorizes naming, HTTP, versioning, security"
+      "feature": "Custom rules",
+      "apiforge": "No. The seven rules are fixed.",
+      "competitor": "Yes, in YAML, JSON or JavaScript rulesets, with custom functions.",
+      "notes": "Spectral wins if you have a house style guide."
     },
     {
-      "feature": "Live API Testing",
-      "apiforge": "Built-in Zero-CORS Proxy Client",
-      "competitor": "Not Available",
-      "notes": "APIForge executes live requests directly"
+      "feature": "Formats",
+      "apiforge": "Swagger 2.0 and OpenAPI 3.x.",
+      "competitor": "OpenAPI 2.0, 3.0, 3.1 and 3.2, AsyncAPI and Arazzo.",
+      "notes": "Spectral can lint any JSON or YAML file."
     },
     {
-      "feature": "AI Auto-Fix",
-      "apiforge": "Built-in AI Schema Repair",
-      "competitor": "Requires Manual Rule Fixes"
+      "feature": "Result",
+      "apiforge": "A score from 0 to 100 with the routes behind each lost point.",
+      "competitor": "A list of rule results with a severity and a position in the file.",
+      "notes": "APIForge does not report line numbers."
     },
     {
-      "feature": "CI/CD Integration",
-      "apiforge": "Sharable Reports & Web Audits",
-      "competitor": "Native CLI / GitHub Actions"
+      "feature": "Fail a build",
+      "apiforge": "No. There is no CLI or API for CI.",
+      "competitor": "Yes. It exits with an error code at the severity you set.",
+      "notes": ""
+    },
+    {
+      "feature": "Suggested fixes",
+      "apiforge": "A preview of cleaner paths, produced by rules.",
+      "competitor": "Messages that explain each problem.",
+      "notes": "APIForge does not edit your file."
+    },
+    {
+      "feature": "Live requests",
+      "apiforge": "Yes, with a server fallback when CORS blocks the browser.",
+      "competitor": "No. It reads files only.",
+      "notes": ""
+    },
+    {
+      "feature": "Price and license",
+      "apiforge": "Free, MIT.",
+      "competitor": "Free, Apache 2.0.",
+      "notes": "Both are open source."
     }
   ],
   "sections": [
     {
-      "title": "Workflow Differences",
-      "description": "Spectral requires installing Node/npm dependencies and configuring custom ruleset YAML files. APIForge allows pasting any OpenAPI URL or YAML directly into the browser for immediate visual diagnosis, scoring, and testing.",
-      "apiforgeWay": "Paste URL -> Instant 0-100 Quality Audit -> Live CORS Proxy Test",
-      "competitorWay": "npx @stoplight/spectral-cli lint openapi.yaml --ruleset .spectral.yaml"
+      "title": "Checking a spec for the first time",
+      "description": "Spectral needs a ruleset before it does anything. Its README suggests creating a `.spectral.yaml` file that extends the built-in OpenAPI rules, then running `spectral lint` on your file. That takes a few minutes, and the result is a list of findings with their place in the file.\n\nAPIForge needs a link. Paste an OpenAPI or Swagger URL and the score appears with the operations. It suits a spec you do not own, such as a vendor's API you are about to build on, where adding a config file to a repository makes no sense. The [API quality checker](/api-quality-checker) page explains each of the seven rules.",
+      "apiforgeWay": "Paste a URL and read the score",
+      "competitorWay": "Create a ruleset, then run the CLI on a file"
+    },
+    {
+      "title": "Keeping a spec clean over time",
+      "description": "This is where Spectral is the better tool. It runs in Git hooks and CI, its output formats include JUnit, SARIF and GitHub Actions, and the `--fail-severity` option decides which findings stop a merge. A rule that runs on every change is worth more than a score somebody looks at twice a year.\n\nAPIForge has no command line version. You can compare a spec's score before and after a change by hand, and the result is repeatable because no AI is involved in it. That is useful in a design review and is no replacement for a check in CI. The [spec validation guide](/guides/validate-swagger-openapi-spec) shows how to combine the two.",
+      "apiforgeWay": "Manual and repeatable, with no CI integration",
+      "competitorWay": "Runs on every commit and can block a merge"
+    },
+    {
+      "title": "What the rules look at",
+      "description": "Spectral's OpenAPI ruleset checks that a document is well formed and follows good practice, and you can add your own rules for anything the file contains. If your company wants every operation to have an owner tag, Spectral can enforce it.\n\nAPIForge looks at a smaller set of design habits: naming, HTTP semantics, structure, consistency, versioning, error handling and documentation. You cannot change the weights or add a rule. Neither the file's validity nor its security is part of the score, so a spec can score 100 and still have schema mistakes. The [API quality checklist](/guides/api-quality-checklist) lists what to review by hand.",
+      "apiforgeWay": "Seven fixed design rules with set weights",
+      "competitorWay": "Built-in rulesets that you can extend or replace"
+    },
+    {
+      "title": "Going past the file",
+      "description": "A linter reads the description of an API. It cannot tell you whether the API behaves that way. APIForge can send a real request to an operation, then compare the JSON response with the schema and report wrong types, missing fields and fields the spec does not mention. It also builds TypeScript types from the same file.\n\nThat makes the tools good neighbours: Spectral keeps the description tidy, and APIForge shows whether the running API agrees with it. The [response validation guide](/guides/validate-api-response-against-openapi-schema) goes further into the second part.",
+      "apiforgeWay": "Sends requests and checks responses against the schema",
+      "competitorWay": "Reads files and does not call the API"
     }
   ],
   "faqs": [
     {
-      "question": "Can I use both APIForge and Spectral?",
-      "answer": "Yes! Many developers use Spectral in GitHub Actions CI pipelines and use APIForge for interactive exploration, score benchmarking, live API testing, and sharing reports."
+      "question": "Is APIForge a replacement for Spectral?",
+      "answer": "No. APIForge has no CLI, no CI support and no custom rules. It is a quick way to score a spec and try the API in a browser. For checks on every commit, use Spectral."
+    },
+    {
+      "question": "Can I use APIForge and Spectral together?",
+      "answer": "Yes. Run Spectral in CI to enforce your rules, and open the published spec in APIForge to see its design score, send requests and check real responses."
+    },
+    {
+      "question": "Do Spectral and APIForge find the same problems?",
+      "answer": "Partly. Both notice missing descriptions, for example. Spectral also checks that the file is well formed, while APIForge concentrates on path naming, methods, versioning and documented errors."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Spectral README",
+      "url": "https://github.com/stoplightio/spectral",
+      "source": "GitHub"
+    },
+    {
+      "title": "Spectral CLI documentation",
+      "url": "https://github.com/stoplightio/spectral/blob/develop/docs/guides/2-cli.md",
+      "source": "GitHub"
     }
   ],
   "publishedAt": "2026-09-26",
-  "updatedAt": "2026-09-26"
+  "updatedAt": "2026-12-28"
 }

@@ -44,15 +44,15 @@
     },
     {
       "feature": "Code generation",
-      "apiforge": "AI-written TypeScript types and IDE prompts.",
+      "apiforge": "TypeScript types and prompts for AI coding tools, both built from the spec by code.",
       "competitor": "Server stubs and client libraries in many languages.",
-      "notes": "Swagger generators are deterministic. APIForge output needs review."
+      "notes": "Both are deterministic. Swagger covers far more languages."
     },
     {
       "feature": "Test generation",
-      "apiforge": "AI test matrix (valid, invalid, edge) with cURL, fetch, JSON and Postman export.",
+      "apiforge": "No.",
       "competitor": "Not described in the Swagger pages we read.",
-      "notes": ""
+      "notes": "Neither tool writes a test suite for you."
     },
     {
       "feature": "Runs on your machine",
@@ -88,8 +88,8 @@
     },
     {
       "title": "Code and test generation",
-      "description": "Swagger Editor generates server stubs and client libraries in every popular language, according to Swagger. These are deterministic generators: the same spec produces the same code.\n\nAPIForge builds TypeScript types from the schema and writes IDE prompts and example payloads with AI. The AI output is fast to get and still needs a human read. APIForge says its AI features currently run on community free-tier models with strict rate limits, so expect limits on large specs. APIForge does not generate test suites. The [guide to generating test cases from an OpenAPI spec](/guides/generate-test-cases-from-openapi) shows how to derive the cases yourself.",
-      "apiforgeWay": "AI-written types, payloads and tests, to be reviewed",
+      "description": "Swagger Editor generates server stubs and client libraries in every popular language, according to Swagger. These are deterministic generators: the same spec produces the same code.\n\nAPIForge builds TypeScript types and prompts for AI coding tools straight from the schema, with no model involved. Example payloads are written by AI and need a human read. The AI tools run on free models, with a limit of 40 requests per visitor every 5 hours. APIForge does not generate test suites. The [guide to generating test cases from an OpenAPI spec](/guides/generate-test-cases-from-openapi) shows how to derive the cases yourself.",
+      "apiforgeWay": "TypeScript types and prompts from the schema, plus AI-written example payloads",
       "competitorWay": "Deterministic server stubs and client libraries"
     },
     {
@@ -131,5 +131,5 @@
     }
   ],
   "publishedAt": "2026-09-26",
-  "updatedAt": "2026-10-07"
+  "updatedAt": "2026-12-28"
 }

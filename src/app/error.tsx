@@ -37,18 +37,18 @@ export default function ErrorBoundary({
           </p>
 
           <div className={styles.actions}>
-            <button type="button" onClick={reset} className={`${btn.btn} ${btn.primary} ${btn.md}`}>
+            <button type="button" onClick={reset} className={`${btn.btn} ${btn.primary} ${btn.page}`}>
               <MaterialIcon name="refresh" size="xs" />
               Try again
             </button>
-            <Link href="/" className={`${btn.btn} ${btn.secondary} ${btn.md}`}>
+            <Link href="/" className={`${btn.btn} ${btn.secondary} ${btn.page}`}>
               Back to the homepage
             </Link>
             <a
               href={ISSUES_HREF}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${btn.btn} ${btn.ghost} ${btn.md}`}
+              className={`${btn.btn} ${btn.ghost} ${btn.page}`}
             >
               Report the problem
             </a>

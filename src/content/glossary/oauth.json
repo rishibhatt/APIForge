@@ -1,12 +1,36 @@
 {
   "slug": "oauth",
   "term": "OAuth 2.0",
-  "definition": "OAuth 2.0 is an industry-standard authorization framework enabling third-party applications to obtain limited access to user accounts without exposing user credentials.",
+  "definition": "OAuth 2.0 is a framework that lets an app access a user's data on another service with limited permissions, without ever seeing the user's password.",
   "category": "api-security",
-  "detailedExplanation": "OAuth 2.0 defines authorization flows including Authorization Code flow with PKCE, Client Credentials, and Implicit (deprecated) flows. OpenAPI 3.0 supports oauth2 security schemes with authorizationUrl and tokenUrl.",
-  "commonMistakes": ["Using Implicit flow in modern applications", "Not specifying scopes in OpenAPI security declarations"],
-  "relatedTerms": ["Bearer Token", "API Security", "OpenAPI"],
+  "detailedExplanation": "OAuth 2.0 is what happens when an app asks to read your calendar and sends you to your calendar provider to approve it. The app receives an access token that covers only what you agreed to. [RFC 6749](https://www.rfc-editor.org/rfc/rfc6749) defines it.\n\nThe flow depends on who is asking. Authorization Code with PKCE is for apps with a user present, including web, mobile and single-page apps. PKCE, from [RFC 7636](https://www.rfc-editor.org/rfc/rfc7636), ties the approval to the app that started it, so a stolen code is useless. Client Credentials is for one server talking to another with no user involved.\n\nThe Implicit flow is still in older tutorials. The current security advice, [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700), warns that it exposes access tokens to leaks and replay, so new apps should use Authorization Code with PKCE.\n\nOAuth covers authorization, meaning what an app may do. Signing a user in is a different job, handled by OpenID Connect, which adds an ID token on top of OAuth.\n\nIn OpenAPI, declare it under `components.securitySchemes` with type `oauth2`, list the scopes, then name the scopes each operation needs. APIForge does not run the OAuth flow for you. Get a token from your provider and paste it in as a [bearer token](/glossary/bearer-token). Its score does not check security schemes either, so use the [API security guide](/guides/api-security-best-practices) for that review.",
+  "commonMistakes": [
+    "Starting a new app with the Implicit flow.",
+    "Using an access token as proof of who the user is. That is the job of an OpenID Connect ID token.",
+    "Asking for every scope at once, when the app needs only one or two."
+  ],
   "relatedToolHref": "/api-score",
   "relatedToolTitle": "Audit Security Schemes in APIForge",
-  "publishedAt": "2026-09-26"
+  "related": [
+    "bearer-token",
+    "openapi-authentication-example",
+    "api-security-best-practices",
+    "api-gateway"
+  ],
+  "faqs": [
+    {
+      "question": "Is OAuth 2.0 used for login?",
+      "answer": "Not on its own. OAuth 2.0 grants access to resources. Login buttons use OpenID Connect, which adds identity information on top of OAuth 2.0."
+    },
+    {
+      "question": "Which OAuth 2.0 flow should I use?",
+      "answer": "Use Authorization Code with PKCE when a user is present, and Client Credentials when one server calls another."
+    },
+    {
+      "question": "Is OAuth the same as a bearer token?",
+      "answer": "No. OAuth is a way to obtain a token. A bearer token is the kind of token you then send with each request."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

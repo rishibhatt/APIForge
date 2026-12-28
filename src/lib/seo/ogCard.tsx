@@ -185,13 +185,13 @@ export interface RoastOgCardProps {
   verdict?: string;
   /** Shared-report variant: name of the roasted API. */
   apiTitle?: string;
-  /** Shared-report variant: the most repeated offence. */
-  charge?: string;
+  /** Shared-report variant: the two lines under the score. */
+  persona?: string;
+  line?: string;
 }
 
 /** RoastCard, drawn with what Satori supports. */
-function OgRoastCard({ title, score, charge }: { title: string; score: number; charge?: string }) {
-  const [habit = "", count = ""] = charge?.split(", ") ?? [];
+function OgRoastCard({ title, score, persona, line }: { title: string; score: number; persona?: string; line?: string }) {
   const layer: CSSProperties = { position: "absolute", display: "flex", left: 0, width: "304px", justifyContent: "center", textAlign: "center" };
   return (
     <div
@@ -238,14 +238,14 @@ function OgRoastCard({ title, score, charge }: { title: string; score: number; c
         <span>{TIER_LABELS[tierFromScore(score)]}</span>
       </div>
       <div style={{ ...layer, top: "384px", flexDirection: "column", alignItems: "center", gap: "8px", padding: "0 18px", color: PAPER }}>
-        <span style={{ fontFamily: SERIF, fontSize: "32px", fontWeight: 400, lineHeight: 1.06, letterSpacing: "-0.02em", ...BALANCE }}>{habit}</span>
-        <span>{count}</span>
+        <span style={{ fontFamily: SERIF, fontSize: "32px", fontWeight: 400, lineHeight: 1.06, letterSpacing: "-0.02em", ...BALANCE }}>{persona}</span>
+        <span style={BALANCE}>{line}</span>
       </div>
     </div>
   );
 }
 
-export function RoastOgCard({ score, verdict, apiTitle, charge }: RoastOgCardProps) {
+export function RoastOgCard({ score, verdict, apiTitle, persona, line }: RoastOgCardProps) {
   const isReport = typeof score === "number" && Number.isFinite(score);
   const headline = isReport ? clampOgTitle(verdict || "Roasted", 60) : ROAST_DEFAULT_TITLE;
   const sample = EXAMPLE_CARDS[0]!;
@@ -260,10 +260,11 @@ export function RoastOgCard({ score, verdict, apiTitle, charge }: RoastOgCardPro
           <OgRoastCard
             title={clampOgTitle(apiTitle || "Untitled API", 48)}
             score={Math.max(0, Math.min(100, Math.round(score)))}
-            charge={charge}
+            persona={persona}
+            line={line}
           />
         ) : (
-          <OgRoastCard title="Example API" score={sample.score} charge={sample.charge} />
+          <OgRoastCard title="Example API" score={sample.score} persona={sample.persona} line={sample.line} />
         )
       }
     >

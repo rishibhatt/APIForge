@@ -30,7 +30,10 @@ export class AIError extends Error {
 }
 
 export class AIRateLimitError extends AIError {
-  constructor(message: string, options?: { model?: string; provider?: string; cause?: unknown }) {
+  /** Seconds until the provider takes requests again, when it says so. */
+  public retryAfter?: number;
+
+  constructor(message: string, options?: { model?: string; provider?: string; retryAfter?: number; cause?: unknown }) {
     super(message, {
       statusCode: 429,
       code: "RATE_LIMIT_EXCEEDED",
@@ -38,6 +41,7 @@ export class AIRateLimitError extends AIError {
       ...options,
     });
     this.name = "AIRateLimitError";
+    this.retryAfter = options?.retryAfter;
   }
 }
 

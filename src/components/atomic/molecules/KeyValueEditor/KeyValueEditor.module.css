@@ -83,7 +83,7 @@
 }
 
 .hint {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 13px;
   text-transform: lowercase;
   color: var(--color-on-surface-subtle);
@@ -137,7 +137,7 @@
 
 @media (max-width: 767px) {
   .row {
-    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
     grid-template-areas:
       "check key remove"
       ". value value";
@@ -147,7 +147,7 @@
 
   .check {
     grid-area: check;
-    height: 40px;
+    height: 44px;
   }
 
   .keyCell {
@@ -164,14 +164,14 @@
   }
 
   .input {
-    height: 40px;
+    height: 44px;
     font-size: 16px;
     border-color: var(--color-field-border);
     background: var(--color-field-bg);
   }
 
   .removeSpacer {
-    width: 40px;
+    width: 44px;
   }
 }
 

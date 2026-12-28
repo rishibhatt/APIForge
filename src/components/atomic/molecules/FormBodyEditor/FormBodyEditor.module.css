@@ -89,7 +89,7 @@
 }
 
 .hint {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 13px;
   text-transform: lowercase;
   color: var(--color-on-surface-subtle);
@@ -176,7 +176,7 @@
 
 @media (max-width: 767px) {
   .row {
-    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
     grid-template-areas:
       "check key actions"
       ". value value";
@@ -186,7 +186,7 @@
 
   .check {
     grid-area: check;
-    height: 40px;
+    height: 44px;
   }
 
   .keyCell {
@@ -203,15 +203,15 @@
   }
 
   .input {
-    height: 40px;
+    height: 44px;
     font-size: 16px;
     border-color: var(--color-field-border);
     background: var(--color-field-bg);
   }
 
   .iconBtn {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
   /* Picker + clear on one line, the full file name wrapped underneath. */

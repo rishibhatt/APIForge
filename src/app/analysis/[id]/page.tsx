@@ -8,8 +8,8 @@ export async function generateMetadata({
   params: { id: string };
 }): Promise<Metadata> {
   return createBaseMetadata({
-    title: `API Quality Analysis: ${params.id}`,
-    description: `Automated OpenAPI quality analysis for ${params.id}: deterministic design-rule checks, schema linting and security findings, with suggested fixes.`,
+    title: "API quality analysis",
+    description: "Automated OpenAPI quality analysis: deterministic design-rule checks, schema linting and security findings, with suggested fixes.",
     path: `/analysis/${params.id}`,
     ogLabel: "Report",
     noindex: true,

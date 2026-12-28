@@ -2,12 +2,14 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getExampleBySlug, getAllExamples } from "@/lib/content/loader";
 import { createExampleMetadata } from "@/lib/seo/metadata";
-import { generateBreadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { generateBreadcrumbJsonLd, generateFaqJsonLd } from "@/lib/seo/jsonld";
 import LandingHeader from "@/components/sections/LandingHeader/LandingHeader";
 import LandingFooter from "@/components/sections/LandingFooter/LandingFooter";
 import ArticleHero from "@/components/content/ArticleHero";
 import ArticleCodeBlock from "@/components/content/ArticleCodeBlock";
 import ArticleCTA from "@/components/content/ArticleCTA";
+import FAQSection from "@/components/content/FAQSection";
+import RelatedArticles, { relatedItemsFor } from "@/components/content/RelatedArticles";
 import ShareButtons from "@/components/content/ShareButtons";
 import RichParagraphs from "@/components/content/RichText";
 import { renderInline } from "@/components/content/ArticleContent";
@@ -46,6 +48,7 @@ export default function ExampleDetailPage({
     { name: "Examples", url: "/examples" },
     { name: example.title, url: `/examples/${example.slug}` },
   ]);
+  const faqJsonLd = generateFaqJsonLd(example.faqs);
 
   return (
     <div className={styles.pageWrap}>
@@ -53,6 +56,12 @@ export default function ExampleDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
       <LandingHeader minimal />
       <ArticleHero
         breadcrumbs={[
@@ -132,6 +141,9 @@ export default function ExampleDetailPage({
           title={example.title}
           url={`https://apiforge.info/examples/${example.slug}`}
         />
+
+        <FAQSection faqs={example.faqs} />
+        <RelatedArticles items={relatedItemsFor(example.related)} />
       </main>
       <LandingFooter />
     </div>

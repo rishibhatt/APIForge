@@ -1,23 +1,40 @@
 {
   "slug": "openapi-error-response-example",
   "title": "OpenAPI RFC 7807 Error Response Schema Example",
-  "description": "Learn how to model RFC 7807 problem details error responses cleanly inside OpenAPI 3.0 specs.",
+  "description": "A reusable problem details error schema for OpenAPI 3.0, based on RFC 7807 and its replacement RFC 9457, with advice on where to reference it.",
   "category": "api-design",
-  "problemStatement": "Inconsistent error payloads force client integrations to write custom, brittle try-catch parsers for every API endpoint.",
+  "problemStatement": "When each endpoint invents its own error body, each client needs its own parser. One returns `error`, another returns `message`, a third returns plain text, and the frontend ends up showing something went wrong for all of them.\n\nA standard shape already exists. RFC 7807 defined problem details for HTTP APIs, and [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) replaced it in 2023 with the same five core members: type, title, status, detail and instance. The media type is `application/problem+json`. The [error handling guide](/guides/rest-api-error-handling) covers how to choose type values that clients can depend on.",
   "badExample": {
     "language": "json",
-    "explanation": "Inconsistent error format returning plain text or non-standard keys.",
+    "explanation": "The text tells a person nothing and gives code nothing stable to test. The number repeats the status without saying which rule failed.",
     "code": "{\n  \"error\": \"something failed\",\n  \"code\": 500\n}"
   },
   "goodExample": {
     "language": "yaml",
-    "explanation": "RFC 7807 compliant reusable OpenAPI problem details component.",
+    "explanation": "The schema lives under `components`, so every operation can point to it. `type` is a stable identifier that client code can compare, `title` names the kind of problem, and `detail` explains this one occurrence. Reference it from each 4xx and 5xx response with the `application/problem+json` media type. You can add your own members, such as a list of invalid fields. The [status code reference](/reference/http-status-codes-reference) helps you pick the code to go with it.",
     "code": "components:\n  schemas:\n    ProblemDetails:\n      type: object\n      required: [type, title, status]\n      properties:\n        type:\n          type: string\n          format: uri\n          example: https://api.example.com/errors/invalid-input\n        title:\n          type: string\n          example: Invalid Input Parameter\n        status:\n          type: integer\n          example: 400\n        detail:\n          type: string\n          example: The provided email address is already registered."
   },
   "apiforgeChecks": [
-    "Evaluates error response declarations across operations",
-    "Ensures 4xx and 5xx status codes are explicitly covered"
+    "Checks that each operation declares a 4xx, 5xx or default response",
+    "Compares a live JSON error with the schema you documented for that status code",
+    "Does not require the problem details format"
+  ],
+  "related": [
+    "rest-api-error-handling",
+    "http-status-codes-reference",
+    "http-status-code",
+    "openapi-response-schema-best-practices"
+  ],
+  "faqs": [
+    {
+      "question": "Is RFC 7807 still current?",
+      "answer": "No. RFC 9457 replaced it in July 2023. The core members and the media type are the same, so error bodies written for RFC 7807 still work."
+    },
+    {
+      "question": "Where do I put a shared error schema in OpenAPI?",
+      "answer": "Under components.schemas, with a shared response under components.responses that uses it. Each operation can then reference the response in one line."
+    }
   ],
   "publishedAt": "2026-09-26",
-  "updatedAt": "2026-09-26"
+  "updatedAt": "2026-12-28"
 }

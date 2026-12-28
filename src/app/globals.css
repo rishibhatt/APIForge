@@ -69,6 +69,17 @@ button {
   cursor: pointer;
 }
 
+/* Touch floor. Zero specificity: a control that sets its own min-height opts out (links inside a sentence). */
+@media (max-width: 767px), (pointer: coarse) {
+  :where(button, select, summary, input:not([type="checkbox"], [type="radio"], [type="file"])) {
+    min-height: 44px;
+  }
+
+  :where(button) {
+    min-width: 44px;
+  }
+}
+
 .srOnly {
   position: absolute;
   width: 1px;

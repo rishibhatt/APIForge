@@ -104,7 +104,7 @@
 
 @media (max-width: 767px) {
   .crumbLink {
-    min-height: 40px;
+    min-height: 44px;
   }
 }
 
@@ -167,8 +167,8 @@
   align-items: center;
   gap: var(--space-2) var(--space-5);
   margin-top: var(--space-1);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   color: var(--color-on-surface-variant);
 }
@@ -222,9 +222,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   font-family: var(--font-body);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -252,7 +252,7 @@
 .btn {
   border-color: var(--color-border-strong);
   color: var(--color-on-surface);
-  background: var(--color-surface-container);
+  background: var(--color-surface-container-lowest);
 }
 
 .btn:hover:not(:disabled) {
@@ -312,7 +312,7 @@
   .btn,
   .btnPrimary,
   .btnGhost {
-    height: 40px;
+    height: 44px;
   }
 
   .actions > * {
@@ -503,8 +503,8 @@
 }
 
 .liveNote {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   color: var(--color-on-surface-variant);
 }
 

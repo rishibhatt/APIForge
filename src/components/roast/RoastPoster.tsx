@@ -3,10 +3,10 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
-import { selectRoastMeme } from "@/lib/roast/memeSelector";
+import { MEME_FOCUS } from "@/lib/roast/memeConfig";
+import { selectRoastMeme, shortenPaths } from "@/lib/roast/memeSelector";
 import type { SanitizedRoastReport } from "@/lib/roast/types";
 import RoastCard from "./RoastCard";
-import { XIcon } from "./ShareComposer";
 import { useRoastShare } from "./useRoastShare";
 import styles from "./RoastPoster.module.css";
 
@@ -15,6 +15,18 @@ export interface RoastPosterProps {
   /** Someone opened a shared link: invite them to beat it. */
   isPublic?: boolean;
   variantNumber?: number;
+  isRoasting?: boolean;
+  /** Absent on shared links. */
+  onRoastAgain?: () => void;
+  onReset?: () => void;
+}
+
+function XIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
 }
 
 interface Clip {
@@ -39,8 +51,8 @@ function RoastText({ text }: { text: string }) {
   );
 }
 
-/** The result: the roast card, with the verdict, the clip and one-tap sharing beside it. */
-export default function RoastPoster({ report, isPublic = false, variantNumber = 1 }: RoastPosterProps) {
+/** The result: the verdict over the roast card and the clip as one row, then one-tap sharing. */
+export default function RoastPoster({ report, isPublic = false, variantNumber = 1, isRoasting, onRoastAgain, onReset }: RoastPosterProps) {
   const { summary } = report;
   const s = useRoastShare(report);
 
@@ -98,22 +110,52 @@ export default function RoastPoster({ report, isPublic = false, variantNumber = 
     setPlaying(true);
   };
 
+  const caption = shortenPaths(clip.caption);
+
   return (
     <section className={`dark ${styles.stage}`} aria-labelledby="roast-verdict">
+      <h1 id="roast-verdict" className={styles.verdict}>
+        {summary.verdict}
+      </h1>
       <div className={styles.card}>
         <RoastCard data={s.card} />
       </div>
+      <figure className={styles.meme}>
+        <figcaption key={caption} className={`${styles.memeCaption} t-stream-w`}>
+          {caption}
+        </figcaption>
+        <div className={styles.screen}>
+          <video
+            ref={videoRef}
+            key={clip.src}
+            className={styles.video}
+            style={{ objectPosition: `center ${MEME_FOCUS[clip.id] ?? "50%"}` }}
+            src={clip.src}
+            muted={muted}
+            autoPlay={playing}
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden
+          />
+          <button type="button" className={styles.play} onClick={togglePlay} aria-label={playing ? "Pause clip" : "Play clip"}>
+            {playing ? null : (
+              <span className={styles.playIcon}>
+                <MaterialIcon name="play_arrow" />
+              </span>
+            )}
+          </button>
+          <button type="button" className={styles.memeBtn} onClick={toggleMute} aria-label={muted ? "Turn sound on" : "Mute"}>
+            <MaterialIcon name={muted ? "volume_off" : "volume_up"} size="sm" />
+            {muted ? "Sound on" : null}
+          </button>
+          <button type="button" className={`${styles.memeBtn} ${styles.shuffle}`} onClick={nextClip} aria-label="Another clip" title="Another clip">
+            <MaterialIcon name="shuffle" size="sm" />
+          </button>
+        </div>
+      </figure>
 
       <div className={styles.result}>
-        <h1 id="roast-verdict" className={styles.verdict}>
-          {summary.verdict}
-        </h1>
-        <blockquote className={styles.roast} aria-live="polite">
-          <p key={summary.roast} className="t-stream-w">
-            <RoastText text={summary.roast} />
-          </p>
-        </blockquote>
-
         {isPublic ? (
           <div className={styles.dare}>
             <p>Think your API beats {report.score}?</p>
@@ -127,15 +169,15 @@ export default function RoastPoster({ report, isPublic = false, variantNumber = 
           <button
             type="button"
             className={isPublic ? styles.btn : styles.primary}
-            onClick={() => s.shareX(s.draftFor("roast"))}
+            onClick={s.shareX}
           >
             <XIcon />
             Post on X
           </button>
-          <button type="button" className={styles.btn} onClick={() => s.shareLinkedIn(s.draftFor("dev"))}>
+          <button type="button" className={styles.btn} onClick={s.shareLinkedIn}>
             LinkedIn
           </button>
-          <button type="button" className={styles.btn} onClick={() => s.shareWhatsApp(s.draftFor("roast"))}>
+          <button type="button" className={styles.btn} onClick={s.shareWhatsApp}>
             WhatsApp
           </button>
           <button type="button" className={styles.btn} onClick={s.shareReddit}>
@@ -149,36 +191,42 @@ export default function RoastPoster({ report, isPublic = false, variantNumber = 
             <MaterialIcon name={s.copied === "link" ? "check" : "link"} size="sm" />
             {s.copied === "link" ? "Copied" : "Copy link"}
           </button>
+          {s.canNativeShare ? (
+            <button type="button" className={styles.btn} onClick={s.shareNative}>
+              <MaterialIcon name="ios_share" size="sm" />
+              More
+            </button>
+          ) : null}
         </div>
 
-        <figure className={styles.meme}>
-          <video
-            ref={videoRef}
-            key={clip.src}
-            className={styles.video}
-            src={clip.src}
-            muted={muted}
-            autoPlay={playing}
-            loop
-            playsInline
-            preload="auto"
-            aria-label={`Reaction clip: ${clip.caption}`}
-          />
-          <figcaption className={styles.memeCaption}>{clip.caption}</figcaption>
-          <div className={styles.memeControls}>
-            <button type="button" className={styles.memeBtn} onClick={togglePlay} aria-label={playing ? "Pause clip" : "Play clip"}>
-              <MaterialIcon name={playing ? "pause" : "play_arrow"} size="sm" />
-            </button>
-            <button type="button" className={styles.memeBtn} onClick={toggleMute} aria-label={muted ? "Turn sound on" : "Mute"}>
-              <MaterialIcon name={muted ? "volume_off" : "volume_up"} size="sm" />
-            </button>
-            <button type="button" className={`${styles.memeBtn} ${styles.memeBtnText}`} onClick={nextClip}>
-              <MaterialIcon name="shuffle" size="sm" />
-              <span>Another clip</span>
-            </button>
-          </div>
-        </figure>
+        <blockquote className={styles.roast} aria-live="polite">
+          <p key={summary.roast} className="t-stream-w">
+            <RoastText text={summary.roast} />
+          </p>
+        </blockquote>
+        {summary.model ? <p className={styles.take}>Written by {summary.model}</p> : null}
         {variantNumber > 1 ? <p className={styles.take}>Take {variantNumber}. The score stays rule-based.</p> : null}
+
+        {isPublic ? null : (
+          <div className={styles.next}>
+            <button
+              type="button"
+              onClick={() => s.copy(s.challengeText, { key: "challenge", title: "Challenge copied", description: "Your friend sees your score first, then roasts theirs." })}
+            >
+              {s.copied === "challenge" ? "Challenge copied" : "Dare a friend"}
+            </button>
+            {onRoastAgain ? (
+              <button type="button" onClick={onRoastAgain} disabled={isRoasting} aria-busy={isRoasting}>
+                {isRoasting ? "Rewriting…" : "Roast it again"}
+              </button>
+            ) : null}
+            {onReset ? (
+              <button type="button" onClick={onReset}>
+                Roast another API
+              </button>
+            ) : null}
+          </div>
+        )}
       </div>
     </section>
   );

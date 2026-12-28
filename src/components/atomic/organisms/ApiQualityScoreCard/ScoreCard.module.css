@@ -54,7 +54,7 @@
   min-height: 44px;
   padding: 0 var(--space-3);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   font: 600 0.875rem/1 var(--font-body);
   white-space: nowrap;
   cursor: pointer;

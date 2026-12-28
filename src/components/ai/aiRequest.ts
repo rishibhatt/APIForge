@@ -78,6 +78,12 @@ export async function handleAiErrorResponse(
     return new AiRequestError("rate_limit", "AI limit reached");
   }
 
+  if (code === "AI_TOKEN_LIMIT") {
+    const message = safeMessage(body?.error, "The free AI models have used up their token limit. Try again later.");
+    toast.error("AI token limit reached", { description: message, action: { label: "Why the limit?", href: SUPPORT_PATH }, id: "ai-token-limit" });
+    return new AiRequestError("busy", message);
+  }
+
   if (code === "AI_OFF_TOPIC" || res.status === 422) {
     const message = safeMessage(
       body?.error,

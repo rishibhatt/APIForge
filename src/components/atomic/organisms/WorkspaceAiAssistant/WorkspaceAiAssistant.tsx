@@ -15,10 +15,8 @@ import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
 import SendButton from "@/components/atomic/atoms/SendButton/SendButton";
 import AiLimitBanner from "@/components/ai/AiLimitBanner";
 import AiMarkdown from "@/components/ai/AiMarkdown";
-import ThinkingLine from "@/components/ai/ThinkingLine";
-import ThinkingTrace from "@/components/ai/ThinkingTrace";
+import ThinkingTrace, { type ThinkingStep } from "@/components/ai/ThinkingTrace";
 import AiOrb from "@/components/ai/AiOrb";
-import ElapsedTime from "@/components/ai/ElapsedTime";
 import { copyWithToast } from "@/components/ai/clipboard";
 import {
   AiRequestError,
@@ -26,9 +24,8 @@ import {
   handleAiThrown,
   isAbortError,
 } from "@/components/ai/aiRequest";
-import { useProgressStatus } from "@/components/ai/useProgressStatus";
 import { reportAiHeaders, useAiUsage } from "@/hooks/useAiUsage";
-import { splitReasoning } from "@/lib/ai/output";
+import { modelNameFromHeaders } from "@/lib/groq-token-usage";
 import styles from "./WorkspaceAiAssistant.module.css";
 
 export type { WorkspaceAssistantApiContext } from "@/lib/workspace-assistant-context";
@@ -37,14 +34,27 @@ type ChatMsg = {
   id: string;
   role: "user" | "assistant";
   content: string;
-  /** The model's reasoning before the answer; `ms` is set once the answer starts. */
-  thinking?: { text: string; ms?: number };
+  /** Shown before the answer; `ms` is set once the answer starts. */
+  thinking?: { steps: ThinkingStep[]; ms?: number };
+  model?: string;
   /** What an answer replied to, so it can be asked again. */
   question?: { text: string; kind: AssistantPromptKind };
 };
 
 function id(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+function thinkingSteps({ endpoint, endpointCount, specName }: WorkspaceAssistantApiContext["aiContext"]): ThinkingStep[] {
+  const size = (v: unknown) => (Array.isArray(v) ? v.length : 0);
+  const params = size(endpoint?.params) + size(endpoint?.query);
+  return [
+    { label: `Reading ${endpoint?.method} ${endpoint?.path}`, meta: params ? plural(params, "parameter") : undefined },
+    { label: `Looking through ${specName}`, meta: plural(endpointCount, "endpoint") },
+    { label: "Writing the answer" },
+  ];
 }
 
 interface WorkspaceAiAssistantProps {
@@ -87,10 +97,6 @@ export default function WorkspaceAiAssistant({
     [threads, threadKey],
   );
   const lastId = messages[messages.length - 1]?.id;
-  const lastIsEmptyAssistant =
-    generating && messages[messages.length - 1]?.role === "assistant" &&
-    messages[messages.length - 1]?.content.length === 0;
-
   const scrollToBottom = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -127,14 +133,6 @@ export default function WorkspaceAiAssistant({
   const operationLine =
     apiContext.activeEndpointLine ?? t("workspace.assistant.contextNoOperation");
 
-  const progress = useProgressStatus(lastIsEmptyAssistant, [
-    apiContext.activeEndpointLine
-      ? `Reading the ${apiContext.activeEndpointLine} contract…`
-      : "Reading the API contract…",
-    "Checking the schema…",
-    "Writing the answer…",
-  ]);
-
   const stopGeneration = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
@@ -170,7 +168,7 @@ export default function WorkspaceAiAssistant({
       setThreads((prev) => {
         const list = [...(prev[threadKey] ?? [])];
         list.push({ id: uid, role: "user", content: userQuery });
-        list.push({ id: aid, role: "assistant", content: "", question: { text: userQuery, kind } });
+        list.push({ id: aid, role: "assistant", content: "", question: { text: userQuery, kind }, thinking: { steps: thinkingSteps(apiContext.aiContext) } });
         return { ...prev, [threadKey]: list };
       });
 
@@ -204,6 +202,7 @@ export default function WorkspaceAiAssistant({
           throw await handleAiErrorResponse(res, { onRetry });
         }
 
+        const model = modelNameFromHeaders(res.headers);
         if (!res.body) {
           setError(t("workspace.assistant.aiFailed"));
           rollback();
@@ -214,15 +213,13 @@ export default function WorkspaceAiAssistant({
         const instant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let raw = "";
         let shown = 0;
-        let thoughtMs: number | undefined;
         const paint = () => {
           shown = instant ? raw.length : Math.min(raw.length, shown + Math.max(2, Math.ceil((raw.length - shown) / 14)));
-          const { reasoning, answer } = splitReasoning(raw.slice(0, shown));
-          if (answer !== null) thoughtMs ??= performance.now() - started;
           patchLast((m) => ({
             ...m,
-            content: answer ?? "",
-            thinking: reasoning.trim() ? { text: reasoning.trim(), ms: thoughtMs } : undefined,
+            content: raw.slice(0, shown),
+            model,
+            thinking: m.thinking && { ...m.thinking, ms: m.thinking.ms ?? performance.now() - started },
           }));
         };
         const frame = () => new Promise((r) => setTimeout(r, 24));
@@ -236,7 +233,7 @@ export default function WorkspaceAiAssistant({
               const { done, value } = await reader.read();
               if (done) break;
               raw += dec.decode(value, { stream: true });
-              if (splitReasoning(raw).answer) gotText = true;
+              if (raw) gotText = true;
             }
           } finally {
             reading = false;
@@ -248,7 +245,7 @@ export default function WorkspaceAiAssistant({
           await frame();
         }
         await read;
-        if (!splitReasoning(raw).answer?.trim()) patchLast((m) => ({ ...m, content: t("workspace.assistant.emptyReply") }));
+        if (!raw.trim()) patchLast((m) => ({ ...m, content: t("workspace.assistant.emptyReply"), thinking: undefined }));
       } catch (e) {
         if (isAbortError(e)) {
           patchLast((m) =>
@@ -380,13 +377,8 @@ export default function WorkspaceAiAssistant({
                 <AiOrb size={28} still={!(generating && m.id === lastId)} state={m.content ? "streaming" : "thinking"} className={styles.msgAvatar} />
                 <div className={styles.msgBody}>
                   <span className="srOnly">APIForge Assistant: </span>
-                  {m.thinking ? <ThinkingTrace text={m.thinking.text} ms={m.thinking.ms} /> : null}
-                  {m.thinking && m.content.length === 0 ? null : m.content.length === 0 && generating && m.id === lastId ? (
-                    <p className={styles.progress}>
-                      <ThinkingLine text={progress} />
-                      <ElapsedTime />
-                    </p>
-                  ) : (
+                  {m.thinking ? <ThinkingTrace steps={m.thinking.steps} ms={m.thinking.ms} /> : null}
+                  {m.content.length === 0 ? null : (
                     <>
                       <AiMarkdown source={m.content} streaming={generating && m.id === lastId} />
                       {m.question && !(generating && m.id === lastId) ? (
@@ -410,6 +402,7 @@ export default function WorkspaceAiAssistant({
                               Ask again
                             </button>
                           ) : null}
+                          {m.model ? <span className={styles.model}>Answered by {m.model}</span> : null}
                         </div>
                       ) : null}
                     </>

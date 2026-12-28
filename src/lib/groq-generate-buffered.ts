@@ -19,6 +19,7 @@ export async function generateGroqTextBuffered(
   params: BufferedGroqParams,
 ): Promise<{
   text: string;
+  model: string;
   usedFallback: boolean;
   usage?: GroqTokenUsage;
 }> {
@@ -34,6 +35,7 @@ export async function generateGroqTextBuffered(
 
     return {
       text: res.text,
+      model: res.model,
       usedFallback: res.fallbackUsed,
       usage: res.usage,
     };

@@ -28,7 +28,7 @@
 .endpointsLabel,
 .scoreNote {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: var(--label-weight);
 }
 
@@ -62,7 +62,7 @@
   border: 1px solid;
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -102,7 +102,7 @@
   min-width: 0;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-on-surface);
@@ -119,7 +119,7 @@
   border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-text-accent);
 }
@@ -146,7 +146,7 @@
 .segment > span {
   padding: 3px 10px;
   border-radius: var(--radius-xs);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-on-surface-subtle);
 }
@@ -178,15 +178,15 @@
   border-radius: var(--radius-xs);
   background: var(--color-pill-success-bg);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-pill-success-fg);
 }
 
 .responseMeta {
   min-width: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
   color: var(--color-on-surface-subtle);
 }
 
@@ -195,7 +195,7 @@
   padding: var(--space-3);
   overflow-x: auto;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.65;
   color: var(--color-on-surface);
   background: var(--color-code-editor-bg);
@@ -303,8 +303,8 @@
 }
 
 .pillarValue {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   text-align: right;
   color: var(--color-on-surface);
@@ -318,7 +318,7 @@
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-divider-subtle);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .fixLabel {
@@ -353,13 +353,13 @@
   border-radius: var(--radius-md);
   background: var(--color-code-editor-bg);
   list-style: none;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
 }
 
 .log li {
   display: grid;
-  grid-template-columns: auto 7ch minmax(0, 1fr);
+  grid-template-columns: auto max-content minmax(0, 1fr);
   align-items: center;
   gap: var(--space-2);
 }
@@ -370,8 +370,7 @@
 
 .logVerb {
   display: inline-block;
-  min-width: 76px;
-  margin-right: var(--space-2);
+  min-width: 64px;
   color: var(--color-on-surface-subtle);
 }
 
@@ -406,7 +405,7 @@
 .path {
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-on-surface);

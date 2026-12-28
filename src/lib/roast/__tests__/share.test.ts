@@ -42,13 +42,16 @@ test("an edited, borrowed or foreign token opens nothing", () => {
   process.env.AI_QUOTA_SECRET = "test-secret";
 });
 
-test("the card names the source and the most repeated offence", () => {
+test("the card names the source and who the API is", () => {
   const card = cardOf(report);
   assert.equal(card.title, "Swagger Petstore v1.0.9");
   assert.equal(card.source, "petstore.swagger.io");
-  assert.equal(card.charge, "No success response, 11 times");
+  assert.equal(card.persona, "The Cliffhanger");
+  assert.equal(card.line, "11 endpoints that never say how it ends.");
   assert.equal(card.roast, "POST /pet never says it worked.");
   const clean = cardOf({ ...report, specUrl: undefined, summary: { ...report.summary, topPatterns: [] } });
   assert.equal(clean.source, "Uploaded spec");
-  assert.equal(clean.charge, undefined);
+  assert.equal(clean.persona, "The Teacher's Pet");
+  const once = cardOf({ ...report, summary: { ...report.summary, topPatterns: [{ ...report.summary.topPatterns[0]!, count: 1 }] } });
+  assert.equal(once.line, "1 endpoint that never says how it ends.");
 });

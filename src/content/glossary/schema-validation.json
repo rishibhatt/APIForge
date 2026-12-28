@@ -1,12 +1,32 @@
 {
   "slug": "schema-validation",
   "term": "Schema Validation",
-  "definition": "Schema Validation is the automated process of checking whether a data structure matches a target JSON Schema or OpenAPI data model.",
+  "definition": "Schema validation checks a piece of data against a formal description of its shape and reports wrong types, missing fields and values that are not allowed.",
   "category": "openapi",
-  "detailedExplanation": "Schema validation ensures incoming HTTP request bodies and outgoing server response payloads adhere strictly to expected data types, formats, required fields, and boundary constraints.",
-  "commonMistakes": ["Skipping response payload validation in integration test suites", "Ignoring extra unmodeled properties"],
-  "relatedTerms": ["JSON Schema", "OpenAPI", "API Testing"],
+  "detailedExplanation": "For an HTTP API it happens in two directions. Request validation protects the server: a body that breaks the schema is rejected with a 4xx before any code acts on it. Response validation protects clients: it catches a server returning something other than what its spec promises.\n\nTeams often do the first and skip the second. The result is contract drift, where a field quietly changes from a number to a string and the first person to notice is a user of the frontend.\n\nA schema can only catch what it states. If the `required` array is missing, an empty object passes. If a status is typed as a plain string, any string passes. Tight schemas, with required fields and enums, are what make validation worth running. Validation also checks shape and never meaning. A delivery date in the past is still a valid date.\n\nIt is a different check from validating the spec file. One asks whether the OpenAPI document is well formed. The other asks whether live data matches it. The [spec validation guide](/guides/validate-swagger-openapi-spec) covers the first.\n\nAPIForge validates JSON responses as you test. After each request it reports wrong types, missing required properties and undeclared fields. It is a quick check that samples the first few items of an array and goes up to 8 levels deep, so use a full validator in CI. The [response validation guide](/guides/validate-api-response-against-openapi-schema) shows how to set one up.",
+  "commonMistakes": [
+    "Validating requests and never checking responses.",
+    "Writing schemas with no required fields, so almost anything passes.",
+    "Expecting a schema to catch business rules, such as an end date before a start date."
+  ],
   "relatedToolHref": "/openapi-validator",
   "relatedToolTitle": "Run Schema Validation Tool",
-  "publishedAt": "2026-09-26"
+  "related": [
+    "json-schema",
+    "validate-api-response-against-openapi-schema",
+    "api-contract",
+    "validate-swagger-openapi-spec"
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between schema validation and OpenAPI validation?",
+      "answer": "OpenAPI validation checks that the spec file follows the OpenAPI rules. Schema validation checks real request or response data against a schema inside that file."
+    },
+    {
+      "question": "Should I validate API responses in production?",
+      "answer": "Validate them in tests and staging first. In production, checking a sample and logging mismatches finds drift without turning a small difference into an outage."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

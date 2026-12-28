@@ -16,10 +16,11 @@
     "Keeping session state on the server between requests, which breaks the stateless constraint and makes scaling harder.",
     "Calling any JSON-over-HTTP API REST. An API that sends every call to one endpoint with an action name in the body is RPC-style."
   ],
-  "relatedTerms": [
-    "HTTP Status Code",
-    "API Contract",
-    "Idempotency"
+  "related": [
+    "http-status-code",
+    "idempotency",
+    "rest-api-design-best-practices",
+    "test-rest-api-without-postman"
   ],
   "relatedToolHref": "/api-score",
   "relatedToolTitle": "Score your REST API design with APIForge",

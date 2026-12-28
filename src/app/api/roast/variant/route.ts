@@ -73,6 +73,7 @@ export async function POST(request: Request) {
     // Try AI generation first for high uniqueness
     const aiContent = await generateAiRoastContent({
       title,
+      memeId: summary.meme?.id,
       variantIndex,
       score: summary.score,
       verdict: summary.verdict,
@@ -97,6 +98,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       roastText: newRoastText,
+      model: aiContent?.model,
       caption: aiContent?.caption,
       characterCount: newRoastText.length,
       variantIndex,

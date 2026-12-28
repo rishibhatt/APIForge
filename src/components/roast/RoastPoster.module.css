@@ -2,12 +2,14 @@
 .stage {
   composes: stage from "./RoastStage.module.css";
   display: grid;
-  gap: var(--space-10) var(--space-12);
-  padding-block: clamp(28px, 5vw, 56px) var(--space-10);
+  justify-items: center;
+  gap: var(--space-8);
+  padding-block: clamp(28px, 3.5vw, 44px) var(--space-10);
 }
 
 .card {
   display: flex;
+  width: 100%;
   justify-content: center;
 }
 
@@ -15,8 +17,9 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-6);
+  text-align: center;
 }
 
 .verdict {
@@ -27,6 +30,7 @@
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--color-on-surface);
+  text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -41,7 +45,7 @@
   font-size: 1.125rem;
   line-height: 1.6;
   color: var(--color-on-surface-muted);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .roast code {
@@ -57,6 +61,7 @@
 .dare {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: var(--space-3) var(--space-4);
 }
@@ -71,6 +76,7 @@
 .share {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-2);
 }
 
@@ -116,7 +122,8 @@
 
 .btn:focus-visible,
 .primary:focus-visible,
-.memeBtn:focus-visible {
+.memeBtn:focus-visible,
+.next button:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -127,85 +134,162 @@
   color: var(--color-on-surface-muted);
 }
 
-/* —— Meme —— */
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-6);
+}
+
+.next button {
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-on-surface);
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.next button:hover {
+  text-decoration-color: currentColor;
+}
+
+.next button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* —— Meme: the caption on paper over a clean clip, so a screenshot of it is ready to post —— */
 .meme {
-  position: relative;
   width: 100%;
-  max-width: 460px;
+  max-width: 620px;
   margin: 0;
-  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: 32px;
+  background: var(--color-on-surface);
+}
+
+.memeCaption {
+  padding: var(--space-5) var(--space-6);
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--color-surface);
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 3 / 2;
   background: #000;
-  outline: 1px solid oklch(1 0 0 / 0.14);
 }
 
 .video {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.memeCaption {
+/* The whole clip is the play button. */
+.play {
   position: absolute;
-  inset: auto 0 0 0;
-  padding: 72px var(--space-4) 60px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
-  color: #ffffff;
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.25;
-  text-wrap: balance;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 0 12px rgba(0, 0, 0, 0.5);
-  pointer-events: none;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
 }
 
-.memeControls {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  left: var(--space-3);
-  display: flex;
-  gap: 6px;
+.playIcon {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-surface);
+  background: var(--color-on-surface);
 }
 
 .memeBtn {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
   display: inline-flex;
+  min-width: 44px;
+  height: 44px;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 36px;
-  height: 36px;
-  padding: 0 8px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--radius-sm);
-  background: rgba(10, 10, 12, 0.62);
-  color: #ffffff;
-  font-size: 13px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
   font-weight: 600;
+  color: #fff;
+  background: rgba(10, 10, 12, 0.6);
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease;
+}
+
+.shuffle {
+  right: auto;
+  left: var(--space-3);
 }
 
 .memeBtn:hover {
-  border-color: var(--color-primary);
-  background: rgba(10, 10, 12, 0.85);
+  background: rgba(10, 10, 12, 0.88);
 }
 
-.memeBtnText {
-  margin-left: auto;
-  padding: 0 12px 0 10px;
+.play:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
 }
 
-@media (min-width: 900px) {
+/* One row: the clip takes the card's height and the rest of the width, so all four edges line up.
+   Not below 1280px: a squarer picture shows the black bars some clips carry. */
+@media (min-width: 1280px) {
   .stage {
     grid-template-columns: 344px minmax(0, 1fr);
   }
+
+  .verdict,
+  .result {
+    grid-column: 1 / -1;
+  }
+
+  .meme {
+    display: flex;
+    max-width: none;
+    flex-direction: column;
+  }
+
+  .screen {
+    flex: 1;
+    aspect-ratio: auto;
+  }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1279px) {
   .stage {
     padding-inline: var(--space-4);
+  }
+
+  /* The clip opens the page here; the score card follows. */
+  .card {
+    order: 1;
   }
 }

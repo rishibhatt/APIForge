@@ -11,7 +11,7 @@ export default function ElapsedTime() {
     return () => clearInterval(id);
   }, []);
   return (
-    <span aria-hidden style={{ fontFamily: "var(--font-mono)", fontVariantNumeric: "tabular-nums" }}>
+    <span aria-hidden className="tabularNums">
       {seconds.toFixed(1)}s
     </span>
   );

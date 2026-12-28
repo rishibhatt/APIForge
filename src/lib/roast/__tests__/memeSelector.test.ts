@@ -4,6 +4,7 @@ import { ROAST_MEME_IDS, type RoastMemeId } from "../memeConfig";
 import {
   generateMemeCaption,
   normalizeCaption,
+  shortenPaths,
   selectRandomRoastMeme,
   selectRoastMeme,
 } from "../memeSelector";
@@ -129,6 +130,14 @@ describe("APIForge Meme Selection Engine — Master Specification Audit", () => 
         `Meme ${memeId} distribution was ${percentage.toFixed(2)}%, outside expected 8-15% fair range!`,
       );
     }
+  });
+
+  it("shortens only paths long enough to bury the joke", () => {
+    assert.strictEqual(
+      shortenPaths("Reading how deep PATCH /v1/activation-data-categories/{category_key}/rows/{code} goes."),
+      "Reading how deep PATCH /…/rows/{code} goes.",
+    );
+    assert.strictEqual(shortenPaths("GET /pet/{petId} with no 2xx, 62/100"), "GET /pet/{petId} with no 2xx, 62/100");
   });
 
   it("Caption De-duplication: Normalizes captions and avoids immediate duplicate captions", () => {

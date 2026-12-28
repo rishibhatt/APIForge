@@ -9,12 +9,13 @@ import {
   isAIRateLimitError,
 } from "./errors";
 import { aiObservability } from "./observability";
-import { ANSWER_START, stripThinking } from "./output";
+import { stripThinking } from "./output";
 import type {
   AIGenerateOptions,
   AIMessage,
   AIResponse,
   AIStreamOptions,
+  AIStreamResponse,
   AITokenUsage,
 } from "./types";
 
@@ -71,6 +72,22 @@ function parseUsage(usage?: ChatCompletionResponse["usage"]): AITokenUsage | und
 
 /** One attempt gives up after this long and the next model is tried. */
 const ATTEMPT_TIMEOUT_MS = 15_000;
+
+/** A prompt above this would use a model's whole token allowance for the minute, so it is never sent. */
+const MAX_PROMPT_CHARS = 26_000;
+
+/** The one error for a chain that ran out: a used-up token allowance wins, with the soonest retry time. */
+function chainError(errors: unknown[]): AIError {
+  const limits = errors.filter((e): e is AIRateLimitError => e instanceof AIRateLimitError);
+  const last = errors[errors.length - 1];
+  if (limits.length > 0) {
+    const waits = limits.flatMap((e) => (e.retryAfter ? [e.retryAfter] : []));
+    return new AIRateLimitError("The AI models are out of tokens", { retryAfter: waits.length ? Math.min(...waits) : undefined, cause: last });
+  }
+  return new AIError(`All AI models failed. Last error: ${getAIErrorMessage(last)}`, { statusCode: 502, code: "ALL_FALLBACKS_EXHAUSTED", cause: last });
+}
+
+const retryAfter = (res: Response) => Number(res.headers.get("retry-after")) || undefined;
 
 const promptChars = (messages: AIMessage[]) => messages.reduce((n, m) => n + m.content.length, 0);
 
@@ -146,7 +163,7 @@ async function callChatEndpoint(
     const statusCode = res.status || (typeof json.error?.code === "number" ? json.error.code : 500);
 
     if (statusCode === 429 || isAIRateLimitError(errorMsg)) {
-      throw new AIRateLimitError(errorMsg, { model, provider: gateway.name });
+      throw new AIRateLimitError(errorMsg, { model, provider: gateway.name, retryAfter: retryAfter(res) });
     }
 
     if (statusCode === 404 || statusCode === 410 || isAIModelUnavailableError(errorMsg)) {
@@ -192,8 +209,9 @@ export async function executeWithFallback(
   }
 
   const messages = normalizeMessages(options);
+  if (promptChars(messages) > MAX_PROMPT_CHARS) throw new AIError("Prompt is over the token budget", { statusCode: 413, code: "PROMPT_TOO_LARGE" });
   const attemptedTargets: string[] = [];
-  let lastError: unknown = null;
+  const errors: unknown[] = [];
   let isFirstAttempt = true;
 
   for (const gateway of gateways) {
@@ -228,7 +246,7 @@ export async function executeWithFallback(
           throw err;
         }
 
-        lastError = err;
+        errors.push(err);
         isFirstAttempt = false;
 
         aiObservability.recordEvent({
@@ -248,10 +266,50 @@ export async function executeWithFallback(
     }
   }
 
-  throw new AIError(
-    `All AI models in fallback chain failed. Last error: ${getAIErrorMessage(lastError)}`,
-    { statusCode: 502, code: "ALL_FALLBACKS_EXHAUSTED", cause: lastError },
-  );
+  throw chainError(errors);
+}
+
+/** Yields answer text from a chat completion stream. The model's private reasoning is never passed on. */
+async function* readAnswer(reader: ReadableStreamDefaultReader<Uint8Array>, onModel: (id: string) => void): AsyncGenerator<string, void> {
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let head = "";
+  let started = false;
+  let cutOff = false;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+
+    for (const line of lines) {
+      if (!line.startsWith("data:")) continue;
+      let data;
+      try {
+        data = JSON.parse(line.slice(5));
+      } catch {
+        continue; // "[DONE]" and malformed lines
+      }
+      if (data?.error) throw new AIProviderError(data.error.message || "The AI stream failed");
+      if (typeof data?.model === "string" && data.model) onModel(data.model);
+      const choice = data?.choices?.[0];
+      if (choice?.finish_reason === "length") cutOff = true;
+      const delta = choice?.delta?.content;
+      if (typeof delta !== "string" || !delta) continue;
+      if (started) {
+        yield delta;
+        continue;
+      }
+      // Some models put a <think> block in the answer itself: hold back until it has closed.
+      head += delta;
+      const text = head.replace(/^\s*<think>[\s\S]*?<\/think>/i, "").trimStart();
+      if (!text || "<think>".startsWith(text.slice(0, 7).toLowerCase())) continue;
+      started = true;
+      yield text;
+    }
+  }
+  if (started && cutOff) yield "\n\nThe answer hit its length limit and stops here. Ask for one part of it to get the rest.";
 }
 
 /**
@@ -259,7 +317,7 @@ export async function executeWithFallback(
  */
 export async function executeStreamWithFallback(
   options: AIStreamOptions,
-): Promise<ReadableStream<Uint8Array>> {
+): Promise<AIStreamResponse> {
   const capability = options.capability ?? "assistant";
   const { primary } = resolveCapabilityConfig(capability);
   const gateways = getPrioritizedGateways();
@@ -272,12 +330,16 @@ export async function executeStreamWithFallback(
   }
 
   const messages = normalizeMessages(options);
-  let lastError: unknown = null;
+  if (promptChars(messages) > MAX_PROMPT_CHARS) throw new AIError("Prompt is over the token budget", { statusCode: 413, code: "PROMPT_TOO_LARGE" });
+  const errors: unknown[] = [];
   let isFirstAttempt = true;
 
   for (const gateway of gateways) {
     for (const model of gateway.models) {
       const isFallback = !isFirstAttempt;
+      // Limits the wait for the first words of the answer, then each gap between chunks.
+      const timeoutCtrl = new AbortController();
+      let timeoutId = setTimeout(() => timeoutCtrl.abort(), ATTEMPT_TIMEOUT_MS);
 
       try {
         const headers: Record<string, string> = {
@@ -294,19 +356,16 @@ export async function executeStreamWithFallback(
           model,
           messages,
           temperature: options.temperature ?? 0.15,
-          ...modelParams(gateway.name, model, options.maxOutputTokens ?? 3072, promptChars(messages), options.reasoning),
+          ...modelParams(gateway.name, model, options.maxOutputTokens ?? 3072, promptChars(messages)),
           stream: true,
         };
 
-        // Covers the wait for the first byte only; a stream that has started may run longer.
-        const timeoutCtrl = new AbortController();
-        const timeoutId = setTimeout(() => timeoutCtrl.abort(), ATTEMPT_TIMEOUT_MS);
         const res = await fetch(`${gateway.baseURL}/chat/completions`, {
           method: "POST",
           headers,
           body: JSON.stringify(body),
           signal: options.signal ? AbortSignal.any([options.signal, timeoutCtrl.signal]) : timeoutCtrl.signal,
-        }).finally(() => clearTimeout(timeoutId));
+        });
 
         if (!res.ok) {
           const errorText = await res.text();
@@ -319,7 +378,7 @@ export async function executeStreamWithFallback(
           }
 
           if (res.status === 429) {
-            throw new AIRateLimitError(errMsg, { model, provider: gateway.name });
+            throw new AIRateLimitError(errMsg, { model, provider: gateway.name, retryAfter: retryAfter(res) });
           }
           if (res.status === 404 || res.status === 410) {
             throw new AIModelUnavailableError(errMsg, { model, provider: gateway.name });
@@ -330,60 +389,36 @@ export async function executeStreamWithFallback(
         const reader = res.body?.getReader();
         if (!reader) throw new AIProviderError("No response body received from AI stream");
 
-        const encoder = new TextEncoder();
-        const decoder = new TextDecoder();
+        // Wait for real answer text before replying, so a model that only reasons falls through to the next one.
+        // "openrouter/free" picks a model itself and names it in the stream.
+        let actualModel = model;
+        const answer = readAnswer(reader, (id) => (actualModel = id));
+        const first = await answer.next();
+        if (first.done) throw new AIProviderError("The model returned an empty answer", { model, provider: gateway.name });
 
+        const encoder = new TextEncoder();
+        let cancelled = false;
         const stream = new ReadableStream<Uint8Array>({
           async start(controller) {
-            let buffer = "";
-            let answered = false;
-            let cutOff = false;
+            const send = (text: string) => {
+              if (cancelled) return;
+              clearTimeout(timeoutId);
+              timeoutId = setTimeout(() => timeoutCtrl.abort(), ATTEMPT_TIMEOUT_MS);
+              controller.enqueue(encoder.encode(text));
+            };
             try {
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-
-                buffer += decoder.decode(value, { stream: true });
-                const lines = buffer.split("\n");
-                buffer = lines.pop() ?? "";
-
-                for (const line of lines) {
-                  const trimmed = line.trim();
-                  if (!trimmed || trimmed.startsWith(":")) continue;
-                  if (trimmed === "data: [DONE]") continue;
-
-                  if (trimmed.startsWith("data: ")) {
-                    try {
-                      const data = JSON.parse(trimmed.slice(6));
-                      const delta = data.choices?.[0]?.delta?.content;
-                      const reasoning = data.choices?.[0]?.delta?.reasoning;
-                      if (options.reasoning && !answered && typeof reasoning === "string" && reasoning) {
-                        controller.enqueue(encoder.encode(reasoning.replaceAll(ANSWER_START, "")));
-                      }
-                      if (data.choices?.[0]?.finish_reason === "length") cutOff = true;
-                      if (delta) {
-                        if (options.reasoning && !answered) controller.enqueue(encoder.encode(ANSWER_START));
-                        answered = true;
-                        controller.enqueue(encoder.encode(delta));
-                        if (options.onChunk) {
-                          options.onChunk(delta);
-                        }
-                      }
-                    } catch {
-                      /* ignore */
-                    }
-                  }
-                }
-              }
-              if (!answered) throw new AIProviderError("The model returned an empty answer");
-              if (cutOff) controller.enqueue(encoder.encode("\n\nThe answer hit its length limit and stops here. Ask for one part of it to get the rest."));
-              controller.close();
-            } catch (streamErr) {
-              controller.error(streamErr);
+              send(first.value);
+              for await (const text of answer) send(text);
+            } catch {
+              send("\n\nThe answer stopped early. Ask again to get the rest.");
+            } finally {
+              clearTimeout(timeoutId);
+              if (!cancelled) controller.close();
             }
           },
           // Client disconnected: stop pulling tokens from the upstream provider.
           cancel(reason) {
+            cancelled = true;
             return reader.cancel(reason).catch(() => undefined);
           },
         });
@@ -392,17 +427,19 @@ export async function executeStreamWithFallback(
           timestamp: new Date().toISOString(),
           requestedCapability: capability,
           requestedModel: primary,
-          actualModel: model,
+          actualModel,
           provider: gateway.name,
           latencyMs: 0,
           success: true,
           fallbackUsed: isFallback,
         });
 
-        return stream;
+        return { stream, model: actualModel, provider: gateway.name };
       } catch (err: unknown) {
+        clearTimeout(timeoutId);
+        timeoutCtrl.abort();
         if (options.signal?.aborted) throw err;
-        lastError = err;
+        errors.push(err);
         isFirstAttempt = false;
 
         aiObservability.recordEvent({
@@ -421,8 +458,5 @@ export async function executeStreamWithFallback(
     }
   }
 
-  throw new AIError(
-    `Streaming failed across all fallback models. Last error: ${getAIErrorMessage(lastError)}`,
-    { statusCode: 502, code: "ALL_STREAM_FALLBACKS_EXHAUSTED", cause: lastError },
-  );
+  throw chainError(errors);
 }

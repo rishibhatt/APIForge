@@ -94,16 +94,15 @@ const GROQ_TOKENS_PER_MINUTE = 8_000;
 const MIN_OUTPUT_TOKENS = 1_024;
 
 /**
- * Request fields each model needs to answer cleanly. Reasoning is kept short, and it stays out of
- * the response unless `showReasoning` asks for it in its own field.
+ * Request fields each model needs to answer cleanly. Reasoning is kept short and out of the response.
  */
-export function modelParams(gateway: string, model: string, maxTokens: number, promptChars: number, showReasoning = false): Record<string, unknown> {
-  if (gateway === "OpenRouter") return { max_tokens: maxTokens, reasoning: { effort: "low", exclude: !showReasoning } };
+export function modelParams(gateway: string, model: string, maxTokens: number, promptChars: number): Record<string, unknown> {
+  if (gateway === "OpenRouter") return { max_tokens: maxTokens, reasoning: { effort: "low", exclude: true } };
   const room = GROQ_TOKENS_PER_MINUTE - Math.ceil(promptChars / 3.5);
   const params: Record<string, unknown> = {
     max_completion_tokens: Math.min(maxTokens, Math.max(room, MIN_OUTPUT_TOKENS)),
   };
-  if (model.startsWith("openai/gpt-oss")) return { ...params, reasoning_effort: "low", include_reasoning: showReasoning };
+  if (model.startsWith("openai/gpt-oss")) return { ...params, reasoning_effort: "low", include_reasoning: false };
   if (model.startsWith("qwen/qwen3")) return { ...params, reasoning_effort: "none" };
   return params;
 }

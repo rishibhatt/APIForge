@@ -10,7 +10,7 @@ import {
   type AiUsageSnapshot,
 } from "./usage-types";
 import { quotaCookieHeader, readQuotaCookie } from "./quota-cookie";
-import { getAIErrorMessage, isAIRateLimitError } from "./errors";
+import { AIError, AIRateLimitError, isAIRateLimitError } from "./errors";
 import {
   consumeRateLimit,
   consumeWindowLimit,
@@ -136,10 +136,18 @@ export function aiUpstreamErrorResponse(
   opts?: { fallbackStatus?: number; hint?: string },
 ): Response {
   if (!req.signal.aborted) refundWindowLimit(aiQuotaKey(req), gate.stamp);
-  const rateLimited = isAIRateLimitError(e);
-  const status = rateLimited ? 429 : (opts?.fallbackStatus ?? 502);
-  const msg = `${getAIErrorMessage(e)}${opts?.hint ?? ""}`;
-  const code: AiErrorCode | undefined =
-    rateLimited || status === 502 ? "AI_UPSTREAM_BUSY" : undefined;
-  return aiErrorResponse(req, status, msg, code);
+  // Provider messages can name the account, so visitors only see these.
+  if (e instanceof AIError && e.code === "PROMPT_TOO_LARGE") {
+    return aiErrorResponse(req, 413, "This operation is too large for the free AI models. Pick a smaller one.", "AI_BAD_INPUT");
+  }
+  if (isAIRateLimitError(e)) {
+    const seconds = e instanceof AIRateLimitError ? e.retryAfter : undefined;
+    const minutes = Math.ceil((seconds ?? 60) / 60);
+    const wait = minutes >= 90 ? `${Math.round(minutes / 60)} hours` : minutes === 1 ? "a minute" : `${minutes} minutes`;
+    const res = aiErrorResponse(req, 429, `The free AI models have used up their token limit. Try again in about ${wait}. This one did not count against your requests.`, "AI_TOKEN_LIMIT");
+    if (seconds) res.headers.set("Retry-After", String(Math.ceil(seconds)));
+    return res;
+  }
+  const status = opts?.fallbackStatus ?? 502;
+  return aiErrorResponse(req, status, `The AI models did not return a usable answer. Try again in a minute.${opts?.hint ?? ""}`, status === 502 ? "AI_UPSTREAM_BUSY" : undefined);
 }

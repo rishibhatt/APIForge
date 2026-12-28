@@ -1,12 +1,32 @@
 {
   "slug": "http-status-code",
   "term": "HTTP Status Code",
-  "definition": "A 3-digit integer issued by a server in response to a client's HTTP request, indicating whether the request succeeded or failed.",
+  "definition": "An HTTP status code is the three-digit number in a response that tells the client whether its request worked and, if it failed, whose problem it is.",
   "category": "api-design",
-  "detailedExplanation": "Status codes fall into 5 categories: 1xx (Informational), 2xx (Success), 3xx (Redirection), 4xx (Client Error), and 5xx (Server Error). Standard OpenAPI specs should explicitly document status codes expected per operation.",
-  "commonMistakes": ["Returning 200 OK for business errors", "Using 500 Internal Server Error for validation failures"],
-  "relatedTerms": ["REST API", "OpenAPI", "API Contract"],
+  "detailedExplanation": "The first digit gives the class. 1xx is informational, 2xx means success, 3xx points somewhere else, 4xx means the client should change the request, and 5xx means the server failed. A client that meets an unknown code can fall back to its class, so an unfamiliar 4xx is treated like a 400.\n\nThat split drives real behaviour. Retry logic waits and retries on 503 but not on 400. Monitoring alerts on 5xx. Caches store a 200. An API that returns `200 OK` with an error in the body defeats all three, because every tool in between believes the call worked.\n\nSome pairs are often mixed up. 401 means the server does not know who you are, and 403 means it knows and the answer is no. 400 covers a request the server cannot process as sent, while 422 fits a well-formed body whose values break a rule. 404 can also hide a resource the caller is not allowed to know about. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110) defines them all, except 429, which comes from RFC 6585.\n\nIn an OpenAPI file, list the codes each operation can return, errors included. APIForge's score gives 10 of its 100 points for this: an operation counts when it declares at least one 4xx, 5xx or default response. The [status code reference](/reference/http-status-codes-reference) lists the common codes, and the [error handling guide](/guides/rest-api-error-handling) shows what to put in the body.",
+  "commonMistakes": [
+    "Returning 200 OK for a failed request, with the error in the body.",
+    "Returning 500 for bad input, which sets off alerts and invites pointless retries.",
+    "Documenting only the 200 response in the OpenAPI file."
+  ],
   "relatedToolHref": "/api-score",
   "relatedToolTitle": "Audit Error Status Codes with APIForge",
-  "publishedAt": "2026-09-26"
+  "related": [
+    "http-status-codes-reference",
+    "rest-api-error-handling",
+    "openapi-error-response-example",
+    "rate-limiting"
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between 401 and 403?",
+      "answer": "A 401 means the request has missing or invalid credentials, so signing in may fix it. A 403 means the server understood who is asking and still refuses."
+    },
+    {
+      "question": "Should validation errors return 400 or 422?",
+      "answer": "Either is defensible. Use 400 for everything if you want one simple rule, or 422 for well-formed bodies with bad values. Choose one, document it and use it on every endpoint."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

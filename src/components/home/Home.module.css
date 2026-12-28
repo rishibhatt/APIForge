@@ -47,6 +47,7 @@
   --radius-sm: 9px;
   --radius-md: 14px;
 
+  --color-divider-subtle: var(--line);
   --color-roast-heat-text: oklch(0.49 0.13 40);
   --color-cta-fill: var(--ink);
   --tabs-bar-bg: var(--paper-2);
@@ -104,6 +105,8 @@
 .h2 { font-size: clamp(32px, 3.6vw, 50px); line-height: 1.08; letter-spacing: -0.026em; }
 
 .textLink {
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 0;
   background: none;
@@ -285,6 +288,7 @@
 .heroCopy {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   width: var(--frame);
   margin-inline: auto;
@@ -382,6 +386,11 @@
 .verdict code { font-size: 0.74em; }
 .verdict footer { margin-top: 18px; color: var(--ink-2); font-size: 14px; }
 
+/* —— Questions —— */
+.faq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(8px, 6vw, 88px); align-items: start; padding-inline: clamp(18px, 3.4vw, 48px); }
+.faqCopy > p { max-width: 26em; margin: 18px 0 0; color: var(--ink-2); font-size: 18px; text-wrap: balance; }
+.faq > :last-child { margin-top: 0; }
+
 /* —— Closing: the hero's landscape again, with the results rising from its edge —— */
 .footer { border-top: 1px solid var(--line); padding-top: 12px; }
 .closing {
@@ -449,10 +458,12 @@
   .panelArt { display: none; }
   .panelGithub { grid-column: 1 / -1; display: flex; align-items: center; min-height: 48px; margin-top: 6px; padding: 0 12px; border-top: 1px solid var(--line); color: var(--ink); font-size: 16px; text-decoration: none; }
   .scoreGrid,
+  .faq,
   .roast { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
+  .faq > :last-child { margin-top: 24px; }
   .results { grid-template-columns: minmax(0, 340px); justify-content: center; }
   .results > ul,
   .results > pre { display: none; }
@@ -471,6 +482,15 @@
 /* The spec field is right below the bar on these screens. */
 @media (max-width: 350px) {
   .navEnd .buttonSmall { display: none; }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .buttonSmall,
+  .buttonQuiet,
+  .navLink { min-height: 44px; }
+
+  .supportLine .textLink { position: relative; }
+  .supportLine .textLink::after { content: ""; position: absolute; inset: -12px 0; }
 }
 
 /* The land drifts slower than the page while the hero leaves. */

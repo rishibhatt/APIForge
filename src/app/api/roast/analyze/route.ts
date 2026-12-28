@@ -131,6 +131,7 @@ export async function POST(request: Request) {
     // AI Roast Enrichment
     const aiContent = await generateAiRoastContent({
       title: apiTitle,
+      memeId: summary.meme?.id,
       score: summary.score,
       verdict: summary.verdict,
       personality: summary.personality || "CONFUSED",
@@ -145,6 +146,7 @@ export async function POST(request: Request) {
         : aiContent.roast;
       if (fullAiRoast) {
         summary.roast = fullAiRoast;
+        summary.model = aiContent.model;
         summary.characterCount = fullAiRoast.length;
       }
       if (aiContent.verdict) {

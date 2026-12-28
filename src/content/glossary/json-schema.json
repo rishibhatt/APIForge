@@ -1,16 +1,37 @@
 {
   "slug": "json-schema",
   "term": "JSON Schema",
-  "definition": "JSON Schema is a vocabulary that allows you to annotate and validate JSON data structures.",
+  "definition": "JSON Schema is a vocabulary for describing the shape of JSON data: which properties exist, their types, which are required and what values are allowed.",
   "category": "openapi",
-  "detailedExplanation": "JSON Schema defines the shape, properties, data types, required fields, and format restrictions of JSON data payloads. OpenAPI 3.1 aligns directly with JSON Schema Draft 2020-12.",
+  "detailedExplanation": "JSON Schema is itself written in JSON. A schema says that `email` is a string, that `id` is required, or that `status` is one of four values. A validator then compares a JSON document with the schema and lists every place where they disagree.\n\nOpenAPI uses it to describe request and response bodies, and the version matters. OpenAPI 3.0 has its own dialect based on an older JSON Schema draft, with extras such as `nullable`. OpenAPI 3.1 schemas are JSON Schema draft 2020-12, so null is written as a type: `type: [string, 'null']`. A schema that uses `nullable` in a 3.1 file is ignored by a strict validator. The [OpenAPI 3.0 vs 3.1 guide](/guides/openapi-3-0-vs-3-1) lists the other differences.\n\nTwo defaults surprise people. Properties are optional unless their names appear in the `required` array. Unknown properties are allowed unless the schema sets `additionalProperties: false`. A schema that omits both accepts an empty object, which means it checks almost nothing.\n\nAPIForge reads the schemas in your spec in two places. It builds TypeScript types from them, and it compares each JSON response with the schema for that status code. The [response schema guide](/guides/openapi-response-schema-best-practices) shows how to write schemas that make both useful.",
   "codeExample": {
-    "language": "json",
-    "code": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"type\": \"object\",\n  \"required\": [\"id\", \"email\"],\n  \"properties\": {\n    \"id\": { \"type\": \"string\" },\n    \"email\": { \"type\": \"string\", \"format\": \"email\" }\n  }\n}"
+    "language": "yaml",
+    "code": "type: object\nrequired: [id, email]\nproperties:\n  id:\n    type: string\n  email:\n    type: string\n    format: email\n  nickname:\n    type: [string, 'null']",
+    "caption": "An OpenAPI 3.1 schema. id and email must be present; nickname may be missing or null."
   },
-  "commonMistakes": ["Confusing JSON Schema keywords with OpenAPI 3.0 keywords", "Omitting required arrays"],
-  "relatedTerms": ["OpenAPI", "Schema Validation", "API Contract"],
+  "commonMistakes": [
+    "Leaving out the `required` array, which makes every property optional.",
+    "Using `nullable: true` in an OpenAPI 3.1 file, where the keyword no longer exists.",
+    "Treating `format: email` as a guarantee. Many validators treat format as a note unless told to enforce it."
+  ],
   "relatedToolHref": "/openapi-validator",
   "relatedToolTitle": "Validate JSON Schemas with APIForge",
-  "publishedAt": "2026-09-26"
+  "related": [
+    "schema-validation",
+    "openapi",
+    "openapi-to-typescript",
+    "openapi-response-schema-best-practices"
+  ],
+  "faqs": [
+    {
+      "question": "Is JSON Schema the same as OpenAPI?",
+      "answer": "No. JSON Schema describes data. OpenAPI describes a whole HTTP API, including paths, methods, parameters and authentication, and uses JSON Schema for the bodies."
+    },
+    {
+      "question": "Which JSON Schema version does OpenAPI 3.1 use?",
+      "answer": "Draft 2020-12. OpenAPI 3.0 uses its own dialect based on an earlier draft, so a schema that is valid in one version can mean something different in the other."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

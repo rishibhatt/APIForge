@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert";
 import { executeStreamWithFallback, executeWithFallback } from "../gateway";
-import { splitReasoning } from "../output";
 import { modelParams } from "../config";
+import { modelName } from "@/lib/groq-token-usage";
 import { applyAiQuotaHeaders, aiUpstreamErrorResponse, consumeAiQuota, peekAiUsage } from "../quota";
 import { resetWindowLimits } from "@/lib/security/rate-limit";
 
@@ -52,13 +52,62 @@ describe("model gateway", () => {
     assert.strictEqual(calls[0]!.body.model, "openai/gpt-oss-20b");
   });
 
-  it("streams the model's reasoning ahead of the answer only when asked", async () => {
-    const sse = (delta: object) => `data: ${JSON.stringify({ choices: [{ delta }] })}\n\n`;
-    globalThis.fetch = (async () =>
-      new Response(sse({ reasoning: "Check the 2xx." }) + sse({ content: "Two " }) + sse({ content: "fields." }) + "data: [DONE]\n\n")) as typeof fetch;
-    const read = async (reasoning?: boolean) => new Response(await executeStreamWithFallback({ prompt: "hi", reasoning })).text();
-    assert.deepStrictEqual(splitReasoning(await read(true)), { reasoning: "Check the 2xx.", answer: "Two fields." });
-    assert.strictEqual(await read(), "Two fields.");
+  const sse = (...events: object[]) => new Response(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join("") + "data: [DONE]\n\n");
+  const delta = (d: object, finish_reason?: string) => ({ choices: [{ delta: d, finish_reason }] });
+  const streams = (...replies: Response[]) => {
+    calls = [];
+    globalThis.fetch = (async (url: string) => (calls.push({ url, body: {} }), replies[calls.length - 1]!)) as typeof fetch;
+    return executeStreamWithFallback({ prompt: "hi" }).then((r) => new Response(r.stream).text());
+  };
+
+  it("never streams reasoning, in its own field or inside the answer", async () => {
+    const text = await streams(sse(delta({ reasoning: "secret" }), delta({ content: "<thi" }), delta({ content: "nk>secret</think>\n" }), delta({ content: "Two " }), delta({ content: "fields." })));
+    assert.strictEqual(text, "Two fields.");
+  });
+
+  it("streams from the next model when one only reasons, sends blanks or fails mid-stream", async () => {
+    const text = await streams(sse(delta({ reasoning: "1. GET /a" }, "length")), sse(delta({ content: "\n" })), sse({ error: { message: "overloaded" } }), sse(delta({ content: "12 endpoints." })));
+    assert.strictEqual(text, "12 endpoints.");
+    assert.strictEqual(calls.length, 4);
+  });
+
+  it("names the model that answered, not the one asked first", async () => {
+    globalThis.fetch = (async () => sse({ model: "vendor/picked:free", ...delta({ content: "ok" }) })) as typeof fetch;
+    const { model } = await executeStreamWithFallback({ prompt: "hi" });
+    assert.strictEqual(modelName(model), "picked");
+  });
+
+  it("reports a used-up token limit with the soonest retry, and hides the provider's text", async () => {
+    let n = 0;
+    globalThis.fetch = (async () => {
+      n += 1;
+      return n === 2
+        ? new Response(JSON.stringify({ error: { message: "down" } }), { status: 500 })
+        : new Response(JSON.stringify({ error: { message: "Rate limit reached in organization org_123" } }), { status: 429, headers: { "retry-after": String(1000 - n * 100) } });
+    }) as typeof fetch;
+    const req = new Request("http://localhost/api/ai");
+    for (const run of [executeStreamWithFallback, executeWithFallback]) {
+      n = 0;
+      const err = await run({ prompt: "hi" }).then(() => null, (e) => e);
+      const res = aiUpstreamErrorResponse(req, err, { stamp: 0 });
+      const body = await res.json();
+      assert.strictEqual(res.status, 429);
+      assert.strictEqual(body.code, "AI_TOKEN_LIMIT");
+      assert.strictEqual(res.headers.get("retry-after"), "400");
+      assert.match(body.error, /about 7 minutes/);
+      assert.ok(!body.error.includes("org_"));
+    }
+  });
+
+  it("never sends a prompt over the token budget", async () => {
+    answers({ text: "ok" });
+    await assert.rejects(executeWithFallback({ prompt: "x".repeat(30_000) }), /token budget/);
+    assert.strictEqual(calls.length, 0);
+  });
+
+  it("says so when an answer breaks off", async () => {
+    assert.match(await streams(sse(delta({ content: "Half" }), { error: { message: "overloaded" } })), /^Half\n\nThe answer stopped early/);
+    assert.match(await streams(sse(delta({ content: "Half" }, "length"))), /length limit/);
   });
 
   it("sends each model only the parameters it accepts", () => {

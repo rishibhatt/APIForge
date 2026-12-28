@@ -1,23 +1,40 @@
 {
   "slug": "openapi-authentication-example",
   "title": "OpenAPI Bearer Token & OAuth 2.0 Security Schemes Example",
-  "description": "How to declare securitySchemes and operation-level security requirements in OpenAPI 3.0 specs.",
+  "description": "How to declare bearer token authentication in OpenAPI 3.0 with securitySchemes and security, how to add OAuth 2.0 scopes, and which responses to document.",
   "category": "api-security",
-  "problemStatement": "Undocumented security schemes prevent client code generators and automated testing tools from configuring authentication headers properly.",
+  "problemStatement": "If a spec does not say that an endpoint needs a token, tools assume that it does not. Swagger UI shows no Authorize button, generated clients have nowhere to put the credential, and the first call returns a 401 nobody expected.\n\nOpenAPI splits the answer in two. `components.securitySchemes` defines the ways to sign in. `security` says which of them an operation needs. A scheme that is defined and never referenced has no effect, and that is the most common reason a token is not sent. The [bearer token entry](/glossary/bearer-token) explains the credential itself.",
   "badExample": {
     "language": "yaml",
-    "explanation": "No components.securitySchemes defined; endpoints lack authorization requirements.",
+    "explanation": "Nothing tells a reader or a tool that this endpoint is protected. The word appears in the summary, where only a person will see it.",
     "code": "paths:\n  /v1/protected-data:\n    get:\n      summary: Protected endpoint"
   },
   "goodExample": {
     "language": "yaml",
-    "explanation": "Explicit Bearer JWT securityScheme attached to globally or operationally scoped security blocks.",
+    "explanation": "The BearerAuth scheme is defined once and named by the operation, and the 401 is documented. To protect every endpoint, move the `security` block to the top level of the file, then set `security: []` on the public ones. For [OAuth 2.0](/glossary/oauth), use type `oauth2`, list the flow's URLs and scopes, and put the needed scopes inside the brackets. `bearerFormat: JWT` is a hint for readers and is not enforced.",
     "code": "openapi: 3.0.3\npaths:\n  /v1/protected-data:\n    get:\n      summary: Protected data resource\n      security:\n        - BearerAuth: []\n      responses:\n        '200':\n          description: Success\n        '401':\n          description: Unauthorized\ncomponents:\n  securitySchemes:\n    BearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT"
   },
   "apiforgeChecks": [
-    "Checks for global and path security requirement declarations",
-    "Validates securityScheme component configurations"
+    "Reads the spec's security schemes to offer Bearer, Basic or API key fields when you send a request",
+    "Checks that each operation declares a 4xx, 5xx or default response",
+    "Does not score security schemes, so review them yourself"
+  ],
+  "related": [
+    "bearer-token",
+    "oauth",
+    "api-security-best-practices",
+    "swagger-ui-authorize-bearer-token-not-working"
+  ],
+  "faqs": [
+    {
+      "question": "How do I add a bearer token to an OpenAPI spec?",
+      "answer": "Define a scheme under components.securitySchemes with type http and scheme bearer. Then reference it by name in a security block, either on one operation or at the top level for all of them."
+    },
+    {
+      "question": "How do I make one endpoint public when the whole API needs a token?",
+      "answer": "Set security to an empty array on that operation. It overrides the top-level security block."
+    }
   ],
   "publishedAt": "2026-09-26",
-  "updatedAt": "2026-09-26"
+  "updatedAt": "2026-12-28"
 }

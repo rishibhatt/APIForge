@@ -19,6 +19,7 @@ import {
   consumeAiQuota,
 } from "@/lib/ai/quota";
 
+import { applyAIResponseHeaders } from "@/lib/groq-token-usage";
 import { readJsonObject } from "@/lib/http/read-json-body";
 
 export const runtime = "nodejs";
@@ -80,13 +81,12 @@ export async function POST(req: Request) {
   if (!gate.ok) return gate.response;
 
   try {
-    const stream = await ai.stream({
+    const { stream, model, provider } = await ai.stream({
       capability: "assistant",
       system: WORKSPACE_ASSISTANT_SYSTEM,
       prompt: userPrompt,
       temperature: 0.15,
       maxOutputTokens: 2048,
-      reasoning: true,
       signal: req.signal,
     });
 
@@ -98,6 +98,7 @@ export async function POST(req: Request) {
       req,
       gate,
     );
+    applyAIResponseHeaders(headers, { model, provider });
     return new Response(stream, { headers });
   } catch (e) {
     return aiUpstreamErrorResponse(req, e, gate);

@@ -210,6 +210,11 @@
   .asks button { min-height: 44px; }
 }
 
+@media (max-width: 767px), (pointer: coarse) {
+  .urlBar button,
+  .outputBar button { min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .direct,
   .detour { stroke-dashoffset: 0; }

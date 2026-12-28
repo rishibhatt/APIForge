@@ -24,6 +24,15 @@ const MEME_ASSETS: Record<RoastMemeId, string> = {
   singham: "/memes/singham-slapping-man.mp4",
 };
 
+/** Where the face sits in tall clips that carry black bars; the rest are centred. */
+export const MEME_FOCUS: Partial<Record<string, string>> = {
+  confused: "80%",
+  mai_aa_jau: "28%",
+  who_are_you: "25%",
+  eww: "43%",
+  batman: "45%",
+};
+
 export interface RoastMemeStyle {
   name: string;
   mood:

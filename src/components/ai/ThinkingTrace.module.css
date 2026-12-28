@@ -1,41 +1,4 @@
-.live {
-  animation: enter 0.25s var(--ease-out);
-}
-
-.head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--color-on-surface-variant);
-}
-
-/* Four lines; the edges are a mask, so any ground works. */
-.view {
-  height: 88px;
-  margin-top: var(--space-1);
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(transparent, black 26px, black calc(100% - 14px), transparent);
-  mask-image: linear-gradient(transparent, black 26px, black calc(100% - 14px), transparent);
-}
-
-.text {
-  margin: 0;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--color-on-surface-variant);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.view .text {
-  padding: 22px 0 14px;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.done {
+.trace {
   margin-bottom: var(--space-2);
 }
 
@@ -43,7 +6,7 @@
   display: inline-flex;
   min-height: 32px;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
   margin: 0;
   border: 0;
   border-radius: var(--radius-xs);
@@ -60,11 +23,52 @@
   color: var(--color-on-surface);
 }
 
-.full {
-  max-height: 220px;
-  overflow-y: auto;
-  border-left: 2px solid var(--color-border-strong);
-  padding-left: var(--space-3);
+.steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) 0 var(--space-2);
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-on-surface);
+  animation: enter 0.25s var(--ease-out);
+}
+
+.mark {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  margin-top: 3px;
+  color: var(--color-on-surface-variant);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.label {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  flex: none;
+  color: var(--color-on-surface-variant);
 }
 
 @keyframes enter {
@@ -81,11 +85,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live {
+  .step {
     animation: none;
-  }
-
-  .view .text {
-    transition: none;
   }
 }

@@ -1,4 +1,5 @@
 import type { Endpoint } from "@/types/api";
+import { getScopedEndpoints, primaryTag } from "@/lib/endpoint-groups";
 import { endpointToJsonSafe } from "@/lib/serialize-endpoint";
 
 const ALL_ENDPOINTS_SUMMARY_CAP = 100;
@@ -16,9 +17,14 @@ export type WorkspaceAssistantAiContext = {
     requestBody: unknown;
     responses: unknown;
   } | null;
+  /** Every operation in the spec; `allEndpointsSummary` may hold fewer. */
+  endpointCount: number;
+  /** The sidebar group the selected operation belongs to. */
+  collection: { name: string; endpointCount: number } | null;
   allEndpointsSummary: Array<{
     method: string;
     path: string;
+    collection?: string;
     summary?: string;
   }>;
 };
@@ -90,17 +96,23 @@ export function buildWorkspaceAssistantApiContext(input: {
 
   const version = input.specVersion?.trim() ? input.specVersion.trim() : null;
 
-  const allEndpointsSummary = input.endpoints.slice(0, ALL_ENDPOINTS_SUMMARY_CAP).map((e) => ({
+  const ep = input.activeEndpoint;
+  const tag = ep ? primaryTag(ep) : null;
+  const group = tag ? getScopedEndpoints(input.endpoints, ep, "collection") : [];
+  // The selected collection goes first so the cap never drops it in favour of other groups.
+  const allEndpointsSummary = Array.from(new Set([...group, ...input.endpoints])).slice(0, ALL_ENDPOINTS_SUMMARY_CAP).map((e) => ({
     method: e.method.toUpperCase(),
     path: e.path,
+    ...(primaryTag(e) ? { collection: primaryTag(e)! } : {}),
     ...(e.summary?.trim() ? { summary: e.summary.trim() } : {}),
   }));
 
-  const ep = input.activeEndpoint;
   const aiContext: WorkspaceAssistantAiContext = {
     specName,
     version,
     endpoint: ep ? endpointToAiSlice(ep) : null,
+    endpointCount: input.endpoints.length,
+    collection: tag ? { name: tag, endpointCount: group.length } : null,
     allEndpointsSummary,
   };
 
@@ -122,6 +134,11 @@ export function isWorkspaceAssistantAiContext(v: unknown): v is WorkspaceAssista
   const o = v as Record<string, unknown>;
   if (typeof o.specName !== "string" || o.specName.length === 0) return false;
   if (o.version !== null && typeof o.version !== "string") return false;
+  if (typeof o.endpointCount !== "number") return false;
+  if (o.collection !== null) {
+    const c = o.collection as Record<string, unknown> | undefined;
+    if (typeof c?.name !== "string" || typeof c.endpointCount !== "number") return false;
+  }
   if (!Array.isArray(o.allEndpointsSummary)) return false;
   for (const row of o.allEndpointsSummary) {
     if (!row || typeof row !== "object") return false;

@@ -84,12 +84,11 @@
   background: var(--orb-haze);
 }
 
-.score span {
+.score > span {
   font-family: var(--font-display);
   font-size: 96px;
   font-weight: 400;
   font-variant-numeric: lining-nums;
-  line-height: 0.88;
   letter-spacing: -0.045em;
 }
 
@@ -99,26 +98,33 @@
   flex: 1;
   flex-direction: column;
   align-items: center;
-  padding: 44px 16px 26px;
+  padding: 28px 20px 24px;
   color: var(--on-art);
   text-wrap: balance;
 }
 
-.habit {
+.persona {
   font-family: var(--font-display);
-  font-size: 32px;
-  line-height: 1.06;
+  font-size: 34px;
+  line-height: 1.04;
   letter-spacing: -0.02em;
 }
 
-.habit + p:not(.address) {
-  margin-top: 8px;
+.foot .line {
+  max-width: 17em;
+  margin-top: 10px;
 }
 
-.foot .address {
+.foot .brand {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 14px;
+}
+
+.lockup {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: auto;
-  font-size: 14px;
 }

@@ -1,5 +1,5 @@
 /*
- * Support page. Tonal surfaces and hairlines, 2/4/6/8px radii, tokens only.
+ * Support page. Tonal surfaces and hairlines, pill buttons, tokens only.
  * Mobile first: one column, 44px targets. Wider layouts are added with min-width queries.
  */
 
@@ -23,7 +23,7 @@
 
 .container {
   width: 100%;
-  max-width: 880px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: calc(var(--header-h, 64px) + var(--space-12)) var(--space-4) 96px;
   box-sizing: border-box;
@@ -98,7 +98,7 @@
   justify-content: center;
   min-height: 44px;
   padding: 0 var(--space-5);
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   font-family: inherit;
   font-size: 0.9375rem;
   font-weight: 600;
@@ -207,7 +207,7 @@
 }
 
 .mockValue {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   color: var(--color-on-surface-variant);
@@ -324,7 +324,7 @@
 
 .vpaLabel {
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-on-surface-subtle);
 }
@@ -351,7 +351,7 @@
 
 .totalCount,
 .tierCount {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -473,7 +473,7 @@
 
 .tileHandle {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--color-on-surface-variant);
   overflow-wrap: anywhere;
 }
@@ -670,8 +670,7 @@
   }
 
   .detailMeta {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
     color: var(--color-on-surface-variant);
     overflow-wrap: anywhere;

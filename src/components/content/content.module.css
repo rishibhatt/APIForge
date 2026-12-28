@@ -303,7 +303,8 @@
 .metaRow > li {
   display: inline-flex;
   align-items: center;
-  white-space: nowrap;
+  /* Keeps the space between "Updated" and the date. */
+  white-space: pre;
 }
 
 .metaRow > li + li::before {
@@ -449,8 +450,8 @@ a.topicTag:focus-visible {
 }
 
 .breadcrumbSep {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
   margin: 0 10px;
   color: var(--color-on-surface-subtle);
 }
@@ -597,6 +598,11 @@ a.topicTag:focus-visible {
   margin-top: 0;
 }
 
+/* Tool pages stack several of these; the gap matches the air above a heading inside one. */
+.articleBody + .articleBody {
+  margin-top: 72px;
+}
+
 .articleBody ::selection {
   background: color-mix(in srgb, var(--color-primary) 28%, transparent);
 }
@@ -678,7 +684,7 @@ a.topicTag:focus-visible {
 }
 
 .orderedList li::marker {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.85em;
   font-weight: 600;
   color: var(--color-on-surface-subtle);
@@ -756,7 +762,7 @@ a.topicTag:focus-visible {
 
 .codeBlockFile {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-on-surface-variant);
   white-space: nowrap;
   overflow: hidden;
@@ -1155,8 +1161,8 @@ a.topicTag:focus-visible {
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface-container);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-primary);
   font-variant-numeric: tabular-nums;
@@ -1414,10 +1420,10 @@ a.topicTag:focus-visible {
   justify-content: center;
   gap: 8px;
   flex-shrink: 0;
-  height: 40px;
-  padding: 0 16px 0 18px;
+  height: 44px;
+  padding: 0 20px;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   background: var(--color-cta-fill);
   color: var(--color-cta-foreground);
   font-family: var(--font-body);
@@ -1533,7 +1539,7 @@ a.topicTag:focus-visible {
   content: counter(source, decimal-leading-zero);
   grid-row: span 2;
   padding-top: 3px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
   color: var(--color-on-surface-subtle);
@@ -1564,7 +1570,7 @@ a.topicTag:focus-visible {
 
 .sourceOrigin {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-on-surface-subtle);
   overflow-wrap: anywhere;
 }
@@ -1599,10 +1605,10 @@ a.topicTag:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px;
+  height: 36px;
+  padding: 0 14px;
   border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   background: var(--color-surface-container-high);
   color: var(--color-on-surface);
   font-family: var(--font-body);
@@ -1884,12 +1890,19 @@ a.topicTag:focus-visible {
   height: 32px;
   padding: 0 6px;
   border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-on-surface-variant);
   text-decoration: none;
   transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+/* Letter lines up with the page edge; its box hangs outside. Phones wrap the row, so they keep the plain grid. */
+@media (min-width: 768px) {
+  .letterLink:first-child {
+    margin-left: -11px;
+  }
 }
 
 .letterLink:hover {
@@ -1912,9 +1925,9 @@ a.topicTag:focus-visible {
 .letterHeading {
   margin: 0;
   padding-top: 18px;
-  font-family: var(--font-mono);
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
   line-height: 1;
   color: var(--color-primary);
   scroll-margin-top: calc(var(--header-h, 64px) + 72px);
@@ -2052,8 +2065,8 @@ a.topicTag:focus-visible {
 }
 
 .filterCount {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-on-surface-subtle);
   font-variant-numeric: tabular-nums;
@@ -2202,6 +2215,11 @@ a.topicTag:focus-visible {
     padding-top: 32px;
   }
 
+  /* The title right below says it; here it would only wrap onto a second line. */
+  .breadcrumbItemLast:nth-child(n + 3) {
+    display: none;
+  }
+
   .heroMeta {
     margin-top: 22px;
   }
@@ -2228,12 +2246,12 @@ a.topicTag:focus-visible {
   .copyCodeBtn,
   .shareBtn,
   .filterChip {
-    min-height: 40px;
+    min-height: 44px;
   }
 
   .letterLink {
-    min-width: 40px;
-    height: 40px;
+    min-width: 44px;
+    height: 44px;
   }
 
   .ctaCard {
@@ -2313,6 +2331,40 @@ a.topicTag:focus-visible {
   }
 }
 
+@media (max-width: 767px), (pointer: coarse) {
+  /* Links that stand alone grow their hit area; the text stays where it is. */
+  .breadcrumbLink {
+    padding: 13px 0;
+    margin: -13px 0;
+  }
+
+  .sourceLink {
+    padding: 11px 0;
+    margin: -11px 0;
+  }
+
+  .tocMobileList .tocLink {
+    padding: 12px 0;
+  }
+
+  .authorLinks a {
+    display: inline-flex;
+    min-width: 24px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  a.topicTag {
+    position: relative;
+  }
+
+  a.topicTag::after {
+    content: "";
+    position: absolute;
+    inset: -12px 0;
+  }
+}
+
 @media (max-width: 520px) {
   .pager {
     grid-template-columns: minmax(0, 1fr);
@@ -2348,7 +2400,7 @@ a.topicTag:focus-visible {
   .stepNumber {
     width: 24px;
     height: 24px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .stepItem:not(:last-child)::before {
