@@ -1,0 +1,45 @@
+/* The gradient is the still version, and what shows when WebGL is unavailable. */
+.orb {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 26%, rgb(255 255 255 / 0.95), transparent 28%),
+    radial-gradient(circle at 26% 84%, var(--ember-deep), transparent 42%),
+    radial-gradient(circle at 74% 62%, var(--ember-gold), transparent 46%),
+    radial-gradient(circle at 46% 58%, var(--ember), transparent 40%),
+    radial-gradient(circle at 78% 26%, var(--ember-peach), transparent 40%),
+    #fffaf2;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 0 0 1px var(--ember-rim),
+    0 6px 16px -6px var(--ember-shadow);
+  transition: transform 350ms var(--ease-out), box-shadow 350ms var(--ease-out);
+}
+
+.orb[data-state="thinking"] {
+  transform: scale(1.04);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 0 0 1px var(--ember-rim),
+    0 8px 22px -5px var(--ember-shadow);
+}
+
+.orb:has(canvas) {
+  background: none;
+}
+
+.orb canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .orb[data-state="thinking"] {
+    transform: none;
+    transition: none;
+  }
+}

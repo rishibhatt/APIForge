@@ -1,8 +1,7 @@
 /*
- * Workspace sidebar (Kinetic Terminal).
- * Tonal near-black rail, mono uppercase control-group labels, method-tinted filter chips.
- * Desktop (>=768px): fixed 288px rail. Phones: a left drawer opened from the header menu
- * or the bottom nav, closed by the scrim, the close button, Escape, or picking an endpoint.
+ * Workspace sidebar: the spec, a filter, and its operations by path.
+ * Desktop (>=768px): fixed 288px rail on the desk colour. Phones: a left drawer opened from the header menu
+ * or the bottom nav, closed by either of them, the scrim, a left swipe, Escape, or picking an endpoint.
  */
 .backdrop {
   position: fixed;
@@ -13,7 +12,8 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  animation: scrim-in 0.2s var(--ease-out);
+  touch-action: none;
+  animation: scrim-in 0.3s var(--ease-out);
 }
 
 @keyframes scrim-in {
@@ -41,16 +41,15 @@
   flex-direction: column;
   overflow: hidden;
   background: var(--sidebar-bg);
-  border-right: 1px solid var(--color-border-default);
   transform: translateX(-100%);
   visibility: hidden;
-  transition: transform 0.22s var(--ease-out), visibility 0s linear 0.22s;
+  transition: transform var(--panel-close-dur) var(--panel-ease), visibility 0s linear var(--panel-close-dur);
 }
 
 .aside.open {
   transform: translateX(0);
   visibility: visible;
-  transition: transform 0.22s var(--ease-out), visibility 0s;
+  transition: transform var(--panel-open-dur) var(--panel-ease), visibility 0s;
   box-shadow: var(--shadow-float);
 }
 
@@ -84,6 +83,31 @@
 
   .aside.open {
     z-index: var(--z-sidebar-drawer);
+    border-radius: 0 20px 20px 0;
+  }
+
+  /* The sections follow the panel in, one after the other. */
+  .aside.open > * {
+    animation: drawer-item 420ms var(--ease-out) backwards;
+  }
+
+  .aside.open > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+
+  .aside.open > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+
+  .aside.open > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+}
+
+@keyframes drawer-item {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
   }
 }
 
@@ -93,7 +117,8 @@
     transition: none;
   }
 
-  .backdrop {
+  .backdrop,
+  .aside.open > * {
     animation: none;
   }
 }
@@ -115,23 +140,6 @@
   flex: 1;
 }
 
-.iconWrap {
-  display: flex;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  color: var(--color-text-accent);
-}
-
-.workflowIcon {
-  font-size: 16px;
-  line-height: 1;
-}
-
 .title {
   display: -webkit-box;
   margin: 0;
@@ -140,8 +148,8 @@
   -webkit-line-clamp: 2;
   font-family: var(--font-display);
   font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  letter-spacing: -0.022em;
   line-height: 1.3;
   color: var(--color-on-surface);
   overflow-wrap: anywhere;
@@ -151,91 +159,17 @@
   margin: 3px 0 0;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.4;
   color: var(--color-on-surface-subtle);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.closeBtn {
-  display: inline-flex;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  margin: -6px -4px 0 0;
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 0;
-  background: transparent;
-  color: var(--color-on-surface-variant);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.closeBtn:hover {
-  background: var(--color-interactive-hover);
-  color: var(--color-on-surface);
-}
-
-@media (min-width: 768px) {
-  .closeBtn {
-    display: none;
-  }
-}
-
-/* Status line */
-.metricsBlock {
-  flex-shrink: 0;
-  padding: 0 var(--space-4) var(--space-3);
-}
-
-.statusRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: 6px var(--space-2) 6px var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-container);
-}
-
-.statusLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-  color: var(--color-on-surface-subtle);
-}
-
-.statusLabel::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-method-get);
-}
-
-.statusCount {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text-accent);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Search + filters */
 .filtersPanel {
   flex-shrink: 0;
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--color-divider-subtle);
-  border-bottom: 1px solid var(--color-divider-subtle);
+  padding: 0 var(--space-4) var(--space-3);
 }
 
 .searchWrap {
@@ -253,12 +187,12 @@
 
 .searchInput {
   width: 100%;
-  height: 32px;
-  border: 1px solid var(--color-field-border);
+  height: 36px;
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
   padding: 0 10px 0 32px;
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   background: var(--color-field-bg);
   color: var(--color-on-surface);
   box-sizing: border-box;
@@ -280,25 +214,16 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
 
-/* Mono uppercase control-group labels: FILTER BY HTTP METHOD, COLLECTIONS */
-.filtersLabel,
 .collectionsToolbarLabel {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  line-height: 1.2;
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
-}
-
-.filtersLabel {
-  margin: var(--space-3) 0 var(--space-2);
 }
 
 .chips {
   display: flex;
+  margin-top: var(--space-2);
   flex-wrap: wrap;
   gap: 4px;
 }
@@ -311,8 +236,8 @@
   border-radius: var(--radius-xs);
   padding: 0 7px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--chip-c);
   background: transparent;
@@ -386,7 +311,7 @@
 .empty {
   margin: 0;
   padding: var(--space-4) var(--space-2);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--color-on-surface-subtle);
 }
@@ -461,35 +386,20 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 
-.collectionGlyph {
-  flex-shrink: 0;
-  font-size: 15px;
-  color: var(--color-on-surface-subtle);
-}
-
-.tagTitleActive .collectionGlyph {
-  color: var(--color-text-accent);
-}
-
-/* Tiny count badge: the one place a pill is allowed. */
 .tagCountBadge {
   flex-shrink: 0;
   min-width: 20px;
   margin-left: auto;
   padding: 1px 6px;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 13px;
   line-height: 1.4;
   text-align: center;
   color: var(--color-on-surface-subtle);
-  background: var(--color-surface-container);
   font-variant-numeric: tabular-nums;
 }
 
@@ -497,21 +407,32 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  margin: 2px 0 var(--space-2) 11px;
-  padding: 0 0 0 var(--space-2);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
   list-style: none;
-  border-left: 1px solid var(--color-border-default);
+}
+
+/* Closed groups leave the tab order once they have folded. */
+.panel {
+  visibility: hidden;
+  transition: grid-template-rows var(--acc-collapse) var(--acc-ease), visibility 0s linear var(--acc-collapse);
+}
+
+[data-open="true"] > .panel {
+  visibility: visible;
+  transition: grid-template-rows var(--acc-expand) var(--acc-ease), visibility 0s;
 }
 
 .endpointRow {
   display: flex;
   width: 100%;
-  height: 30px;
+  height: 36px;
   align-items: center;
   gap: var(--space-2);
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-3);
   text-align: left;
   background: transparent;
   font: inherit;
@@ -527,7 +448,8 @@
 
 .endpointRowActive,
 .endpointRowActive:hover {
-  background: color-mix(in srgb, var(--color-primary) 13%, var(--color-surface-container));
+  border-color: var(--color-border-default);
+  background: var(--card);
   color: var(--color-on-surface);
 }
 
@@ -537,10 +459,10 @@
 
 .methodChip {
   flex-shrink: 0;
-  width: 46px;
+  width: 54px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-align: left;
 }
@@ -557,8 +479,10 @@
 .endpointName {
   flex: 1;
   min-width: 0;
-  /* Usually a prose summary ("Deletes a pet"), so the human face, not mono. */
-  font-family: var(--font-body);
+  /* The end of a path tells operations apart, so long ones are cut at the start. */
+  direction: rtl;
+  text-align: left;
+  font-family: var(--font-mono);
   font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -569,7 +493,16 @@
 @media (max-width: 767px) {
   .endpointRow,
   .tagTitleBtn {
-    height: 40px;
+    height: 44px;
+  }
+
+  .endpointRow {
+    transition: background 0.15s ease, color 0.15s ease, transform 140ms var(--ease-out);
+  }
+
+  .endpointRow:active {
+    background: var(--color-interactive-pressed);
+    transform: scale(0.98);
   }
 
   .folderRow,
@@ -584,7 +517,7 @@
   }
 
   .searchInput {
-    height: 40px;
+    height: 44px;
     font-size: 16px;
   }
 }

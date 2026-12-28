@@ -45,7 +45,7 @@ export default function RoastShare({ report }: RoastShareProps) {
         <h2 id="share-title" className={shared.title}>
           Badge and link
         </h2>
-        <p className={shared.lede}>Pin the score to your README. Watch it go up.</p>
+        <p className={shared.lede}>Pin the score to your README.</p>
       </div>
 
       <div className={styles.wrap} data-reveal>
@@ -77,7 +77,7 @@ export default function RoastShare({ report }: RoastShareProps) {
                 <span>{s.copied === "link" ? "Copied" : "Copy"}</span>
               </button>
             </div>
-            <p className={styles.note}>Links expire after 7 days.</p>
+            <p className={styles.note}>{report.shareToken ? "The report travels inside the link, so it does not expire." : "This link works for up to 7 days."}</p>
           </div>
 
           <div className={styles.card}>
@@ -126,7 +126,7 @@ export default function RoastShare({ report }: RoastShareProps) {
                 <span>{s.copied === copyKey ? "Copied" : "Copy"}</span>
               </button>
             </div>
-            <p className={styles.note}>Updates when the report is re-run.</p>
+            <p className={styles.note}>The badge shows this report. Roast again for a new one.</p>
           </div>
         </div>
       </div>

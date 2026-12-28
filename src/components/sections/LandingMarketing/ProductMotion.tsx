@@ -6,7 +6,7 @@ import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 /*
  * Page-level motion for the product pages. Renders the page's <main> and:
- *  - staggers the hero copy in on load ([data-hero]) and pops the fact chips ([data-pop])
+ *  - staggers the hero copy under the headline in on load ([data-hero]) and pops the fact chips ([data-pop])
  *  - wipes the demo panel in ([data-demo]) and then steps its rows in once
  *  - hands scroll reveals ([data-reveal], [data-reveal-group], [data-zoom]) to useScrollReveal
  *  - staggers list / table rows ([data-rows]) as they scroll into view
@@ -28,7 +28,7 @@ export default function ProductMotion({ children }: { children: ReactNode }) {
       const q = gsap.utils.selector(root);
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-      tl.from(q("[data-hero]"), { autoAlpha: 0, y: 22, duration: 0.7, stagger: 0.09, clearProps: "transform,opacity,visibility" }, 0);
+      tl.from(q("[data-hero]:not(h1)"), { autoAlpha: 0, y: 22, duration: 0.7, stagger: 0.09, clearProps: "transform,opacity,visibility" }, 0);
       tl.from(
         q("[data-pop]"),
         { autoAlpha: 0, scale: 0.8, y: 8, duration: 0.5, stagger: 0.06, ease: "back.out(1.8)", clearProps: "transform,opacity,visibility" },

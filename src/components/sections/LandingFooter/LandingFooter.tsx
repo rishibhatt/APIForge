@@ -1,9 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { TranslateFn } from "@/context/LanguageContext";
-import AppLogo from "@/components/atomic/atoms/AppLogo/AppLogo";
-import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
-import { ROAST_LOGO_PATH } from "@/constants/assets";
+import AppLogo, { Wordmark } from "@/components/atomic/atoms/AppLogo/AppLogo";
 import styles from "./LandingFooter.module.css";
 
 const LINKEDIN_HREF = "https://www.linkedin.com/in/rishab-bhatt-7ba7111ab/";
@@ -14,7 +12,7 @@ export interface LandingFooterProps {
   t?: TranslateFn;
 }
 
-type FooterLink = { href: string; label: string; external?: boolean; roast?: boolean };
+type FooterLink = { href: string; label: string; external?: boolean };
 
 const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
@@ -26,7 +24,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { href: "/openapi-validator", label: "OpenAPI validator" },
       { href: "/swagger-validator", label: "Swagger validator" },
       { href: "/api-testing", label: "API testing" },
-      { href: "/roast-my-api", label: "Roast my API", roast: true },
+      { href: "/roast-my-api", label: "Roast my API" },
     ],
   },
   {
@@ -54,85 +52,78 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Connect",
     links: [
-      { href: GITHUB_REPO_HREF, label: "Source on GitHub", external: true },
+      { href: GITHUB_REPO_HREF, label: "GitHub", external: true },
       { href: LINKEDIN_HREF, label: "LinkedIn", external: true },
       { href: X_HREF, label: "X", external: true },
     ],
   },
 ];
 
+/** Where paper shows through the top of the painting. Tiles lean like the slash in the logo. */
+const EDGE = [
+  "####.#########.#######.######.########.#####",
+  "##.#..####..#.#.####.#..##.#.####..#.###.#.#",
+  "#..#...##.....#..#......#.....##.....#......",
+];
+const TILE = 36;
+const ROW = 28;
+const LEAN = 0.4;
+const EDGE_PATHS = EDGE.map((row, y) =>
+  row
+    .split("")
+    .map((cell, x) => (cell === "#" ? `M${x * TILE} ${y * ROW}h${TILE + 0.5}l${-ROW * LEAN} ${ROW}h${-TILE - 0.5}Z` : ""))
+    .join(""),
+);
+
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function LandingFooter(_props: LandingFooterProps) {
-  const year = new Date().getFullYear();
-
   return (
     <footer className={styles.footer}>
-      <div className={styles.inner}>
-        <div className={styles.brandCol}>
-          <Link href="/" className={styles.brand} aria-label="APIForge home">
-            <AppLogo size={24} maxWidth={24} className={styles.violetMark} />
-            <span className={styles.fireMark} aria-hidden>
-              <Image
-                src={ROAST_LOGO_PATH}
-                alt=""
-                width={24}
-                height={24}
-                className={styles.fireMarkLogo}
-              />
-            </span>
-            <span>APIForge</span>
-          </Link>
-          <p className={styles.tagline}>
-            Parse, run, score, and generate from any OpenAPI or Swagger spec, in one browser tab.
-          </p>
-        </div>
-
-        <nav className={styles.columns} aria-label="Footer">
-          {COLUMNS.map((col) => (
-            <div key={col.title} className={styles.col}>
-              <h2 className={styles.colTitle}>{col.title}</h2>
-              <ul className={styles.links}>
-                {col.links.map((l) => (
-                  <li key={l.href}>
-                    {l.external ? (
-                      <a className={styles.link} href={l.href} target="_blank" rel="noopener noreferrer">
-                        {l.label}
-                        <MaterialIcon name="open_in_new" size="xs" className={styles.extIcon} />
-                      </a>
-                    ) : (
-                      <Link className={`${styles.link} ${l.roast ? styles.roastLink : ""}`} href={l.href}>
-                        {l.roast ? (
-                          <span className={styles.fireEmoji} aria-hidden>
-                            🔥
-                          </span>
-                        ) : null}
-                        {l.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </nav>
+      <div className={styles.art} aria-hidden>
+        <Image src="/images/home/ember.jpg" alt="" fill sizes="100vw" />
       </div>
+      <svg className={styles.edge} viewBox={`0 0 ${40 * TILE} ${3 * ROW}`} preserveAspectRatio="xMidYMin slice" aria-hidden>
+        {EDGE_PATHS.map((d, y) => (
+          // Each row leans on from the one above, so the slashes line up.
+          <path key={d} d={d} transform={`translate(${-y * ROW * LEAN} 0)`} />
+        ))}
+      </svg>
+      <Wordmark className={styles.wordmark} />
 
-      <div className={styles.baseline}>
-        <span className={styles.legal}>
-          © {year} APIForge
-        </span>
-        <span className={styles.author}>
-          <Image
-            src="/images/RishabPFP.png"
-            alt=""
-            width={24}
-            height={24}
-            className={styles.avatar}
-          />
-          <span>
-            Built by <strong>Rishab Bhatt</strong>
-          </span>
-        </span>
+      <div className={styles.card}>
+        <div className={styles.top}>
+          <div className={styles.brandCol}>
+            <Link href="/" className={styles.brand} aria-label="APIForge home">
+              <AppLogo size={26} />
+              <Wordmark size={15} />
+            </Link>
+            <p>Parse, run, score and type any OpenAPI or Swagger spec in one browser tab.</p>
+          </div>
+          <nav className={styles.columns} aria-label="Footer">
+            {COLUMNS.map((col) => (
+              <div key={col.title}>
+                <h2>{col.title}</h2>
+                <ul>
+                  {col.links.map((l) => (
+                    <li key={l.href}>
+                      {l.external ? (
+                        <a href={l.href} target="_blank" rel="noopener noreferrer">
+                          {l.label}
+                        </a>
+                      ) : (
+                        <Link href={l.href}>{l.label}</Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        <p className={styles.legal}>
+          <span>© {new Date().getFullYear()} APIForge. Free and MIT-licensed.</span>
+          <span>Built by Rishab Bhatt</span>
+        </p>
       </div>
     </footer>
   );

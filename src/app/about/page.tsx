@@ -79,11 +79,8 @@ export default function AboutPage() {
               with an auto-fix preview of REST-aligned paths.
             </li>
             <li>
-              <strong>Generate:</strong> TypeScript interfaces, IDE prompts, schema-valid payloads, and
-              test suites, using AI models on Groq.
-            </li>
-            <li>
-              <strong>Export:</strong> cURL, JavaScript fetch, JSON, and Postman collections.
+              <strong>Generate:</strong> TypeScript types straight from the schema, prompts for AI
+              coding tools, and example payloads written by AI.
             </li>
           </ul>
           <p className={styles.paragraph}>

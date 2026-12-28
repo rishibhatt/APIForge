@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Hanken_Grotesk, JetBrains_Mono, Newsreader } from "next/font/google";
 import localFont from "next/font/local";
 import { AppThemeProvider } from "@/components/providers/AppThemeProvider";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -13,12 +13,8 @@ import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import bodyStyles from "./layout.module.css";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
+const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
+const serif = Newsreader({ subsets: ["latin"], axes: ["opsz"], variable: "--font-serif", display: "swap", adjustFontFallback: false, fallback: ["Georgia", "serif"] });
 
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
@@ -40,8 +36,8 @@ const gaId = process.env.NEXT_PUBLIC_GA_ID || "G-E9R9NSFZVR";
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#131315" },
-    { media: "(prefers-color-scheme: light)", color: "#f7f5fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#171411" },
+    { media: "(prefers-color-scheme: light)", color: "#fcfaf6" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -55,7 +51,7 @@ export const metadata: Metadata = {
     template: "%s | APIForge",
   },
   description:
-    "Free online OpenAPI and Swagger tool. Parse a spec URL, send requests without CORS errors, validate responses against the schema, score API design 0 to 100, and generate TypeScript types and tests. No sign-up.",
+    "Free online OpenAPI and Swagger tool. Parse a spec URL, send requests without CORS errors, validate responses against the schema, score API design 0 to 100, and generate TypeScript types and AI prompts. No sign-up.",
   applicationName: "APIForge",
   authors: [{ name: "Rishab Bhatt", url: "https://github.com/rishibhatt" }],
   creator: "Rishab Bhatt",
@@ -69,7 +65,7 @@ export const metadata: Metadata = {
     "API Quality Score",
     "API Linter",
     "TypeScript SDK Generator",
-        "AI Schema Auto-Fix",
+    "AI Schema Auto-Fix",
     "CORS Proxy",
     "REST API Tools",
     "API Testing",
@@ -96,7 +92,7 @@ export const metadata: Metadata = {
     siteName: "APIForge",
     title: "APIForge: Free OpenAPI & Swagger Validator, API Tester and Quality Score",
     description:
-      "Free online OpenAPI and Swagger tool. Parse a spec URL, send requests without CORS errors, validate responses against the schema, score API design 0 to 100, and generate TypeScript types and tests. No sign-up.",
+      "Free online OpenAPI and Swagger tool. Parse a spec URL, send requests without CORS errors, validate responses against the schema, score API design 0 to 100, and generate TypeScript types and AI prompts. No sign-up.",
     images: [
       {
         url: "/opengraph-image",
@@ -111,7 +107,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "APIForge: Free OpenAPI & Swagger Validator, API Tester and Quality Score",
     description:
-      "Free online OpenAPI and Swagger tool. Parse a spec URL, send requests without CORS errors, validate responses against the schema, score API design 0 to 100, and generate TypeScript types and tests. No sign-up.",
+      "Free online OpenAPI and Swagger tool. Parse a spec URL, send requests without CORS errors, validate responses against the schema, score API design 0 to 100, and generate TypeScript types and AI prompts. No sign-up.",
     creator: "@Rishi_o07",
     site: "@Rishi_o07",
     images: [
@@ -135,7 +131,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${jakarta.variable} ${jetbrains.variable} ${iconFont.variable}`}
+      className={`${sans.variable} ${serif.variable} ${jetbrains.variable} ${iconFont.variable}`}
     >
       <body className={bodyStyles.body}>
         <PostHogProvider>

@@ -1,5 +1,4 @@
-/* Workspace header (Kinetic Terminal): wordmark, spec URL bar with the one gradient action (Load spec), actions.
-   Mark + name, spec URL bar, actions. One row from 900px; two rows below. */
+/* Workspace header: the name, the open spec, its score. Sits on the same tinted ground as the sidebar. */
 .header {
   position: fixed;
   top: 0;
@@ -12,10 +11,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: 0 var(--space-4);
-  border-bottom: 1px solid var(--color-border-default);
-  background: var(--header-bg);
-  backdrop-filter: blur(var(--header-backdrop-blur));
-  -webkit-backdrop-filter: blur(var(--header-backdrop-blur));
+  background: var(--paper-2);
   box-sizing: border-box;
 }
 
@@ -39,7 +35,7 @@
 
 .brandLogo {
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--color-primary-container) 35%, transparent));
+  color: var(--color-on-surface);
 }
 
 .brandWrap {
@@ -58,16 +54,7 @@
 }
 
 .brand {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
-  white-space: nowrap;
-  background: var(--gradient-wordmark);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-on-surface);
 }
 
 .center {
@@ -90,14 +77,7 @@
   height: 32px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-default);
-  background: var(--color-surface-container-low);
   box-sizing: border-box;
-}
-
-.specIcon {
-  flex-shrink: 0;
-  color: var(--color-primary);
 }
 
 .specTitleText {
@@ -105,8 +85,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-on-surface);
 }
@@ -122,7 +101,7 @@
   background: var(--color-field-bg);
   color: var(--color-on-surface);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-overflow: ellipsis;
   cursor: pointer;
@@ -135,13 +114,8 @@
 
 .specCountPill {
   flex-shrink: 0;
-  padding: 1px 6px;
-  border-radius: var(--radius-xs);
-  background: var(--color-surface-container-high);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: var(--color-on-surface-variant);
+  font-size: 0.875rem;
+  color: var(--color-on-surface-subtle);
 }
 
 /* Parse status: anchored under the center area */
@@ -159,7 +133,7 @@
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--color-on-surface-variant);
   background: var(--color-surface-container-lowest);
   box-shadow: var(--shadow-float);
@@ -191,7 +165,7 @@
 
 .errorTitle {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.45;
   color: var(--color-on-surface);
@@ -199,7 +173,7 @@
 
 .errorFix {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--color-on-surface-variant);
 }
@@ -207,7 +181,7 @@
 .errorRaw {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--color-on-surface-subtle);
   overflow-wrap: anywhere;
@@ -265,7 +239,6 @@
   justify-self: end;
 }
 
-.iconBtn,
 .menuBtn,
 .focusBtn {
   display: inline-flex;
@@ -294,6 +267,44 @@
   color: var(--color-on-surface);
 }
 
+/* Two bars that cross into a close mark while the explorer is open. */
+.menuBtn {
+  position: relative;
+}
+
+.menuBtn span {
+  position: absolute;
+  left: 50%;
+  width: 18px;
+  height: 1.75px;
+  margin-left: -9px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 260ms var(--ease-out);
+}
+
+.menuBtn span:first-child {
+  transform: translateY(-3.5px);
+}
+
+.menuBtn span:last-child {
+  transform: translateY(3.5px);
+}
+
+.menuBtn[aria-expanded="true"] span:first-child {
+  transform: rotate(45deg);
+}
+
+.menuBtn[aria-expanded="true"] span:last-child {
+  transform: rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menuBtn span {
+    transition: none;
+  }
+}
+
 @media (min-width: 768px) {
   .menuBtn {
     display: none;
@@ -309,11 +320,9 @@
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
   padding: 0 8px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
   background: transparent;
   text-decoration: none;
@@ -323,20 +332,25 @@
 }
 
 .exitLink:hover {
-  color: var(--color-text-accent);
-  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
-  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-on-surface);
+  border-color: var(--color-border-strong);
 }
 
 @media (max-width: 767px) {
-  .menuBtn,
-  .focusBtn {
-    width: 36px;
-    height: 36px;
+  .menuBtn {
+    width: 44px;
+    height: 44px;
+    margin-left: -10px;
   }
 
+  /* The sidebar is already out of the way here, so there is nothing to focus away from. */
+  .focusBtn[aria-pressed="false"] {
+    display: none;
+  }
+
+  .focusBtn,
   .exitLink {
-    height: 32px;
+    height: 40px;
   }
 
   .specBadge {
@@ -345,12 +359,7 @@
   }
 }
 
-/* `.right` raises specificity over the shared Button display rule. */
 @media (max-width: 639px) {
-  .right .clearBtn {
-    display: none;
-  }
-
   /* Narrow: the badge carries the spec name; the logo alone marks the app. */
   .brand {
     display: none;
@@ -381,6 +390,10 @@
 }
 
 @media (max-width: 480px) {
+  .specCountPill {
+    display: none;
+  }
+
   .exitText {
     display: none;
   }
@@ -390,8 +403,17 @@
     display: none;
   }
 
+  .left {
+    gap: 0;
+  }
+
+  .center {
+    justify-content: flex-start;
+  }
+
   .exitLink {
-    width: 32px;
+    width: 40px;
+    border-color: transparent;
     justify-content: center;
     padding: 0;
   }

@@ -241,6 +241,7 @@ export default function RunApiPanel({ t }: { t: TranslateFn }) {
   const [responseCopied, setResponseCopied] = useState(false);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const responseRef = useRef<HTMLElement>(null);
 
   const hints = useMemo(
     () => authHintsForOperation(specSecuritySchemes ?? undefined, endpoint?.security),
@@ -669,6 +670,13 @@ export default function RunApiPanel({ t }: { t: TranslateFn }) {
     ],
   );
 
+  // On phones the response sits below the request, so a send brings it into view.
+  useEffect(() => {
+    if (!sending || !window.matchMedia("(max-width: 767px)").matches) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    responseRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }, [sending]);
+
   const onSend = useCallback(async () => {
     await executeWithMode(executionMode);
   }, [executeWithMode, executionMode]);
@@ -833,7 +841,7 @@ export default function RunApiPanel({ t }: { t: TranslateFn }) {
             <MethodBadge method={endpoint.method.toUpperCase()} />
           </span>
           <output className={styles.urlText} aria-label={t("runApi.resolvedUrl")} title={fullUrlPreview}>
-            {fullUrlPreview}
+            <bdi>{fullUrlPreview}</bdi>
           </output>
         </div>
         <button
@@ -1288,6 +1296,7 @@ export default function RunApiPanel({ t }: { t: TranslateFn }) {
 
         {/* ——— Response ——— */}
         <section
+          ref={responseRef}
           className={`${styles.responseCol} ${responseExpanded ? styles.responseExpanded : ""}`}
           aria-label={t("runApi.responseSection")}
           aria-live="polite"
@@ -1572,7 +1581,7 @@ export default function RunApiPanel({ t }: { t: TranslateFn }) {
                       </ul>
                       <button
                         type="button"
-                        className={`${btn.btn} ${btn.secondary} ${btn.sm} ${styles.alignStart} focusRing`}
+                        className={`${btn.btn} ${btn.ai} ${btn.sm} ${styles.alignStart} t-lit focusRing`}
                         onClick={() => void onExplain()}
                         disabled={explainLoading}
                         aria-busy={explainLoading}

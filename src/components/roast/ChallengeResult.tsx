@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
 import { toast } from "@/components/providers/Toaster/toast";
+import Meter from "@/components/score/Meter";
 import shared from "./RoastSection.module.css";
 import styles from "./ChallengeResult.module.css";
 
@@ -23,27 +22,10 @@ function buildChallengeUrl(origin: string, score: number, title: string): string
 }
 
 export default function ChallengeResult({ score, beat, from, title, onRoastAnother }: ChallengeResultProps) {
-  const youRef = useRef<HTMLSpanElement | null>(null);
-  const friendRef = useRef<HTMLSpanElement | null>(null);
-
   const delta = score - beat;
   const verdict =
     delta > 0 ? `You win by ${delta}` : delta < 0 ? `Friend wins by ${Math.abs(delta)}` : "Dead heat";
   const tone = delta > 0 ? "win" : delta < 0 ? "lose" : "tie";
-
-  useEffect(() => {
-    const you = youRef.current;
-    const friend = friendRef.current;
-    if (!you || !friend || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const tween = gsap.fromTo(
-      [you, friend],
-      { scaleX: 0 },
-      { scaleX: (i: number) => (i === 0 ? score : beat) / 100, duration: 0.9, ease: "power3.out", stagger: 0.12, delay: 0.1 },
-    );
-    return () => {
-      tween.kill();
-    };
-  }, [score, beat]);
 
   const challengeBack = async () => {
     const link = buildChallengeUrl(window.location.origin, score, title);
@@ -77,16 +59,12 @@ export default function ChallengeResult({ score, beat, from, title, onRoastAnoth
       <div className={styles.bars}>
         <div className={styles.row}>
           <span className={styles.who}>You</span>
-          <span className={styles.track} role="img" aria-label={`You: ${score} out of 100`}>
-            <span ref={youRef} className={`${styles.fill} ${styles.fillYou}`} style={{ transform: `scaleX(${score / 100})` }} />
-          </span>
+          <Meter value={score / 100} />
           <span className={styles.num}>{score}</span>
         </div>
         <div className={styles.row}>
           <span className={styles.who}>Friend</span>
-          <span className={styles.track} role="img" aria-label={`Friend: ${beat} out of 100`}>
-            <span ref={friendRef} className={`${styles.fill} ${styles.fillFriend}`} style={{ transform: `scaleX(${beat / 100})` }} />
-          </span>
+          <Meter value={beat / 100} index={2} />
           <span className={styles.num}>{beat}</span>
         </div>
       </div>

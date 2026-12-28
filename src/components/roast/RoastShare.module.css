@@ -29,11 +29,9 @@
 
 .label {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-variant);
 }
 
@@ -99,11 +97,9 @@
   border: 0;
   background: transparent;
   color: var(--color-on-surface-variant);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   cursor: pointer;
   transition: color 140ms ease;
 }

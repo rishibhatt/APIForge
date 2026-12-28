@@ -1,38 +1,16 @@
-import type {
-  Endpoint,
-  GenerationScope,
-  GroqStreamTab,
-  IdePromptScope,
-} from "@/types/api";
-import {
-  assembleIdePrompt,
-  buildGroqPrompt,
-  buildGroqSystem,
-  type PromptApiMeta,
-} from "@/lib/groq-prompts";
-import {
-  aiBurstGuard,
-  aiErrorResponse,
-  aiUpstreamErrorResponse,
-  applyAiUsageHeaders,
-  consumeAiQuota,
-} from "@/lib/ai/quota";
-import { extractTypeScriptBlock } from "@/lib/ai/output";
+import type { Endpoint, GroqStreamTab } from "@/types/api";
+import { buildIdePrompt, type PromptApiMeta } from "@/lib/groq-prompts";
+import { generateTypes } from "@/lib/typegen";
+import { aiBurstGuard, aiErrorResponse } from "@/lib/ai/quota";
 import { sanitizeUserText } from "@/lib/ai/guardrails";
-import { ai } from "@/lib/ai/service";
-import { applyAIResponseHeaders } from "@/lib/groq-token-usage";
-import {
-  isEndpoint,
-  isEndpointArray,
-  isGenerationScope,
-  isIdePromptScope,
-} from "@/lib/validate-endpoint";
+import { isEndpoint, isEndpointArray } from "@/lib/validate-endpoint";
 
 import { readJsonObject } from "@/lib/http/read-json-body";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
+/** TypeScript and AI prompt text, written from the spec. No model runs, so it costs no AI request. */
 function isGroqStreamTab(v: unknown): v is GroqStreamTab {
   return v === "typescript" || v === "prompt";
 }
@@ -55,13 +33,11 @@ export async function POST(req: Request) {
   const raw = body as {
     endpoint?: unknown;
     endpoints?: unknown;
-    scope?: unknown;
     type?: unknown;
-    idePrompt?: unknown;
-    allEndpoints?: unknown;
     specTitle?: unknown;
     serverUrls?: unknown;
     securitySchemes?: unknown;
+    schemas?: unknown;
   };
 
   if (!isGroqStreamTab(raw.type)) {
@@ -75,28 +51,6 @@ export async function POST(req: Request) {
     scopedList = [raw.endpoint];
   } else {
     return aiErrorResponse(req, 400, "Invalid endpoint or endpoints", "AI_BAD_INPUT");
-  }
-
-  const primary = isEndpoint(raw.endpoint) ? raw.endpoint : scopedList[0]!;
-  const scope: GenerationScope = isGenerationScope(raw.scope)
-    ? raw.scope
-    : "endpoint";
-
-  const allEndpoints = isEndpointArray(raw.allEndpoints)
-    ? raw.allEndpoints
-    : scopedList;
-
-  let ide: IdePromptScope | undefined;
-  if (raw.type === "prompt") {
-    if (isIdePromptScope(raw.idePrompt)) {
-      const p = raw.idePrompt as IdePromptScope & { level?: GenerationScope };
-      ide = {
-        scope: p.scope ?? p.level ?? scope,
-        operations: p.operations,
-      };
-    } else {
-      ide = { scope, operations: scopedList };
-    }
   }
 
   // Optional API-level facts (the client may send them; absent => "Not specified in the spec").
@@ -117,51 +71,12 @@ export async function POST(req: Request) {
         : undefined,
   };
 
-  const prompt = buildGroqPrompt(primary, raw.type, ide, allEndpoints, {
-    scoped: scopedList,
-    scope,
-    meta,
+  const schemas =
+    raw.schemas && typeof raw.schemas === "object" && !Array.isArray(raw.schemas)
+      ? (raw.schemas as Record<string, unknown>)
+      : {};
+  const text = raw.type === "typescript" ? `${generateTypes(scopedList, schemas).code}\n` : buildIdePrompt(scopedList, meta, schemas);
+  return new Response(text, {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
   });
-
-  // Validation passed: count this request against the visitor quota before the model call.
-  const gate = consumeAiQuota(req);
-  if (!gate.ok) return gate.response;
-
-  try {
-    const res = await ai.generate({
-      capability: "general",
-      system: buildGroqSystem(raw.type),
-      prompt,
-      temperature: 0.1,
-      maxOutputTokens: raw.type === "prompt" ? 2560 : 4096,
-      maxRetries: 1,
-      signal: req.signal,
-    });
-
-    const typescript = extractTypeScriptBlock(res.text);
-    const text =
-      raw.type === "typescript"
-        ? typescript
-        : assembleIdePrompt(ide?.operations?.length ? ide.operations : scopedList, typescript, meta);
-
-    const headers = new Headers({
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store",
-    });
-    applyAiUsageHeaders(headers, gate.usage);
-    applyAIResponseHeaders(headers, {
-      usage: res.usage,
-      model: res.model,
-      provider: res.provider,
-      fallbackUsed: res.fallbackUsed,
-      attemptedModels: res.attemptedModels,
-    });
-
-    return new Response(text, {
-      status: 200,
-      headers,
-    });
-  } catch (e) {
-    return aiUpstreamErrorResponse(req, e, gate.usage);
-  }
 }

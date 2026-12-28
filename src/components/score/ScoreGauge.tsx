@@ -1,133 +1,67 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useSeen } from "@/hooks/useSeen";
 import styles from "./ScoreGauge.module.css";
 
-const R = 80;
-const CIRC = 2 * Math.PI * R;
-/** The visible arc is 270 degrees (three quarters of the circle). */
-const ARC = CIRC * 0.75;
-const START_DEG = 135;
+/** One tick for every two points, across a half circle. */
+const TICKS = Array.from({ length: 51 }, (_, i) => i * 2);
+const DURATION = 1100;
 
-export interface ScoreGaugeProps {
+interface ScoreGaugeProps {
   /** 0 to 100. */
   score: number;
-  /** Grade letter shown in the gap at the bottom of the arc. */
-  grade: string;
-  /** Any CSS color; default is the primary token. Tier colors come from the caller (tokens). */
-  tone?: string;
-  /** Animate the arc and count-up on mount. Reduced motion always shows final values. */
-  animate?: boolean;
-  /** Seconds before the sweep starts. */
-  delay?: number;
-  /** Sweep duration in seconds. */
-  duration?: number;
-  /** Override the accessible label. Default: "Score 86 out of 100, grade B". */
-  ariaLabel?: string;
+  /** A few words under the number, such as the grade. */
+  children?: ReactNode;
   className?: string;
 }
 
-const TICKS = Array.from({ length: 21 }, (_, i) => i * 5);
-
-function polar(value: number, r: number) {
-  const a = ((START_DEG + value * 2.7) * Math.PI) / 180;
-  return { x: 100 + r * Math.cos(a), y: 100 + r * Math.sin(a) };
-}
-
-export default function ScoreGauge({
-  score,
-  grade,
-  tone = "var(--color-primary)",
-  animate = true,
-  delay = 0.1,
-  duration = 1.4,
-  ariaLabel,
-  className = "",
-}: ScoreGaugeProps) {
-  const arcRef = useRef<SVGCircleElement>(null);
-  const numRef = useRef<HTMLSpanElement>(null);
+/** The API score as a dial. The ticks light up to the score when it comes into view, and follow it when it changes. */
+export default function ScoreGauge({ score, children, className = "" }: ScoreGaugeProps) {
+  const { ref, seen } = useSeen<HTMLDivElement>();
   const reduced = usePrefersReducedMotion();
-  const final = Math.min(100, Math.max(0, Math.round(score)));
+  const current = useRef(0);
+  const [shown, setShown] = useState(0);
 
   useEffect(() => {
-    const arc = arcRef.current;
-    const num = numRef.current;
-    if (!arc || !num) return;
-    const setTo = (v: number) => {
-      arc.style.strokeDashoffset = String(ARC * (1 - v / 100));
-      num.textContent = String(Math.round(v));
+    if (!seen) return;
+    const from = current.current;
+    const started = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const p = reduced ? 1 : Math.min(1, Math.max(0, now - started) / DURATION);
+      current.current = p === 1 ? score : from + (score - from) * (1 - (1 - p) ** 4);
+      setShown(current.current);
+      if (p < 1) frame = requestAnimationFrame(step);
     };
-    if (!animate || reduced) {
-      setTo(final);
-      return;
-    }
-    const proxy = { v: 0 };
-    setTo(0);
-    const tween = gsap.to(proxy, {
-      v: final,
-      duration,
-      delay,
-      ease: "power3.out",
-      onUpdate: () => setTo(proxy.v),
-      onComplete: () => setTo(final),
-    });
-    return () => {
-      tween.kill();
-    };
-  }, [final, animate, reduced, delay, duration]);
-
-  const label = ariaLabel ?? `Score ${final} out of 100, grade ${grade}`;
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [seen, score, reduced]);
 
   return (
-    <div className={`${styles.gauge} ${className}`.trim()} style={{ ["--gauge-tone" as string]: tone }}>
-      <svg viewBox="0 0 200 200" role="img" aria-label={label} className={styles.svg}>
-        <g className={styles.ticks} aria-hidden>
-          {TICKS.map((v) => {
-            const major = v % 25 === 0;
-            const a = polar(v, major ? 86 : 89);
-            const b = polar(v, 94);
-            return (
-              <line
-                key={v}
-                x1={a.x}
-                y1={a.y}
-                x2={b.x}
-                y2={b.y}
-                className={major ? styles.tickMajor : styles.tickMinor}
-              />
-            );
-          })}
-        </g>
-        <circle
-          cx="100"
-          cy="100"
-          r={R}
-          className={styles.track}
-          strokeDasharray={`${ARC} ${CIRC}`}
-          transform={`rotate(${START_DEG} 100 100)`}
-        />
-        <circle
-          ref={arcRef}
-          cx="100"
-          cy="100"
-          r={R}
-          className={styles.arc}
-          strokeDasharray={`${ARC} ${CIRC}`}
-          style={{ strokeDashoffset: ARC * (1 - final / 100) }}
-          transform={`rotate(${START_DEG} 100 100)`}
-        />
+    <div ref={ref} className={`${styles.gauge} ${className}`.trim()}>
+      <svg viewBox="0 0 240 126" role="img" aria-label={`${score} out of 100`} className={styles.svg}>
+        {TICKS.map((v) => (
+          <line
+            key={v}
+            x1="8"
+            x2="24"
+            y1="120"
+            y2="120"
+            className={styles.tick}
+            data-on={(shown > 0 && v <= shown) || undefined}
+            style={{ "--at": `${v}%`, rotate: `${v * 1.8}deg` } as CSSProperties}
+          />
+        ))}
+        <path d="M-3 116l7 4-7 4z" className={styles.needle} style={{ rotate: `${shown * 1.8}deg` }} />
       </svg>
-      <div className={styles.center} aria-hidden>
-        <span className={styles.num}>
-          <span ref={numRef}>{final}</span>
+      <div className={styles.read}>
+        <span className={styles.num} aria-hidden>
+          {shown === score ? score : Math.round(shown)}
         </span>
-        <span className={styles.denom}>/100</span>
+        {children}
       </div>
-      <span className={styles.grade} aria-hidden>
-        {grade}
-      </span>
     </div>
   );
 }

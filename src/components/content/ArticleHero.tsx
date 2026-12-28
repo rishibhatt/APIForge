@@ -9,7 +9,7 @@ export interface ArticleHeroProps {
   meta?: ReactNode;
   /** Align with the wide article grid (title column + table of contents). */
   wide?: boolean;
-  /** Faint engineering grid behind the header; index/hub pages only. */
+  /** Painted sky behind the header; index/hub pages only. */
   backdrop?: boolean;
   /** Optional cover image shown under the byline. */
   image?: { src: string; alt: string };
@@ -27,7 +27,7 @@ export default function ArticleHero({
 }: ArticleHeroProps) {
   return (
     <header className={`${styles.hero} ${backdrop ? styles.heroBackdrop : ""}`}>
-      {backdrop && <div className={`gridBackdrop ${styles.heroGrid}`} aria-hidden />}
+      {backdrop && <div className="pageArt" aria-hidden />}
       <div className={`${styles.heroInner} ${wide ? styles.heroInnerWide : ""}`}>
         <Breadcrumbs items={breadcrumbs} />
         <h1 className={styles.heroTitle}>{title}</h1>

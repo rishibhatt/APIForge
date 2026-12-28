@@ -24,7 +24,7 @@ export default function ErrorBoundary({
     <div className={styles.page}>
       <LandingHeader minimal />
       <main className={styles.main}>
-        <div className={`gridBackdrop ${styles.grid}`} aria-hidden />
+        <div className="pageArt" aria-hidden />
         <div className={styles.inner}>
           <h1 className={styles.title}>Something broke on this page</h1>
           <p className={`${styles.status} ${styles.statusError}`}>

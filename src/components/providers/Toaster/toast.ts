@@ -16,7 +16,7 @@ export interface ToastOptions {
   /** Second line: what to do next. Keep it short and concrete. */
   description?: string;
   action?: ToastAction;
-  /** ms before auto-dismiss. 0 keeps it until dismissed. Defaults: error 7000, warning 7000, others 4500. */
+  /** ms before auto-dismiss. 0 keeps it until dismissed. Defaults: error 7000, warning 7000, others 3500. */
   duration?: number;
   /** Same id replaces the existing toast instead of stacking (use for repeated errors). */
   id?: string;
@@ -44,7 +44,7 @@ function emit() {
 }
 
 function defaultDuration(kind: ToastKind): number {
-  return kind === "error" || kind === "warning" ? 7000 : 4500;
+  return kind === "error" || kind === "warning" ? 7000 : 3500;
 }
 
 function push(kind: ToastKind, title: string, options: ToastOptions = {}): string {

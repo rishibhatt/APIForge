@@ -1,31 +1,75 @@
-.hero {
-  max-width: 820px;
-  margin: 0 auto;
-  text-align: center;
+.stage {
+  composes: stage from "./RoastStage.module.css";
+  display: grid;
+  gap: var(--space-12);
+  padding-bottom: var(--space-10);
+}
+
+.copy {
+  min-width: 0;
+  padding-top: clamp(40px, 7vw, 88px);
 }
 
 .title {
   display: flex;
   flex-direction: column;
   margin: 0;
-  font-size: clamp(2.75rem, 1.4rem + 6.4vw, 6rem);
-  font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 1.6rem + 5.4vw, 6rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
   color: var(--color-on-surface);
-  text-wrap: balance;
 }
 
 .heat {
-  color: var(--color-roast-heat-text);
+  color: var(--color-primary);
 }
 
 .sub {
-  max-width: 580px;
-  margin: var(--space-6) auto 0;
-  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+  max-width: 52ch;
+  margin: var(--space-6) 0 var(--space-8);
+  font-size: 1.125rem;
   line-height: 1.6;
-  color: var(--color-on-surface-variant);
+  color: var(--color-on-surface-muted);
   text-wrap: pretty;
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.next {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-on-surface);
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.next:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (min-width: 1000px) {
+  .example {
+    align-self: center;
+    padding-top: var(--space-10);
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr) 344px;
+    min-height: min(780px, calc(100svh - var(--header-h) - 24px));
+  }
 }

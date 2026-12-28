@@ -1,87 +1,124 @@
 /**
- * APIForge design tokens — "The Kinetic Terminal".
- * Light method/status colors are tuned to pass 4.5:1 on their own 12% tint (chips).
- * Dark-first tonal surfaces, one lavender→violet voice, JetBrains Mono for the machine layer.
- * Light (:root) is a first-class violet-tinted paper theme; `.dark` (the default theme) overrides.
- * Token names are shared across every CSS module: values change here, names stay.
+ * APIForge design tokens.
+ * Warm paper, near-black ink, one quiet blue for links and focus. Ember belongs to the AI and to Roast.
+ * `:root` is light; `.dark` (the default in the workspace and Roast) is the same room at night: warm charcoal, never blue-black.
+ * Method and status text passes 4.5:1 on its own 12% tint. Token names are shared: values change here, names stay.
  */
 
 :root {
   color-scheme: light;
 
-  /* —— Surfaces: cool violet-tinted paper —— */
-  --color-surface: #f7f5fa;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f1eef6;
-  --color-surface-container: #e9e5f0;
-  --color-surface-container-high: #dfd9e8;
-  --color-surface-container-highest: #d3cbdf;
-  --color-surface-dim: #efebf4;
+  /* —— Surfaces: warm paper —— */
+  --color-surface: oklch(0.985 0.006 85);
+  --color-surface-container-lowest: oklch(1 0 0);
+  --color-surface-container-low: oklch(0.974 0.004 85);
+  --color-surface-container: oklch(0.952 0.006 82);
+  --color-surface-container-high: oklch(0.922 0.008 80);
+  --color-surface-container-highest: oklch(0.89 0.014 78);
+  --color-surface-dim: oklch(0.962 0.009 82);
 
   /* —— Accent —— */
-  --color-primary: #6a3fd4;
-  --color-primary-container: #7c4dc4;
-  --color-on-primary: #ffffff;
-  --color-surface-tint: #6a3fd4;
+  --color-primary: oklch(0.45 0.085 252);
+  --color-primary-container: oklch(0.72 0.07 250);
+  --color-on-primary: oklch(0.99 0.005 85);
+  --color-surface-tint: var(--color-primary);
 
   /* —— Text —— */
-  --color-on-surface: #1a1520;
-  --color-on-surface-variant: #4a4356;
-  --color-on-surface-muted: #3a3344;
-  --color-on-surface-subtle: #6b6478;
-  --color-muted-foreground: #4a4356;
-  --color-muted-foreground-subtle: #6b6478;
+  --color-on-surface: oklch(0.21 0.008 70);
+  --color-on-surface-variant: oklch(0.33 0.01 70);
+  --color-on-surface-muted: oklch(0.28 0.01 70);
+  --color-on-surface-subtle: oklch(0.4 0.012 70);
+  --color-muted-foreground: var(--color-on-surface-variant);
+  --color-muted-foreground-subtle: var(--color-on-surface-subtle);
 
-  --color-outline-variant: #c9c0d6;
-  --color-outline-ghost: #e2dcea;
+  --color-outline-variant: oklch(0.82 0.015 80);
+  --color-outline-ghost: oklch(0.905 0.01 80);
+
+  /* —— Ember: the AI orb, its field ring, and Roast —— */
+  --ember: oklch(0.74 0.16 58);
+  --ember-gold: oklch(0.85 0.13 85);
+  --ember-deep: oklch(0.6 0.17 42);
+  --ember-peach: oklch(0.84 0.08 45);
+  --ember-rim: oklch(0.82 0.05 70 / 0.7);
+  --ember-ring: oklch(0.74 0.16 58 / 0.3);
+  --ember-shadow: oklch(0.6 0.13 52 / 0.42);
+  /* The tall cards, the same in both themes: quiet ground, and a sky that burns down into night. */
+  --tall-ground: oklch(0.955 0.006 82);
+  --tall-ink: oklch(0.21 0.008 70);
+  --tall-ink-2: oklch(0.42 0.012 70);
+  --band-ember: linear-gradient(in oklab, var(--tall-ground) 18%, oklch(0.95 0.02 75) 28%, oklch(0.88 0.07 65) 40%, oklch(0.74 0.145 53) 51%, oklch(0.57 0.155 42) 59%, oklch(0.4 0.11 37) 67%, oklch(0.26 0.055 38) 79%, oklch(0.17 0.025 40));
+  --band-dusk: linear-gradient(in oklab, oklch(0.95 0.02 75) 6%, oklch(0.88 0.07 65) 24%, oklch(0.74 0.145 53) 43%, oklch(0.57 0.155 42) 57%, oklch(0.4 0.11 37) 70%, oklch(0.26 0.055 38) 85%, oklch(0.17 0.025 40));
+  /* The orb looks the same in both themes, so what sits on it does too. */
+  --on-orb: oklch(0.21 0.03 45);
+  --orb-haze: radial-gradient(closest-side, oklch(1 0.01 80 / 0.72) 20%, oklch(1 0.01 80 / 0.5) 52%, oklch(1 0.01 80 / 0.16) 80%, transparent);
+  /* Scores: deep ember at 0, gold at 100. */
+  --score-ramp: linear-gradient(90deg in oklab, var(--ember-deep), var(--ember) 55%, var(--ember-gold));
+
+  /* —— Short names used by the home page and the shared nav and footer —— */
+  --paper: var(--color-surface);
+  --paper-2: var(--color-surface-dim);
+  --card: var(--color-surface-container-lowest);
+  --ink: var(--color-on-surface);
+  --ink-2: var(--color-on-surface-variant);
+  --line: var(--color-border-default);
+  --blue: var(--color-primary);
+  --light: oklch(0.99 0.005 85);
+  /* Text over the painted scenes; the paintings do not change with the theme. */
+  --on-art: oklch(0.99 0.01 85);
+  --shadow-menu: 0 1px 2px oklch(0.3 0.03 70 / 0.06), 0 16px 40px -16px oklch(0.3 0.04 70 / 0.26);
+  --gutter: clamp(16px, 4vw, 48px);
+  --frame: min(100% - 2 * var(--gutter), 1240px);
+  --ease: var(--ease-out);
+  --serif: var(--font-display);
+  --type: var(--font-body);
 
   /* —— Status / methods —— */
-  --color-secondary: #4a5f7a;
+  --color-secondary: oklch(0.46 0.03 250);
   --color-secondary-container: color-mix(in srgb, var(--color-method-get) 10%, #ffffff);
-  --color-on-secondary-container: #075039;
-  --color-tertiary: #096349;
+  --color-on-secondary-container: oklch(0.36 0.06 160);
+  --color-tertiary: var(--color-method-get);
   --color-tertiary-container: color-mix(in srgb, var(--color-tertiary) 14%, transparent);
-  --color-error: #ba1a1a;
-  --color-method-get: #096349;
-  --color-method-post: #8f4405;
-  --color-method-put: #1a47c4;
-  --color-method-patch: #6d28d9;
-  --color-method-delete: #a51a1a;
-  --color-method-head: #0a5c72;
-  --color-method-options: #4b5768;
-  --color-method-put-patch: #8a5306;
+  --color-error: oklch(0.48 0.16 27);
+  --color-method-get: oklch(0.4 0.095 158);
+  --color-method-post: oklch(0.44 0.115 48);
+  --color-method-put: oklch(0.42 0.13 255);
+  --color-method-patch: oklch(0.42 0.12 330);
+  --color-method-delete: oklch(0.45 0.165 28);
+  --color-method-head: oklch(0.4 0.075 215);
+  --color-method-options: oklch(0.38 0.015 70);
+  --color-method-put-patch: oklch(0.43 0.09 68);
   --color-emerald: var(--color-method-get);
   --color-amber: var(--color-method-put-patch);
-  --color-rose: #c41e3a;
+  --color-rose: oklch(0.5 0.16 20);
 
   /* —— Roast Heat: only on Roast My API surfaces and entry points —— */
-  --color-roast-heat: #ff6b4a;
-  --color-roast-heat-deep: #e04828;
-  --color-roast-heat-text: #b5330f;
-  --color-on-roast-heat: #1a0a05;
-  --gradient-roast: linear-gradient(135deg, #ff8a5c 0%, #ff6b4a 45%, #e04828 100%);
+  --color-roast-heat: oklch(0.74 0.15 52);
+  --color-roast-heat-deep: oklch(0.57 0.15 42);
+  --color-roast-heat-text: oklch(0.49 0.13 40);
+  --color-on-roast-heat: oklch(0.2 0.03 45);
+  --gradient-roast: var(--color-roast-heat);
 
   /* —— Depth —— */
-  --shadow-ambient: 0 1px 2px rgba(31, 22, 48, 0.06), 0 4px 12px rgba(31, 22, 48, 0.05);
-  --shadow-float: 0 18px 44px -14px rgba(31, 22, 48, 0.28), 0 2px 8px rgba(31, 22, 48, 0.08);
+  --shadow-ambient: 0 1px 2px oklch(0.3 0.03 70 / 0.05), 0 6px 18px -8px oklch(0.3 0.03 70 / 0.12);
+  --shadow-float: 0 1px 2px oklch(0.3 0.03 70 / 0.06), 0 24px 60px -24px oklch(0.3 0.04 70 / 0.34);
   --shadow-float-tint: transparent;
   --shadow-glass: var(--shadow-float);
-  --shadow-inner-recess: inset 0 1px 0 rgba(31, 22, 48, 0.04);
-  --shadow-cta: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 4px 14px -4px rgba(106, 63, 212, 0.45);
+  --shadow-inner-recess: none;
+  --shadow-cta: none;
 
   --color-surface-elevated: var(--color-surface-container-lowest);
   --color-cyan-accent: var(--color-primary);
 
-  /* The signature CTA: lavender→violet. One per region. */
-  --gradient-primary: linear-gradient(135deg, #8a63f0 0%, #6a3fd4 55%, #5b2fc2 100%);
-  --gradient-wordmark: linear-gradient(135deg, #2e1065 0%, #6d28d9 55%, #7c4dc4 100%);
-  --gradient-display-accent: linear-gradient(100deg, #6a3fd4 0%, #9b5de5 55%, #d4572a 100%);
+  /* The one main action per region is ink. The names are historical: these are flat colours now. */
+  --gradient-primary: var(--color-on-surface);
+  --gradient-wordmark: var(--color-on-surface);
+  --gradient-display-accent: var(--color-on-surface);
   --color-cta-fill: var(--gradient-primary);
-  --color-cta-foreground: #ffffff;
+  --color-cta-foreground: oklch(0.99 0.005 85);
 
   --color-header-accent: var(--color-primary);
 
-  --header-bg: rgba(247, 245, 250, 0.84);
+  --header-bg: oklch(0.985 0.006 85 / 0.84);
   --header-backdrop-blur: 16px;
   --header-border: var(--color-border-default);
 
@@ -90,29 +127,30 @@
 
   --color-url-bar-bg: var(--color-surface-container-low);
 
-  --color-interactive-hover: rgba(58, 30, 110, 0.06);
-  --color-interactive-pressed: rgba(58, 30, 110, 0.11);
+  --color-interactive-hover: oklch(0.25 0.008 70 / 0.055);
+  --color-interactive-pressed: oklch(0.25 0.008 70 / 0.1);
 
   --color-text-accent: var(--color-primary);
 
   --color-toggle-track: var(--color-surface-container-high);
   --color-toggle-thumb: #ffffff;
-  --color-toggle-thumb-shadow: 0 1px 3px rgba(31, 22, 48, 0.2);
+  --color-toggle-thumb-shadow: 0 1px 3px oklch(0.3 0.02 70 / 0.22);
   --color-toggle-icon: var(--color-primary);
 
-  --color-panel-border: #e2dcea;
-  --color-border-default: #e2dcea;
-  --color-border-strong: #cdc4da;
-  --color-divider-subtle: #ebe6f1;
-  --color-toolbar-rule: #e2dcea;
+  --color-panel-border: oklch(0.88 0.008 80);
+  --color-border-default: oklch(0.88 0.008 80);
+  --color-border-strong: oklch(0.78 0.012 80);
+  --color-divider-subtle: oklch(0.915 0.006 80);
+  --color-toolbar-rule: oklch(0.905 0.01 80);
   --color-field-bg: #ffffff;
-  --color-field-border: #cdc4da;
-  --color-code-editor-bg: #fbfafd;
+  --color-field-border: oklch(0.72 0.012 80);
+  --color-code-editor-bg: oklch(0.993 0.004 85);
   --color-editor-chrome-bg: var(--color-surface-container-low);
   --color-editor-footer-bg: var(--color-surface-container-low);
   --color-panel-inset-glow: transparent;
   --color-segmented-track-bg: var(--color-surface-container);
-  --color-segmented-border: #e2dcea;
+  --color-segmented-border: transparent;
+  --color-segmented-thumb: var(--color-surface-container-lowest);
   --color-primary-muted: color-mix(in srgb, var(--color-primary) 70%, var(--color-on-surface-variant));
   --color-subtitle-accent: var(--color-on-surface-variant);
   --color-section-accent: var(--color-on-surface-variant);
@@ -135,7 +173,7 @@
   --color-pill-info-border: color-mix(in srgb, var(--color-primary) 26%, transparent);
   --color-explain-bg: color-mix(in srgb, var(--color-primary) 6%, transparent);
   --color-explain-border: color-mix(in srgb, var(--color-primary) 22%, transparent);
-  --color-overlay-scrim: rgba(20, 14, 32, 0.45);
+  --color-overlay-scrim: oklch(0.25 0.015 70 / 0.42);
   --color-status-dot-error-border: color-mix(in srgb, var(--color-rose) 45%, transparent);
   --color-status-dot-error-fill: color-mix(in srgb, var(--color-rose) 22%, transparent);
   --color-status-dot-warn-border: color-mix(in srgb, var(--color-method-put-patch) 45%, transparent);
@@ -143,14 +181,13 @@
   --color-status-dot-ok-border: color-mix(in srgb, var(--color-method-get) 45%, transparent);
   --color-status-dot-ok-fill: color-mix(in srgb, var(--color-method-get) 22%, transparent);
 
-  /* Engineering grid behind marketing heroes */
-  --grid-line: rgba(58, 30, 110, 0.07);
+  --grid-line: transparent;
   --grid-size: 44px;
 
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-xs: 5px;
+  --radius-sm: 9px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
 
   --color-assistant-accent: var(--color-primary);
   --color-assistant-border: var(--color-border-default);
@@ -179,24 +216,23 @@
   --z-sidebar-backdrop: 45;
   --z-sidebar-drawer: 48;
   --z-footer: 50;
-  --header-h: 64px;
+  --header-h: 84px; /* 12px gap, 60px nav, 12px gap */
   --sidebar-w: 288px;
   --footer-h: 30px;
 
-  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", sans-serif;
-  --font-body: var(--font-display);
-  --font-sans: var(--font-display);
+  --font-display: var(--font-serif), Georgia, serif;
+  --font-body: var(--font-hanken), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-body);
   --font-mono: var(--font-jetbrains), ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas,
     monospace;
   --font-jetbrains-mono: var(--font-mono);
 
-  /* Mono micro-label (nav, tabs, panel labels). Use with text-transform: uppercase. */
-  --label-size: 0.6875rem;
-  --label-weight: 600;
-  --label-tracking: 0.06em;
+  /* Small label (tabs, panel labels), sentence case. */
+  --label-size: 0.75rem;
+  --label-weight: 500;
+  --label-tracking: 0;
 
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --glass-bg: var(--color-surface-container-lowest);
   --glass-blur: none;
@@ -204,94 +240,99 @@
 }
 
 .dark {
+  --color-segmented-thumb: var(--color-surface-container-highest);
   color-scheme: dark;
 
-  /* —— Kinetic Terminal · dark —— */
-  --color-surface: #131315;
-  --color-surface-container-lowest: #0e0e10;
-  --color-surface-container-low: #18181b;
-  --color-surface-container: #201f22;
-  --color-surface-container-high: #2a292d;
-  --color-surface-container-highest: #353437;
-  --color-surface-dim: #0e0e10;
+  /* —— The same room at night —— */
+  --color-surface: oklch(0.195 0.006 70);
+  --color-surface-container-lowest: oklch(0.168 0.005 70);
+  --color-surface-container-low: oklch(0.222 0.007 70);
+  --color-surface-container: oklch(0.252 0.008 70);
+  --color-surface-container-high: oklch(0.292 0.009 70);
+  --color-surface-container-highest: oklch(0.34 0.01 70);
+  --color-surface-dim: oklch(0.178 0.005 70);
 
-  --color-primary: #d0bcff;
-  --color-primary-container: #a078ff;
-  --color-on-primary: #1c1028;
-  --color-surface-tint: #d0bcff;
+  --color-primary: oklch(0.82 0.065 250);
+  --color-primary-container: oklch(0.62 0.08 250);
+  --color-on-primary: oklch(0.2 0.02 250);
+  --color-surface-tint: var(--color-primary);
 
-  --color-on-surface: #e5e1e4;
-  --color-on-surface-variant: #cbc3d7;
-  --color-on-surface-muted: #d9d3de;
-  --color-on-surface-subtle: #958ea0;
-  --color-muted-foreground: #cbc3d7;
-  --color-muted-foreground-subtle: #958ea0;
+  --color-on-surface: oklch(0.945 0.008 85);
+  --color-on-surface-variant: oklch(0.81 0.012 80);
+  --color-on-surface-muted: oklch(0.88 0.01 80);
+  --color-on-surface-subtle: oklch(0.69 0.013 75);
+  --color-muted-foreground: var(--color-on-surface-variant);
+  --color-muted-foreground-subtle: var(--color-on-surface-subtle);
 
-  --color-outline-variant: #494454;
-  --color-outline-ghost: #2a292d;
+  --color-outline-variant: oklch(0.4 0.012 70);
+  --color-outline-ghost: oklch(0.292 0.009 70);
 
-  --color-secondary: #a3b3c9;
+  --color-secondary: oklch(0.77 0.03 250);
   --color-secondary-container: color-mix(in srgb, var(--color-method-get) 10%, transparent);
   --color-on-secondary-container: var(--color-method-get);
-  --color-tertiary: #4edea3;
+  --color-tertiary: var(--color-method-get);
   --color-tertiary-container: color-mix(in srgb, var(--color-tertiary) 14%, transparent);
-  --color-error: #ffb4ab;
-  --color-method-get: #4edea3;
-  --color-method-post: #fb923c;
-  --color-method-put: #60a5fa;
-  --color-method-patch: #c4b5fd;
-  --color-method-delete: #f87171;
-  --color-method-head: #22d3ee;
-  --color-method-options: #94a3b8;
-  --color-method-put-patch: #e8c792;
-  --color-rose: #ffb4ab;
+  --color-error: oklch(0.79 0.11 25);
+  --color-method-get: oklch(0.81 0.09 160);
+  --color-method-post: oklch(0.81 0.1 68);
+  --color-method-put: oklch(0.8 0.07 250);
+  --color-method-patch: oklch(0.81 0.08 330);
+  --color-method-delete: oklch(0.76 0.12 25);
+  --color-method-head: oklch(0.81 0.07 210);
+  --color-method-options: oklch(0.77 0.012 75);
+  --color-method-put-patch: oklch(0.83 0.08 80);
+  --color-rose: var(--color-error);
 
-  --color-roast-heat-text: #ff7a5c;
+  --color-roast-heat-text: oklch(0.78 0.12 50);
 
   --shadow-ambient: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
   --shadow-float: 0 24px 48px -12px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-inner-recess: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-cta: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 6px 18px -6px rgba(160, 120, 255, 0.55);
+  --shadow-inner-recess: none;
+  --shadow-cta: none;
 
-  --gradient-primary: linear-gradient(135deg, #d0bcff 0%, #a078ff 100%);
-  --gradient-wordmark: linear-gradient(135deg, #ffffff 10%, #d0bcff 55%, #a078ff 100%);
-  --gradient-display-accent: linear-gradient(100deg, #d0bcff 0%, #e8b4d8 55%, #ffb38a 100%);
-  --color-cta-foreground: #1c1028;
+  --gradient-primary: var(--color-on-surface);
+  --gradient-wordmark: var(--color-on-surface);
+  --gradient-display-accent: var(--color-on-surface);
+  --color-cta-foreground: oklch(0.2 0.006 70);
 
-  --header-bg: rgba(19, 19, 21, 0.84);
+  --header-bg: oklch(0.195 0.006 70 / 0.84);
 
   --sidebar-bg: var(--color-surface-container-low);
   --surface-panel: var(--color-surface-container-low);
   --color-url-bar-bg: var(--color-surface-container);
 
-  --color-interactive-hover: rgba(208, 188, 255, 0.06);
-  --color-interactive-pressed: rgba(208, 188, 255, 0.11);
+  --color-interactive-hover: oklch(0.945 0.008 85 / 0.06);
+  --color-interactive-pressed: oklch(0.945 0.008 85 / 0.11);
 
   --color-toggle-track: var(--color-surface-container-high);
-  --color-toggle-thumb: #e5e1e4;
+  --color-toggle-thumb: oklch(0.945 0.008 85);
   --color-toggle-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --color-toggle-icon: #1c1028;
+  --color-toggle-icon: oklch(0.2 0.006 70);
 
-  --color-panel-border: #2a292d;
-  --color-border-default: #2a292d;
-  --color-border-strong: #3a3940;
-  --color-divider-subtle: #222124;
-  --color-toolbar-rule: #2a292d;
+  --color-panel-border: oklch(0.292 0.009 70);
+  --color-border-default: oklch(0.292 0.009 70);
+  --color-border-strong: oklch(0.37 0.011 70);
+  --color-divider-subtle: oklch(0.262 0.008 70);
+  --color-toolbar-rule: oklch(0.292 0.009 70);
   --color-field-bg: var(--color-surface-container-lowest);
-  --color-field-border: #3a3940;
-  --color-code-editor-bg: #0e0e10;
+  --color-field-border: oklch(0.38 0.012 70);
+  --color-code-editor-bg: oklch(0.172 0.005 70);
   --color-editor-chrome-bg: var(--color-surface-container);
   --color-editor-footer-bg: var(--color-surface-container-low);
   --color-segmented-track-bg: var(--color-surface-container-lowest);
-  --color-segmented-border: #2a292d;
+  --color-segmented-border: transparent;
   --color-callout-info-bg: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
   --color-callout-info-border: color-mix(in srgb, var(--color-primary) 24%, transparent);
   --color-chip-surface: var(--color-surface-container);
   --color-chip-surface-hover: var(--color-surface-container-high);
   --color-error-surface-bg: color-mix(in srgb, var(--color-error) 9%, var(--color-surface));
-  --color-overlay-scrim: rgba(0, 0, 0, 0.66);
+  --color-overlay-scrim: oklch(0.1 0.005 70 / 0.66);
 
-  --grid-line: rgba(208, 188, 255, 0.045);
+  --grid-line: transparent;
 
   --color-workspace-prompt-code-bg: var(--color-surface-container-lowest);
+
+  --ember-rim: oklch(0.5 0.05 60 / 0.6);
+  --light: oklch(0.2 0.006 70);
+  --shadow-menu: 0 1px 2px oklch(0 0 0 / 0.3), 0 16px 40px -16px oklch(0 0 0 / 0.6);
 }

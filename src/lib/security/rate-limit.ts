@@ -80,6 +80,9 @@ export function releaseConcurrencySlot(clientId: string): void {
  * and without any proxy headers every visitor falls back to "127.0.0.1" (one shared bucket).
  */
 export function getClientIp(req: Request): string {
+  // Netlify sets this at its edge and overwrites anything the client sends.
+  const netlify = req.headers.get("x-nf-client-connection-ip")?.trim();
+  if (netlify) return netlify;
   const xff = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return (
     xff ||
@@ -129,7 +132,7 @@ interface WindowGlobal {
 /**
  * Next.js bundles each route separately, so a module-level Map would exist once per route and the
  * quota would not be shared across AI tools. Pinning the store to globalThis shares it per process.
- * (Serverless: still per warm instance; use an external store such as Redis for a hard guarantee.)
+ * (Serverless: still per warm instance; the AI quota also keeps a signed record in the visitor's cookie.)
  */
 const WINDOW_GLOBAL_KEY = "__apiforgeWindowLimitStore__";
 
@@ -203,6 +206,22 @@ export function consumeWindowLimit(
   }
   rec.timestamps.push(now);
   return { ...snapshotOf(rec, limit, windowMs), allowed: true };
+}
+
+/** Adds timestamps this process has not seen (a visitor's signed record after a restart). */
+export function mergeWindowTimestamps(key: string, windowMs: number, timestamps: number[], now: number = Date.now()): void {
+  const { store } = getWindowGlobal();
+  const rec = store.get(key) ?? { timestamps: [], windowMs };
+  rec.timestamps = Array.from(new Set([...rec.timestamps, ...timestamps])).sort((a, b) => a - b);
+  pruneWindow(rec, now);
+  if (rec.timestamps.length > 0) store.set(key, rec);
+}
+
+/** Gives one counted request back (the model never answered). */
+export function refundWindowLimit(key: string, timestamp: number): void {
+  const timestamps = getWindowGlobal().store.get(key)?.timestamps;
+  const i = timestamps?.indexOf(timestamp) ?? -1;
+  if (i >= 0) timestamps!.splice(i, 1);
 }
 
 /** Read-only view of a rolling window; never records a request. `allowed` = a slot is free. */

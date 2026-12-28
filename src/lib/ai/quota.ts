@@ -9,12 +9,15 @@ import {
   type AiErrorCode,
   type AiUsageSnapshot,
 } from "./usage-types";
+import { quotaCookieHeader, readQuotaCookie } from "./quota-cookie";
 import { getAIErrorMessage, isAIRateLimitError } from "./errors";
 import {
   consumeRateLimit,
   consumeWindowLimit,
   getClientIp,
+  mergeWindowTimestamps,
   peekWindowLimit,
+  refundWindowLimit,
 } from "@/lib/security/rate-limit";
 
 /** One bucket per visitor, shared by every AI route (and the usage endpoint). */
@@ -28,6 +31,7 @@ function toSnapshot(r: AiUsageSnapshot): AiUsageSnapshot {
 
 /** Current usage for the caller without consuming anything. */
 export function peekAiUsage(req: Request): AiUsageSnapshot {
+  mergeWindowTimestamps(aiQuotaKey(req), AI_WINDOW_MS, readQuotaCookie(req));
   return toSnapshot(peekWindowLimit(aiQuotaKey(req), AI_REQUEST_LIMIT, AI_WINDOW_MS));
 }
 
@@ -88,7 +92,7 @@ export function aiBurstGuard(req: Request): Response | null {
 }
 
 export type AiQuotaGate =
-  | { ok: true; usage: AiUsageSnapshot }
+  | { ok: true; usage: AiUsageSnapshot; stamp: number }
   | { ok: false; response: Response };
 
 /**
@@ -97,9 +101,10 @@ export type AiQuotaGate =
  */
 export function consumeAiQuota(req: Request): AiQuotaGate {
   const now = Date.now();
+  mergeWindowTimestamps(aiQuotaKey(req), AI_WINDOW_MS, readQuotaCookie(req, now), now);
   const r = consumeWindowLimit(aiQuotaKey(req), AI_REQUEST_LIMIT, AI_WINDOW_MS, now);
   const usage = toSnapshot(r);
-  if (r.allowed) return { ok: true, usage };
+  if (r.allowed) return { ok: true, usage, stamp: now };
   return {
     ok: false,
     response: aiErrorResponse(
@@ -113,17 +118,28 @@ export function consumeAiQuota(req: Request): AiQuotaGate {
   };
 }
 
-/** Maps an upstream model failure to a response (quota stays consumed; usage headers attached). */
+/** Usage headers plus the visitor's signed record of this request. Use on every counted success. */
+export function applyAiQuotaHeaders(headers: Headers, req: Request, gate: { usage: AiUsageSnapshot; stamp: number }): Headers {
+  const cookie = quotaCookieHeader([...readQuotaCookie(req), gate.stamp]);
+  if (cookie) headers.append("Set-Cookie", cookie);
+  return applyAiUsageHeaders(headers, gate.usage);
+}
+
+/**
+ * Maps an upstream model failure to a response. The request is given back, since the visitor got
+ * nothing for it; one the visitor cancelled stays counted.
+ */
 export function aiUpstreamErrorResponse(
   req: Request,
   e: unknown,
-  usage: AiUsageSnapshot,
+  gate: { stamp: number },
   opts?: { fallbackStatus?: number; hint?: string },
 ): Response {
+  if (!req.signal.aborted) refundWindowLimit(aiQuotaKey(req), gate.stamp);
   const rateLimited = isAIRateLimitError(e);
   const status = rateLimited ? 429 : (opts?.fallbackStatus ?? 502);
   const msg = `${getAIErrorMessage(e)}${opts?.hint ?? ""}`;
   const code: AiErrorCode | undefined =
     rateLimited || status === 502 ? "AI_UPSTREAM_BUSY" : undefined;
-  return aiErrorResponse(req, status, msg, code, usage);
+  return aiErrorResponse(req, status, msg, code);
 }

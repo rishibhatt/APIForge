@@ -1,5 +1,6 @@
 import Link from "next/link";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
+import Meter from "@/components/score/Meter";
 import shared from "./RoastSection.module.css";
 import styles from "./AutoFixVerdict.module.css";
 
@@ -33,16 +34,12 @@ export default function AutoFixVerdict({ score, onReset, onOpenWorkspace }: Auto
         <div className={styles.rows}>
           <div className={styles.row}>
             <span className={styles.label}>Today</span>
-            <div className={shared.meter} aria-hidden>
-              <div className={`${shared.meterFill} ${styles.nowFill}`} data-grow={score / 100} style={{ transform: `scaleX(${score / 100})` }} />
-            </div>
+            <Meter value={score / 100} />
             <span className={styles.value}>{score}</span>
           </div>
           <div className={styles.row}>
             <span className={styles.label}>After auto-fix</span>
-            <div className={shared.meter} aria-hidden>
-              <div className={`${shared.meterFill} ${shared.accent}`} data-grow={projected / 100} style={{ transform: `scaleX(${projected / 100})` }} />
-            </div>
+            <Meter value={projected / 100} />
             <span className={styles.value}>
               {projected}
               {gain > 0 ? <span className={styles.gain}>+{gain}</span> : null}

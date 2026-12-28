@@ -34,7 +34,7 @@ export default function ToolHero({
 }: ToolHeroProps) {
   return (
     <section className={styles.hero} aria-labelledby={`${inputId}-title`}>
-      <div className={`gridBackdrop ${styles.grid}`} aria-hidden />
+      <div className="pageArt" aria-hidden />
       <div className={styles.inner}>
         <div className={styles.copy}>
           <div data-hero>

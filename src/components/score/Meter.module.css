@@ -1,0 +1,29 @@
+/* The colour belongs to the position, not the bar: deep ember at 0, gold at 100. */
+.meter {
+  --ticks: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 5px);
+  display: block;
+  width: 100%;
+  height: 12px;
+  background: color-mix(in oklab, currentColor 15%, transparent);
+  -webkit-mask: var(--ticks);
+  mask: var(--ticks);
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--score-ramp);
+  clip-path: inset(0 calc((1 - var(--fill)) * 100%) 0 0);
+  transition: clip-path 900ms var(--ease-out);
+  transition-delay: calc(var(--i) * 45ms);
+}
+
+.meter[data-plain] > span {
+  background: var(--ember);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter > span {
+    transition: none;
+  }
+}

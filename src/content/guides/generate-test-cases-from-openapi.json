@@ -159,7 +159,7 @@
     },
     {
       "type": "paragraph",
-      "text": "In APIForge, open the [API testing workbench](/api-testing), load your spec, and generate tests for an endpoint, a tag, or the whole API. The AI writes 8 to 10 cases per endpoint, each labeled valid, invalid or edge, with a payload, an expected status and the reason for the case. You can run each case against your server from the browser or through the APIForge proxy, then validate the response body against the schema. A valid case passes on the exact expected status, or on any 2xx when a 2xx was expected; invalid and edge cases must match exactly. Export the cases as cURL, JavaScript fetch, JSON or a Postman collection. Treat AI output as a draft: check each expected status against the responses your spec documents before you commit the cases to CI."
+      "text": "In APIForge, open the [API testing workbench](/api-testing), load your spec and pick an endpoint. The payload generator writes one request body from a sentence: describe a valid body, an invalid one, or an edge case from your matrix, and it fills in JSON you can edit. Send it from the browser or through the APIForge proxy, then compare the status with the one you expected and the response body with the schema. APIForge does not generate the whole matrix or export a test suite, so keep the finished cases in your own test code. Treat AI output as a draft: check each payload against the constraints your spec documents."
     },
     {
       "type": "paragraph",
@@ -168,9 +168,9 @@
     {
       "type": "tool",
       "tool": "api-testing",
-      "title": "Generate and run test cases for your API",
-      "description": "Load an OpenAPI or Swagger spec, generate valid, invalid and edge cases, run them, and export to cURL or Postman.",
-      "buttonText": "Generate tests",
+      "title": "Run your test cases against your API",
+      "description": "Load an OpenAPI or Swagger spec, write valid, invalid and edge payloads, send them and check each response against the schema.",
+      "buttonText": "Test an endpoint",
       "href": "/api-testing"
     },
     {

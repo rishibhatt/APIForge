@@ -1,7 +1,7 @@
 .md {
   min-width: 0;
   max-width: 100%;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
   color: var(--color-on-surface);
@@ -32,27 +32,27 @@
 
 .h1 {
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .h2 {
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .h3 {
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .h4 {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-on-surface-variant);
 }
 
 .md strong {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .link {
@@ -123,7 +123,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -169,11 +169,9 @@
 }
 
 .codeLang {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-variant);
 }
 
@@ -184,7 +182,7 @@
   border: none;
   border-radius: var(--radius-sm);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-text-accent);
   background: transparent;
@@ -212,7 +210,7 @@
   width: max-content;
   min-width: 100%;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.65;
   white-space: pre;
   tab-size: 2;

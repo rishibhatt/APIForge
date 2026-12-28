@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TranslateFn } from "@/context/LanguageContext";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
-import { collectionIconForTagName } from "@/lib/collection-icon";
 import { groupEndpointsByTag } from "@/lib/extract-endpoints";
 import { useFilteredEndpoints } from "@/hooks/useFilteredEndpoints";
 import { WORKSPACE_SEARCH_INPUT_ID } from "@/constants/workspace-ui";
@@ -12,16 +11,7 @@ import {
   useWorkspaceStore,
   type MethodFilterKey,
 } from "@/store/workspaceStore";
-import type { Endpoint } from "@/types/api";
 import styles from "./WorkspaceSidebar.module.css";
-
-function endpointShortLabel(ep: Endpoint): string {
-  const parts = ep.path.split("/").filter(Boolean);
-  const last = parts[parts.length - 1]?.replace(/\{[^}]+\}/g, "") ?? "";
-  if (last && last.length > 0) return last;
-  const s = ep.summary?.trim();
-  return s ? s.split(/\s+/).slice(0, 3).join(" ") : ep.path;
-}
 
 function chipClass(
   base: string,
@@ -78,6 +68,11 @@ export default function WorkspaceSidebar({
     [grouped],
   );
 
+  const methodsInSpec = useMemo(() => {
+    const used = new Set(endpoints.map((e) => e.method.toUpperCase()));
+    return HTTP_METHODS_FILTER.filter((m) => used.has(m));
+  }, [endpoints]);
+
   const [expandedTags, setExpandedTags] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -101,6 +96,7 @@ export default function WorkspaceSidebar({
 
   const asideRef = useRef<HTMLElement>(null);
   const drawerOpen = mobileOpen && !focusMode;
+  const touchStart = useRef({ x: 0, y: 0 });
 
   // Drawer: Escape closes it; on open, bring the current endpoint into view.
   useEffect(() => {
@@ -183,19 +179,18 @@ export default function WorkspaceSidebar({
         className={`${styles.aside} ${drawerOpen ? styles.open : ""} ${!hasWorkspace ? styles.asideHiddenDesktop : ""} ${hasWorkspace && focusMode ? styles.asideFocusMode : ""}`}
         aria-label={t("sidebar.apiExplorer")}
         aria-hidden={hasWorkspace && focusMode ? true : undefined}
+        onTouchStart={(e) => {
+          touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }}
+        onTouchEnd={(e) => {
+          // A swipe to the left puts the drawer away.
+          const dx = e.changedTouches[0].clientX - touchStart.current.x;
+          const dy = e.changedTouches[0].clientY - touchStart.current.y;
+          if (dx < -60 && -dx > 2 * Math.abs(dy)) setMobileSidebarOpen(false);
+        }}
       >
         <div className={styles.head}>
           <div className={styles.headTop}>
-            <div
-              className={styles.iconWrap}
-              title={t("sidebar.workspaceWorkflowIcon")}
-            >
-              <MaterialIcon
-                name="account_tree"
-                size="md"
-                className={styles.workflowIcon}
-              />
-            </div>
             <div className={styles.headTitles}>
               <h2 className={styles.title} title={sidebarTitle}>
                 {sidebarTitle}
@@ -204,27 +199,8 @@ export default function WorkspaceSidebar({
                 {sidebarSubtitle}
               </p>
             </div>
-            <button
-              type="button"
-              className={`${styles.closeBtn} focusRing`}
-              aria-label={t("a11y.closeExplorer")}
-              onClick={() => setMobileSidebarOpen(false)}
-            >
-              <MaterialIcon name="close" size="md" />
-            </button>
           </div>
         </div>
-
-        {hasWorkspace ? (
-          <div className={styles.metricsBlock} aria-label={t("sidebar.metricsAria")}>
-            <div className={styles.statusRow}>
-              <span className={styles.statusLabel}>{t("sidebar.statusParsed")}</span>
-              <span className={styles.statusCount}>
-                {t("sidebar.endpointCount", { count: endpoints.length })}
-              </span>
-            </div>
-          </div>
-        ) : null}
 
         {hasWorkspace ? (
           <div className={styles.filtersPanel}>
@@ -247,9 +223,8 @@ export default function WorkspaceSidebar({
                 autoComplete="off"
               />
             </div>
-            <p className={styles.filtersLabel}>{t("sidebar.methodFilters")}</p>
             <div className={styles.chips} role="group" aria-label={t("sidebar.methodFilters")}>
-              {HTTP_METHODS_FILTER.map((m) => {
+              {methodsInSpec.map((m) => {
                 const active = methodFilters.includes(m);
                 return (
                   <button
@@ -311,23 +286,19 @@ export default function WorkspaceSidebar({
             Array.from(grouped.entries()).map(([tag, eps]) => {
               const expanded = expandedTags.has(tag);
               const tagActive = selectedCollectionTag === tag;
-              const collectionIcon = collectionIconForTagName(tag);
               return (
-                <div key={tag} className={styles.tagGroup}>
+                <div key={tag} className={`t-acc ${styles.tagGroup}`} data-open={expanded}>
                   <div className={styles.tagGroupHead}>
                     <button
                       type="button"
                       className={`${styles.folderRow} focusRing`}
                       onClick={() => toggleTag(tag)}
                       aria-expanded={expanded}
+                      aria-label={tag}
                     >
-                      <MaterialIcon
-                        name={
-                          expanded ? "keyboard_arrow_down" : "keyboard_arrow_right"
-                        }
-                        size="sm"
-                        className={styles.chevron}
-                      />
+                      <span className="t-acc-chevron">
+                        <MaterialIcon name="keyboard_arrow_down" size="sm" className={styles.chevron} />
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -338,19 +309,14 @@ export default function WorkspaceSidebar({
                         setMobileSidebarOpen(false);
                       }}
                     >
-                      <MaterialIcon
-                        name={collectionIcon}
-                        size="sm"
-                        className={styles.collectionGlyph}
-                      />
                       <span className={styles.tagTitle}>{tag}</span>
                       <span className={styles.tagCountBadge} aria-hidden>
                         {eps.length}
                       </span>
                     </button>
                   </div>
-                  {expanded ? (
-                    <ul className={styles.endpointList}>
+                  <div className={`t-acc-panel ${styles.panel}`}>
+                    <ul className={`t-acc-panel-inner ${styles.endpointList}`}>
                       {eps.map((ep) => {
                         const active = activeEndpoint?.id === ep.id;
                         return (
@@ -372,14 +338,14 @@ export default function WorkspaceSidebar({
                                 {ep.method.toUpperCase()}
                               </span>
                               <span className={styles.endpointName}>
-                                {endpointShortLabel(ep)}
+                                <bdi>{ep.path}</bdi>
                               </span>
                             </button>
                           </li>
                         );
                       })}
                     </ul>
-                  ) : null}
+                  </div>
                 </div>
               );
             })

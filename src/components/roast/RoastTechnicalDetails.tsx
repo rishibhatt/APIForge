@@ -1,6 +1,7 @@
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
 import type { RoastSummary } from "@/lib/roast/types";
 import { CATEGORY_MAX, categoryLabel } from "./labels";
+import Meter from "@/components/score/Meter";
 import shared from "./RoastSection.module.css";
 import styles from "./RoastTechnicalDetails.module.css";
 
@@ -41,10 +42,8 @@ export default function RoastTechnicalDetails({ summary, breakdown, suggestions 
             </tr>
           </thead>
           <tbody>
-            {rows.map(([key, points]) => {
+            {rows.map(([key, points], i) => {
               const max = CATEGORY_MAX[key];
-              const ratio = max ? Math.min(1, points / max) : 0;
-              const tone = ratio >= 0.85 ? shared.ok : ratio >= 0.6 ? shared.warn : shared.bad;
               return (
                 <tr key={key}>
                   <th scope="row">{categoryLabel(key)}</th>
@@ -54,13 +53,7 @@ export default function RoastTechnicalDetails({ summary, breakdown, suggestions 
                   </td>
                   <td className={styles.barCol}>
                     {max ? (
-                      <div className={shared.meter} aria-hidden>
-                        <div
-                          className={`${shared.meterFill} ${tone}`}
-                          data-grow={ratio}
-                          style={{ transform: `scaleX(${ratio})` }}
-                        />
-                      </div>
+                      <Meter value={points / max} index={i} />
                     ) : null}
                   </td>
                 </tr>

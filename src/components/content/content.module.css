@@ -1,12 +1,4 @@
-/*
- * Reading surfaces — "The Kinetic Terminal", editorial edition.
- * Guides, glossary, comparisons, examples, checklists, reference, reports and tool landing pages.
- *
- * Human layer: Plus Jakarta Sans, 17px/1.72 body, 700–800 headings with negative tracking.
- * Machine layer: JetBrains Mono uppercase micro-labels for metadata, TOC, code tabs, breadcrumb separators.
- * Depth: tonal steps and hairlines, 2–8px radii. Tokens only (src/styles/variables.css);
- * dark is the default theme, light is first-class.
- */
+/* Reading pages: serif title and h2, sans body at 17px, hairlines. Mono is for code only. */
 
 .pageWrap {
   min-height: 100vh;
@@ -104,11 +96,9 @@
 }
 
 .tocTitle {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
   margin: 0 0 14px;
 }
@@ -166,11 +156,9 @@
   gap: 12px;
   min-height: 44px;
   padding: 0 12px 0 16px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-variant);
   cursor: pointer;
   list-style: none;
@@ -232,16 +220,11 @@
 }
 
 .heroBackdrop {
-  padding-bottom: 56px;
+  padding-top: calc(var(--header-h, 64px) + 72px);
+  padding-bottom: 72px;
+  border-bottom: 0;
 }
 
-.heroGrid {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.9;
-}
 
 .heroInner {
   max-width: 720px;
@@ -261,8 +244,8 @@
   font-family: var(--font-display);
   font-size: clamp(2.1rem, 1.55rem + 2.2vw, 3rem);
   line-height: 1.08;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  letter-spacing: -0.022em;
   color: var(--color-on-surface);
   margin: 0 0 18px;
   text-wrap: balance;
@@ -309,11 +292,9 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   line-height: 1.4;
   color: var(--color-on-surface-subtle);
   font-variant-numeric: tabular-nums;
@@ -378,7 +359,7 @@ a.topicTag:focus-visible {
   justify-content: center;
   background: var(--color-surface-container-high);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-on-surface);
 }
 
@@ -471,7 +452,7 @@ a.topicTag:focus-visible {
   font-family: var(--font-mono);
   font-size: 12px;
   margin: 0 10px;
-  color: var(--color-outline-variant);
+  color: var(--color-on-surface-subtle);
 }
 
 .breadcrumbCurrent {
@@ -495,8 +476,8 @@ a.topicTag:focus-visible {
   font-family: var(--font-display);
   font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
   line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  letter-spacing: -0.022em;
   color: var(--color-on-surface);
   margin: 0 0 16px;
   text-wrap: balance;
@@ -510,32 +491,6 @@ a.topicTag:focus-visible {
   margin: 0;
   max-width: 62ch;
   text-wrap: pretty;
-}
-
-.headerMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-top: 16px;
-  font-family: var(--font-mono);
-  font-size: var(--label-size);
-  font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-  color: var(--color-on-surface-subtle);
-}
-
-.headerMeta a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.headerMeta a:hover {
-  color: var(--color-primary);
-}
-
-.metaDot {
-  color: var(--color-outline-variant);
 }
 
 /* —— Author box (about + tool pages) —— */
@@ -560,7 +515,7 @@ a.topicTag:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 15px;
   flex-shrink: 0;
   overflow: hidden;
@@ -599,18 +554,10 @@ a.topicTag:focus-visible {
 }
 
 .authorRole {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
-}
-
-.authorMeta {
-  font-size: 13px;
-  color: var(--color-on-surface-subtle);
-  font-variant-numeric: tabular-nums;
 }
 
 .authorLinks {
@@ -661,7 +608,7 @@ a.topicTag:focus-visible {
 }
 
 .articleBody strong {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-on-surface);
 }
 
@@ -688,8 +635,7 @@ a.topicTag:focus-visible {
 
 /* Headings: more air above than below */
 .heading2,
-.heading3,
-.heading4 {
+.heading3 {
   font-family: var(--font-display);
   color: var(--color-on-surface);
   scroll-margin-top: calc(var(--header-h, 64px) + 28px);
@@ -698,27 +644,20 @@ a.topicTag:focus-visible {
 }
 
 .heading2 {
-  font-size: clamp(1.4rem, 1.25rem + 0.6vw, 1.625rem);
-  line-height: 1.22;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2rem);
+  line-height: 1.18;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   margin: 2.6em 0 0.65em;
 }
 
 .heading3 {
-  font-size: 1.2rem;
-  line-height: 1.32;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--font-body);
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.012em;
   margin: 2em 0 0.5em;
-}
-
-.heading4 {
-  font-size: 1.03rem;
-  line-height: 1.4;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin: 1.75em 0 0.4em;
 }
 
 .heading2 + .heading3 {
@@ -808,11 +747,9 @@ a.topicTag:focus-visible {
 }
 
 .codeBlockLang {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-primary);
   white-space: nowrap;
 }
@@ -844,11 +781,9 @@ a.topicTag:focus-visible {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-on-surface-subtle);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   cursor: pointer;
   transition: color 0.15s var(--ease-out), background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
 }
@@ -995,11 +930,9 @@ a.topicTag:focus-visible {
 
 .quote figcaption {
   margin-top: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
 }
 
@@ -1071,7 +1004,7 @@ a.topicTag:focus-visible {
 .calloutTitle {
   margin: 0 0 4px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-on-surface);
 }
@@ -1096,11 +1029,9 @@ a.topicTag:focus-visible {
 
 .answerLabel {
   margin: 0 0 8px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-primary);
 }
 
@@ -1123,11 +1054,9 @@ a.topicTag:focus-visible {
 
 .checklistTitle {
   margin: 0 0 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
 }
 
@@ -1228,7 +1157,7 @@ a.topicTag:focus-visible {
   background: var(--color-surface-container);
   font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -1241,7 +1170,7 @@ a.topicTag:focus-visible {
 .stepTitle {
   margin: 0 0 4px;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--color-on-surface);
 }
@@ -1272,7 +1201,7 @@ a.topicTag:focus-visible {
 
 .exampleTitle {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-on-surface);
 }
@@ -1285,11 +1214,9 @@ a.topicTag:focus-visible {
   padding: 0 8px 0 6px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
-  font-weight: 700;
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1401,11 +1328,9 @@ a.topicTag:focus-visible {
 
 .table th {
   background: var(--color-surface-container-low);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
   white-space: nowrap;
 }
@@ -1434,12 +1359,12 @@ a.topicTag:focus-visible {
 .endHeading,
 .faqHeading {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.3;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2rem);
+  line-height: 1.18;
+  font-weight: 400;
+  letter-spacing: -0.022em;
   color: var(--color-on-surface);
-  margin: 0 0 16px;
+  margin: 0 0 20px;
   scroll-margin-top: calc(var(--header-h, 64px) + 28px);
 }
 
@@ -1452,20 +1377,11 @@ a.topicTag:focus-visible {
   gap: 20px 32px;
   margin: 56px 0;
   padding: 24px 24px 24px 28px;
-  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   background: var(--color-surface-container-low);
   overflow: hidden;
 }
 
-.ctaCard::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: var(--gradient-primary);
-  opacity: 0.8;
-}
 
 .ctaContent {
   min-width: 0;
@@ -1477,8 +1393,8 @@ a.topicTag:focus-visible {
   font-family: var(--font-display);
   font-size: 1.2rem;
   line-height: 1.3;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-weight: 400;
+  letter-spacing: -0.022em;
   color: var(--color-on-surface);
   text-wrap: balance;
 }
@@ -1502,12 +1418,11 @@ a.topicTag:focus-visible {
   padding: 0 16px 0 18px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--gradient-primary);
-  box-shadow: var(--shadow-cta);
+  background: var(--color-cta-fill);
   color: var(--color-cta-foreground);
   font-family: var(--font-body);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.005em;
   white-space: nowrap;
   text-decoration: none;
@@ -1515,8 +1430,7 @@ a.topicTag:focus-visible {
 }
 
 .ctaButton:hover {
-  filter: brightness(1.07) saturate(1.05);
-  box-shadow: var(--shadow-cta), 0 0 0 1px var(--color-primary);
+  filter: brightness(1.12);
 }
 
 .ctaButton:active {
@@ -1534,10 +1448,7 @@ a.topicTag:focus-visible {
 }
 
 .faqList {
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-container-low);
-  overflow: hidden;
+  border-block: 1px solid var(--color-border-default);
 }
 
 .faqItem + .faqItem {
@@ -1560,7 +1471,7 @@ a.topicTag:focus-visible {
   align-items: center;
   gap: 16px;
   min-height: 56px;
-  padding: 12px 14px 12px 20px;
+  padding: 12px 4px 12px 0;
   font-size: 16px;
   line-height: 1.45;
   font-weight: 600;
@@ -1573,7 +1484,7 @@ a.topicTag:focus-visible {
 
 
 .faqQuestion:hover {
-  background: var(--color-interactive-hover);
+  color: var(--color-primary);
 }
 
 .faqQuestion:focus-visible {
@@ -1581,30 +1492,12 @@ a.topicTag:focus-visible {
   outline-offset: -2px;
 }
 
-.faqQuestion .faqChevron {
-  flex-shrink: 0;
-  font-size: 20px;
-  color: var(--color-on-surface-subtle);
-  transition: transform 0.2s var(--ease-out);
-}
 
-.faqItem[data-open="true"] .faqChevron {
-  transform: rotate(180deg);
-  color: var(--color-primary);
-}
 
-.faqPanel {
-  overflow: hidden;
-}
 
-.faqPanelClosed {
-  height: 0;
-  opacity: 0;
-  visibility: hidden;
-}
 
 .faqAnswer {
-  padding: 0 20px 18px;
+  padding: 0 32px 22px 0;
   font-size: 16px;
   line-height: 1.7;
   color: var(--color-on-surface-variant);
@@ -1689,11 +1582,9 @@ a.topicTag:focus-visible {
 }
 
 .shareLabel {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
   margin-right: auto;
 }
@@ -1778,11 +1669,9 @@ a.topicTag:focus-visible {
 }
 
 .relatedTag {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
 }
 
@@ -1864,11 +1753,9 @@ a.topicTag:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
 }
 
@@ -1934,8 +1821,8 @@ a.topicTag:focus-visible {
   font-family: var(--font-display);
   font-size: 1.125rem;
   line-height: 1.35;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  letter-spacing: -0.022em;
   color: var(--color-on-surface);
   text-wrap: balance;
   transition: color 0.15s var(--ease-out);
@@ -1961,11 +1848,9 @@ a.topicTag:focus-visible {
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
   white-space: nowrap;
   text-align: right;
@@ -2029,7 +1914,7 @@ a.topicTag:focus-visible {
   padding-top: 18px;
   font-family: var(--font-mono);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   color: var(--color-primary);
   scroll-margin-top: calc(var(--header-h, 64px) + 72px);
@@ -2042,17 +1927,16 @@ a.topicTag:focus-visible {
   gap: 10px;
   margin-bottom: 48px;
   padding: 28px 28px 24px;
-  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
-  background: var(--color-surface-container-low);
+  background: var(--card);
+  box-shadow: var(--shadow-float);
   color: var(--color-on-surface);
   text-decoration: none;
-  transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+  transition: transform 0.2s var(--ease-out);
 }
 
 .leadLink:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border-strong));
-  background: var(--color-surface-container);
+  transform: translateY(-2px);
 }
 
 .leadLink:focus-visible {
@@ -2064,8 +1948,8 @@ a.topicTag:focus-visible {
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
   line-height: 1.15;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  letter-spacing: -0.022em;
   max-width: 28ch;
   text-wrap: balance;
 }
@@ -2094,11 +1978,9 @@ a.topicTag:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
   font-variant-numeric: tabular-nums;
 }
@@ -2141,29 +2023,27 @@ a.topicTag:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-container-low);
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-surface-container);
   color: var(--color-on-surface-variant);
   font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
 }
 
 .filterChip:hover {
   color: var(--color-on-surface);
-  border-color: var(--color-border-strong);
-  background: var(--color-surface-container);
+  background: var(--color-surface-container-high);
 }
 
 .filterChip[aria-pressed="true"] {
-  color: var(--color-primary);
-  border-color: var(--color-pill-info-border);
-  background: var(--color-pill-info-bg);
+  color: var(--color-cta-foreground);
+  background: var(--color-cta-fill);
 }
 
 .filterChip:focus-visible {
@@ -2173,7 +2053,7 @@ a.topicTag:focus-visible {
 
 .filterCount {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--color-on-surface-subtle);
   font-variant-numeric: tabular-nums;
@@ -2218,11 +2098,9 @@ a.topicTag:focus-visible {
 
 .guideRowDate,
 .guideRowMeta {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2239,8 +2117,8 @@ a.topicTag:focus-visible {
   font-family: var(--font-display);
   font-size: 1.125rem;
   line-height: 1.35;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  letter-spacing: -0.022em;
   text-wrap: balance;
   transition: color 0.15s var(--ease-out);
 }
@@ -2425,14 +2303,6 @@ a.topicTag:focus-visible {
     padding: 14px 16px 14px 14px;
   }
 
-  .faqQuestion {
-    padding-left: 16px;
-  }
-
-  .faqAnswer {
-    padding: 0 16px 16px;
-  }
-
   .shareLabel {
     width: 100%;
   }
@@ -2478,7 +2348,7 @@ a.topicTag:focus-visible {
   .stepNumber {
     width: 24px;
     height: 24px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .stepItem:not(:last-child)::before {
@@ -2490,7 +2360,6 @@ a.topicTag:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .rowArrow,
   .tocMobileChevron,
-  .faqChevron,
   .leadArrow > :last-child {
     transition: none;
   }

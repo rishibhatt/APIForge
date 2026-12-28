@@ -95,4 +95,6 @@ export interface SanitizedRoastReport {
   score: number;
   breakdown: Record<string, number>;
   suggestions: string[];
+  /** Signed copy of this report for the share link, see shareToken.ts. */
+  shareToken?: string;
 }

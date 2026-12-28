@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
+import { useEffect, useState } from "react";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
+import Meter from "@/components/score/Meter";
 import styles from "./ChallengeBanner.module.css";
 
 export interface ChallengeBannerProps {
@@ -19,7 +19,6 @@ function storageKey(beat: number, from: string): string {
 
 export default function ChallengeBanner({ from, beat, onDismiss }: ChallengeBannerProps) {
   const [hidden, setHidden] = useState(false);
-  const fillRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     try {
@@ -28,15 +27,6 @@ export default function ChallengeBanner({ from, beat, onDismiss }: ChallengeBann
       // Storage can be blocked; the banner simply stays visible.
     }
   }, [beat, from]);
-
-  useEffect(() => {
-    const el = fillRef.current;
-    if (!el || hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const tween = gsap.fromTo(el, { scaleX: 0 }, { scaleX: beat / 100, duration: 0.8, ease: "power3.out", delay: 0.15 });
-    return () => {
-      tween.kill();
-    };
-  }, [beat, hidden]);
 
   if (hidden) return null;
 
@@ -63,13 +53,7 @@ export default function ChallengeBanner({ from, beat, onDismiss }: ChallengeBann
           )}
           <strong className={styles.score}>{beat}/100</strong>. Can yours beat it?
         </p>
-        <span
-          className={styles.track}
-          role="img"
-          aria-label={`Friend's score: ${beat} out of 100`}
-        >
-          <span ref={fillRef} className={styles.fill} style={{ transform: `scaleX(${beat / 100})` }} />
-        </span>
+        <Meter value={beat / 100} />
       </div>
       <button type="button" className={styles.dismiss} onClick={dismiss} aria-label="Dismiss challenge">
         <MaterialIcon name="close" size="sm" />

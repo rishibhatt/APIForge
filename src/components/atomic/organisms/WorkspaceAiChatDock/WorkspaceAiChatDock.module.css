@@ -1,63 +1,110 @@
-.fabWrap {
+/* The orb floats alone. Pointing at it, or tabbing to it, opens the label out to its left. */
+.fab {
   position: fixed;
   z-index: 70;
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: calc(var(--footer-h, 28px) + 16px);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.fab {
+  right: max(20px, env(safe-area-inset-right, 0px));
+  bottom: calc(var(--footer-h, 28px) + 20px);
   display: inline-flex;
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
+  height: 58px;
+  flex-direction: row-reverse;
   align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 40%, var(--color-border-strong));
-  border-radius: var(--radius-lg);
-  padding: 0;
-  color: var(--color-text-accent);
-  background: var(--color-surface-container-high);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0 4px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  background: var(--color-surface-container-lowest);
   box-shadow: var(--shadow-float);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  animation: hover-in-place 5s ease-in-out infinite;
 }
 
-.fab:hover {
-  border-color: var(--color-primary);
-  background: var(--color-surface-container-highest);
+@keyframes hover-in-place {
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
-.fab:active {
-  transform: translateY(1px);
+/* 0fr to 1fr grows to the text's own width. */
+.fabLabel {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition: grid-template-columns 420ms var(--ease-out), opacity 200ms var(--ease-out);
 }
 
-/* One-time label beside the button on the first visit */
-.hint {
-  order: -1;
-  max-width: 11.5rem;
-  margin: 0;
-  padding: 6px 10px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--color-on-surface);
-  background: var(--color-surface-container-high);
-  box-shadow: var(--shadow-ambient);
-  animation: dockHintIn 0.3s var(--ease-out);
+.fabLabel > span {
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  white-space: nowrap;
 }
 
+.fabLabel > span::before,
+.fabLabel > span::after {
+  content: "";
+  display: inline-block;
+  width: 16px;
+}
+
+.fabLabel > span::after {
+  width: 12px;
+}
+
+.fab:hover,
+.fab:focus-visible {
+  animation-play-state: paused;
+}
+
+.fab:hover .fabLabel,
+.fab:focus-visible .fabLabel {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition-delay: 0s, 90ms;
+}
+
+/* Touch screens cannot hover, so the label stays open there. */
+@media (hover: none) {
+  .fabLabel {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+}
+
+/* Phones: it takes the right end of the bottom bar, where it covers nothing. */
 @media (max-width: 767px) {
-  .fabWrap {
-    bottom: calc(56px + var(--footer-h, 28px) + 12px + env(safe-area-inset-bottom, 0px));
+  .fab {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    height: 44px;
+    box-shadow: none;
+    animation: none;
+    transition: transform 140ms var(--ease-out);
   }
 
-  .fab {
-    width: 48px;
-    height: 48px;
+  .fab:active {
+    transform: scale(0.96);
+  }
+
+  /* AiOrb sets its own pixel size inline. */
+  .fab .fabOrb {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .fabLabel {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+
+  .fabLabel > span::after {
+    width: 8px;
+  }
+
+  .fabMore {
+    display: none;
   }
 }
 
@@ -70,7 +117,16 @@
   margin: 0;
   background: var(--color-overlay-scrim);
   cursor: pointer;
-  animation: dockFadeIn 0.15s ease;
+  opacity: 0;
+  transition: opacity var(--panel-close-dur) var(--ease-out);
+}
+
+.backdrop[data-state="is-open"] {
+  opacity: 1;
+}
+
+.backdrop[data-state="is-closing"] {
+  pointer-events: none;
 }
 
 .sheet {
@@ -87,7 +143,6 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface-container-lowest);
   box-shadow: var(--shadow-float);
-  animation: dockSlideUp 0.18s var(--ease-out);
 }
 
 @media (max-width: 767px) {
@@ -113,7 +168,6 @@
     border-bottom: none;
     border-left: none;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    animation: dockSheetUp 0.24s var(--ease-out);
   }
 }
 
@@ -136,19 +190,6 @@
   gap: var(--space-3);
 }
 
-.avatar {
-  display: inline-flex;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 32%, transparent);
-  border-radius: var(--radius-md);
-  color: var(--color-text-accent);
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-}
-
 .titleStack {
   display: flex;
   min-width: 0;
@@ -160,7 +201,7 @@
 .sheetTitle {
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-on-surface);
 }
@@ -172,7 +213,7 @@
   padding: 0 8px;
   border: 1px solid var(--color-border-strong);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   color: var(--color-on-surface-variant);
@@ -219,52 +260,21 @@
   overflow: hidden;
 }
 
-@keyframes dockFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes dockSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes dockSheetUp {
-  from {
-    transform: translateY(24px);
-    opacity: 0.6;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes dockHintIn {
-  from {
-    opacity: 0;
-    transform: translateX(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .sheet,
-  .backdrop,
-  .hint {
+  .backdrop {
+    transition: none;
+  }
+
+  .fab {
     animation: none;
+  }
+
+  .fab:active {
+    transform: none;
+  }
+
+  .fab,
+  .fabLabel {
+    transition: none;
   }
 }

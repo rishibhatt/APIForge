@@ -1,89 +1,56 @@
 .gauge {
   position: relative;
   width: 100%;
-  max-width: 240px;
-  aspect-ratio: 1;
+  max-width: 320px;
   margin-inline: auto;
+  text-align: center;
 }
 
 .svg {
   display: block;
   width: 100%;
-  height: 100%;
   overflow: visible;
 }
 
-.track,
-.arc {
-  fill: none;
-  stroke-width: 10;
+.tick {
+  stroke: currentColor;
+  stroke-opacity: 0.17;
+  stroke-width: 2;
+  transform-origin: 120px 120px;
+  transition: stroke 260ms var(--ease-out), stroke-opacity 260ms var(--ease-out);
 }
 
-.track {
-  stroke: var(--color-surface-container-highest);
+.tick[data-on] {
+  stroke: color-mix(in oklab, var(--ember-gold) var(--at), var(--ember-deep));
+  stroke-opacity: 1;
+  stroke-width: 2.6;
 }
 
-.arc {
-  stroke: var(--gauge-tone);
-  stroke-linecap: round;
+.needle {
+  fill: currentColor;
+  transform-origin: 120px 120px;
 }
 
-.tickMinor,
-.tickMajor {
-  stroke: var(--color-outline-variant);
-  stroke-width: 1;
-}
-
-.tickMajor {
-  stroke: var(--color-on-surface-subtle);
-  stroke-width: 1.5;
-}
-
-.center {
-  position: absolute;
-  inset: 0;
+/* The number sits inside the arc, on its base line. */
+.read {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding-bottom: 6%;
-  pointer-events: none;
+  gap: 8px;
+  margin-top: -29%;
 }
 
 .num {
-  font-family: var(--font-display, var(--font-body));
-  font-size: 4rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: clamp(60px, 7vw, 84px);
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.035em;
   line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-on-surface);
 }
 
-.denom {
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--color-on-surface-variant);
-}
-
-.grade {
-  position: absolute;
-  left: 50%;
-  bottom: 2%;
-  transform: translateX(-50%);
-  font-family: var(--font-display, var(--font-body));
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--gauge-tone);
-}
-
-@media (max-width: 400px) {
-  .num {
-    font-size: 3.25rem;
+@media (prefers-reduced-motion: reduce) {
+  .tick {
+    transition: none;
   }
 }

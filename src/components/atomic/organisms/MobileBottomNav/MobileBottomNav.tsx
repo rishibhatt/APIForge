@@ -13,7 +13,7 @@ interface MobileBottomNavProps {
 
 /**
  * Phone-only bar. The wide left button is the endpoint switcher: it names the current
- * endpoint and opens the explorer drawer. The right button jumps to the code panel.
+ * endpoint and opens the explorer drawer. WorkspaceAiChatDock places its button in the space on the right.
  */
 export default function MobileBottomNav({ t }: MobileBottomNavProps) {
   const setMobileSidebarOpen = useWorkspaceStore((s) => s.setMobileSidebarOpen);
@@ -37,7 +37,9 @@ export default function MobileBottomNav({ t }: MobileBottomNavProps) {
         {activeEndpoint ? (
           <>
             <MethodBadge method={activeEndpoint.method} />
-            <span className={styles.path}>{activeEndpoint.path}</span>
+            <span key={activeEndpoint.id} className={styles.path}>
+              {activeEndpoint.path}
+            </span>
           </>
         ) : (
           <>
@@ -46,23 +48,10 @@ export default function MobileBottomNav({ t }: MobileBottomNavProps) {
           </>
         )}
         <MaterialIcon
-          name={mobileOpen ? "expand_more" : "expand_less"}
+          name="expand_less"
           size="md"
           className={styles.caret}
         />
-      </button>
-      <button
-        type="button"
-        className={`${styles.btn} focusRing`}
-        onClick={() => {
-          setMobileSidebarOpen(false);
-          document
-            .getElementById("workspace-code")
-            ?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }}
-      >
-        <MaterialIcon name="code" size="md" />
-        <span className={styles.btnLabel}>{t("mobileNav.code")}</span>
       </button>
     </nav>
   );

@@ -1,3 +1,19 @@
+/** Marks each shared schema with its own name, which resolving `$ref` would otherwise lose. */
+export const SCHEMA_NAME_KEY = "x-apiforge-name";
+
+function stampSchemaNames(doc: Record<string, unknown>) {
+  const components = doc.components as { schemas?: unknown } | undefined;
+  for (const group of [components?.schemas, doc.definitions]) {
+    if (!group || typeof group !== "object") continue;
+    for (const [name, schema] of Object.entries(group)) {
+      // A schema that is only a pointer keeps the name of what it points to.
+      if (schema && typeof schema === "object" && !("$ref" in schema)) {
+        (schema as Record<string, unknown>)[SCHEMA_NAME_KEY] = name;
+      }
+    }
+  }
+}
+
 /**
  * Recursively scans an OpenAPI document object and replaces any local $ref pointer
  * (#/components/schemas/... or #/definitions/...) that does not exist in docRoot
@@ -51,5 +67,6 @@ export function sanitizeAndStubMissingRefs(docRoot: Record<string, unknown>): Re
   }
 
   walk(clone);
+  stampSchemaNames(clone);
   return clone;
 }

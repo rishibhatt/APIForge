@@ -1,380 +1,183 @@
 .card {
-  position: relative;
   width: 100%;
-  max-width: 720px;
+  max-width: 600px;
   margin: 0 auto;
-  padding: var(--space-8) var(--space-6) var(--space-6);
-  overflow: hidden;
+  padding: var(--space-8);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 28%, color-mix(in srgb, var(--color-roast-heat) 12%, transparent), transparent 75%),
-    var(--color-surface-container-lowest);
+  background: var(--color-surface-container-lowest);
   box-shadow: var(--shadow-float);
 }
 
-/* Gauge */
-.gaugeWrap {
-  position: relative;
-  display: flex;
-  justify-content: center;
-}
-
-.gauge {
-  position: relative;
-  width: 200px;
-  height: 200px;
-}
-
-.glow {
-  position: absolute;
-  inset: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--color-roast-heat) 34%, transparent), transparent 70%);
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.svg {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.trackRing {
-  stroke: var(--color-surface-container-high);
-  stroke-width: 10;
-}
-
-.arc {
-  stroke-width: 10;
-  stroke-linecap: round;
-}
-
-.stopA {
-  stop-color: color-mix(in srgb, var(--color-roast-heat) 72%, white);
-}
-
-.stopB {
-  stop-color: var(--color-roast-heat);
-}
-
-.stopC {
-  stop-color: var(--color-roast-heat-deep);
-}
-
-.readout {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-}
-
-.percent {
-  font-family: var(--font-mono);
-  font-size: 44px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-on-surface);
-}
-
-.percentSign {
-  margin-left: 2px;
-  font-size: 18px;
+  gap: var(--space-5);
   color: var(--color-on-surface-variant);
+  font-size: 0.875rem;
 }
 
-.heatLabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-roast-heat-text);
+.now {
+  min-width: 0;
 }
 
-/* Embers */
-.embers {
-  position: absolute;
-  left: 50%;
-  bottom: 24px;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
-.ember {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 4px;
-  height: 4px;
-  border-radius: 1px;
-  background: var(--color-roast-heat);
-  opacity: 0;
-}
-
-/* Target */
-.target {
-  margin: var(--space-5) auto 0;
-  max-width: 100%;
-  font-family: var(--font-mono);
-  font-size: clamp(18px, 4.6vw, 28px);
-  font-weight: 700;
-  line-height: 1.2;
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+  font-weight: 400;
   letter-spacing: -0.02em;
-  text-align: center;
-  color: var(--color-on-surface);
+  line-height: 1.15;
   overflow-wrap: anywhere;
+  color: var(--color-on-surface);
 }
 
-/* Flow */
-.flow {
+.line {
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.line :global(.t-think) {
+  text-align: left;
+}
+
+.line :global(.t-think *) {
+  white-space: normal;
+}
+
+/* One thread runs through the marks and fills as steps finish. */
+.steps {
+  --mark: 24px;
+  --row: 44px;
   position: relative;
-  display: flex;
-  margin: var(--space-8) 0 0;
+  margin: var(--space-6) 0 0 20px;
   padding: 0;
   list-style: none;
 }
 
-.packet {
+.steps::before,
+.steps::after {
   position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  border-radius: 1px;
-  background: var(--color-roast-heat);
-  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--color-roast-heat) 70%, transparent);
-  opacity: 0;
-  pointer-events: none;
+  top: calc(var(--row) / 2);
+  left: calc(var(--mark) / 2 - 0.5px);
+  width: 1px;
+  height: calc(var(--row) * 4);
+  background: var(--color-border-strong);
+  content: "";
 }
 
-.chip {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  text-align: center;
+.steps::after {
+  background: var(--ember);
+  transform: scaleY(calc(var(--done) / 4));
+  transform-origin: top;
+  transition: transform 700ms var(--ease-out);
 }
 
-.link {
-  position: absolute;
-  top: 17px;
-  left: 50%;
-  z-index: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--color-outline-variant);
-}
-
-.linkFill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--color-roast-heat);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 500ms var(--ease-out);
-}
-
-.linkFill[data-on="true"] {
-  transform: scaleX(1);
-}
-
-.chipIcon {
+.steps li {
   position: relative;
   z-index: 1;
   display: flex;
-  flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--color-outline-variant);
-  border-radius: 50%;
-  background: var(--color-surface-container-lowest);
+  gap: var(--space-5);
+  height: var(--row);
+  padding-left: 1px;
+  font-size: 1rem;
   color: var(--color-on-surface-subtle);
-  transition:
-    border-color 250ms ease,
-    background-color 250ms ease,
-    color 250ms ease;
+  transition: color 300ms var(--ease-out);
 }
 
-.glyph {
-  font-size: 18px !important;
-}
-
-.ring {
-  position: absolute;
-  inset: -5px;
-  border: 2px solid var(--color-roast-heat);
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.chip[data-state="active"] .chipIcon {
-  border-color: var(--color-roast-heat);
-  color: var(--color-roast-heat-text);
-}
-
-.chip[data-state="active"] .ring {
-  animation: ringPulse 1.4s ease-out infinite;
-}
-
-.chip[data-state="done"] .chipIcon {
-  border-color: var(--color-roast-heat);
-  background: var(--color-roast-heat);
-  color: var(--color-on-roast-heat);
-}
-
-.chip[data-state="done"] .glyph {
-  animation: pop 320ms var(--ease-out);
-}
-
-.chipLabel {
-  font-size: 12.5px;
+.steps li[data-state="active"] {
   font-weight: 600;
-  line-height: 1.25;
-  color: var(--color-on-surface-subtle);
-  transition: color 250ms ease;
-}
-
-.chip[data-state="active"] .chipLabel {
   color: var(--color-on-surface);
 }
 
-.chip[data-state="done"] .chipLabel {
+.steps li[data-state="done"] {
   color: var(--color-on-surface-variant);
 }
 
-/* Ticker */
-.ticker {
-  min-height: 1.5em;
-  margin: var(--space-6) 0 0;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: center;
-  color: var(--color-on-surface-variant);
+.mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: var(--mark);
+  height: var(--mark);
+  margin-left: -1px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-surface-container-lowest);
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+/* A small dot that becomes an ember, then makes room for the check. */
+.mark::before {
+  width: 9px;
+  height: 9px;
+  grid-area: 1 / 1;
+  border-radius: 50%;
+  background: var(--color-outline-variant);
+  content: "";
+  transition: background-color 300ms var(--ease-out), transform 300ms var(--ease-out);
 }
 
-@keyframes ringPulse {
-  0% {
-    opacity: 0.8;
-    transform: scale(0.85);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.25);
+[data-state="active"] .mark::before {
+  background: var(--ember);
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+[data-state="done"] .mark::before {
+  transform: scale(0);
+}
+
+.mark svg {
+  width: 20px;
+  height: 20px;
+  grid-area: 1 / 1;
+  fill: none;
+  stroke: var(--color-roast-heat-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 360ms var(--ease-out) 120ms, opacity 60ms linear 120ms;
+}
+
+[data-state="done"] .mark path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.35);
   }
 }
 
-@keyframes pop {
-  0% {
-    transform: scale(0.4);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-/* Mobile: gauge on top, stages as a vertical list */
-@media (max-width: 640px) {
+@media (max-width: 520px) {
   .card {
-    padding: var(--space-6) var(--space-4) var(--space-5);
+    padding: var(--space-5);
   }
 
-  .gauge {
-    width: 168px;
-    height: 168px;
+  .head {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
   }
 
-  .percent {
-    font-size: 36px;
-  }
-
-  .flow {
-    flex-direction: column;
-    margin-top: var(--space-6);
-    padding: 0 var(--space-2);
-  }
-
-  .chip {
-    flex: none;
-    flex-direction: row;
-    gap: var(--space-3);
-    min-height: 52px;
-    text-align: left;
-  }
-
-  .chip:last-child {
-    min-height: 36px;
-  }
-
-  .link {
-    top: 18px;
-    left: 17px;
-    width: 2px;
-    height: 100%;
-  }
-
-  .linkFill {
-    transform: scaleY(0);
-    transform-origin: center top;
-  }
-
-  .linkFill[data-on="true"] {
-    transform: scaleY(1);
-  }
-
-  .chipLabel {
-    font-size: 14px;
-  }
-
-  .ticker {
-    font-size: 12.5px;
+  .head > :nth-child(3) {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .linkFill,
-  .chipIcon,
-  .chipLabel {
+  .steps::after,
+  .mark::before,
+  .mark path {
+    animation: none;
     transition: none;
-  }
-
-  .chip[data-state="active"] .ring {
-    animation: none;
-    opacity: 1;
-  }
-
-  .chip[data-state="done"] .glyph {
-    animation: none;
-  }
-
-  .ember {
-    display: none;
   }
 }

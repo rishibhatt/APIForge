@@ -10,21 +10,28 @@
   overscroll-behavior: contain;
   background: var(--color-overlay-scrim);
   box-sizing: border-box;
-  animation: fadeIn 0.15s ease;
+  opacity: 0;
+  transition: opacity var(--modal-close-dur) var(--ease-out);
+}
+
+.backdrop[data-state="is-open"] {
+  opacity: 1;
+}
+
+.backdrop[data-state="is-closing"] {
+  pointer-events: none;
 }
 
 .panel {
   position: relative;
   width: 100%;
-  max-width: min(840px, 94vw);
-  max-height: min(600px, 94vh);
+  max-width: 960px;
   min-width: 0;
   margin: auto;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-float);
   outline: none;
   box-sizing: border-box;
-  animation: rise 0.2s var(--ease-out);
 }
 
 /* Mobile: full-height sheet. */
@@ -35,7 +42,6 @@
   }
 
   .panel {
-    max-height: none;
     min-height: 100dvh;
     margin: 0;
     border-radius: 0;
@@ -85,30 +91,9 @@
   box-sizing: border-box;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .backdrop,
-  .panel {
-    animation: none;
+  .backdrop {
+    transition: none;
   }
 }
 

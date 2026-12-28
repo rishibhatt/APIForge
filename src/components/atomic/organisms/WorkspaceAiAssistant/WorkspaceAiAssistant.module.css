@@ -35,7 +35,7 @@
   padding: 2px 0;
   cursor: pointer;
   list-style-position: inside;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-on-surface-variant);
 }
 
@@ -55,7 +55,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-on-surface);
 }
 
@@ -69,7 +69,7 @@
   align-items: baseline;
   gap: var(--space-2);
   margin: 0 0 2px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--color-on-surface);
 }
@@ -77,13 +77,13 @@
 .contextLabel {
   flex-shrink: 0;
   width: 5.5rem;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-on-surface-subtle);
 }
 
 .contextSummary {
   margin: var(--space-1) 0 var(--space-1) calc(5.5rem + var(--space-2));
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--color-on-surface-variant);
 }
@@ -95,14 +95,10 @@
   gap: var(--space-2);
 }
 
-.headIcon {
-  color: var(--color-text-accent);
-}
-
 .title {
   margin: 0;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-on-surface);
 }
@@ -114,7 +110,7 @@
   padding: 0 8px;
   border: 1px solid var(--color-border-strong);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-on-surface-variant);
 }
@@ -151,14 +147,10 @@
   padding: var(--space-2) 0;
 }
 
-.emptyIcon {
-  color: var(--color-text-accent);
-}
-
 .chatEmpty {
   max-width: 34ch;
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.55;
   color: var(--color-on-surface-variant);
 }
@@ -173,7 +165,7 @@
 
 .userText {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -188,16 +180,7 @@
 }
 
 .msgAvatar {
-  display: inline-flex;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-  border-radius: var(--radius-md);
-  color: var(--color-text-accent);
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  margin-top: 1px;
 }
 
 .msgBody {
@@ -206,17 +189,46 @@
   padding-top: 3px;
 }
 
-.waiting {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
 .progress {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
   color: var(--color-on-surface-variant);
+}
+
+.answerActions {
+  display: flex;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0 -8px;
+}
+
+.answerAction {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  background: transparent;
+  cursor: pointer;
+}
+
+.answerAction:hover:not(:disabled) {
+  color: var(--color-on-surface);
+  background: var(--color-interactive-hover);
+}
+
+.answerAction:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .errorBanner {
@@ -225,7 +237,7 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-error-surface-border);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--color-error-surface-text);
   background: var(--color-error-surface-bg);
@@ -256,7 +268,7 @@
   border-radius: 999px;
   padding: 0 var(--space-3);
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.2;
   white-space: nowrap;
   color: var(--color-on-surface);
@@ -282,16 +294,17 @@
   flex-shrink: 0;
   align-items: flex-end;
   gap: var(--space-2);
-  padding: 6px;
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--radius-md);
-  background: var(--color-field-bg);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  padding: 7px 7px 7px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 24px;
+  background:
+    linear-gradient(var(--color-field-bg), var(--color-field-bg)) padding-box,
+    linear-gradient(100deg, var(--ember), var(--ember-peach) 28%, var(--ember-gold) 62%, var(--ember-deep)) border-box;
+  transition: box-shadow 0.15s ease;
 }
 
 .inputWrap:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+  box-shadow: 0 0 0 3px var(--ember-ring);
 }
 
 .input {
@@ -303,7 +316,7 @@
   border: none;
   padding: 4px 6px;
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--color-on-surface);
   background: transparent;
@@ -324,41 +337,21 @@
   cursor: not-allowed;
 }
 
-.send,
+/* Two classes: SendButton sets its own 44px. */
+.inputWrap .send,
 .stopBtn {
-  display: inline-flex;
   width: 36px;
   height: 36px;
+}
+
+.stopBtn {
+  display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 0;
-  color: var(--color-on-surface-subtle);
-  background: var(--color-surface-container);
-  cursor: not-allowed;
-}
-
-/* The one gradient action in the assistant */
-.sendActive {
-  color: var(--color-cta-foreground);
-  background: var(--gradient-primary);
-  box-shadow: var(--shadow-cta);
-  cursor: pointer;
-  transition: filter 0.15s ease, transform 0.1s ease;
-}
-
-.sendActive:hover {
-  filter: brightness(1.07) saturate(1.05);
-}
-
-.sendActive:active {
-  transform: translateY(1px);
-}
-
-.stopBtn {
   border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  padding: 0;
   color: var(--color-on-surface);
   background: var(--color-surface-container-lowest);
   cursor: pointer;
@@ -372,7 +365,7 @@
 .disclaimer {
   flex-shrink: 0;
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--color-on-surface-subtle);
 }
@@ -392,10 +385,14 @@
     padding: 0 var(--space-4);
   }
 
-  .send,
+  .inputWrap .send,
   .stopBtn {
     width: 44px;
     height: 44px;
+  }
+
+  .answerAction {
+    min-height: 44px;
   }
 
   .contextSummaryRow {

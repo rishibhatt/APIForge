@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import type { Endpoint, SpecChoice } from "@/types/api";
 import { authHeaderToRecord } from "@/lib/spec-auth-header";
-import { getSpecUrlValidationError } from "@/lib/validate-swagger-url";
+import { getSpecUrlValidationError, withScheme } from "@/lib/validate-swagger-url";
 import { describeParseError } from "@/lib/parse-error-info";
 import { clearSpecFromAddressBar, setSpecInAddressBar } from "@/lib/spec-deeplink";
 
@@ -16,6 +16,7 @@ interface ParseResponse {
   version?: string;
   serverUrls?: string[];
   securitySchemes?: Record<string, unknown>;
+  schemas?: Record<string, unknown>;
   specUrl?: string;
   availableSpecs?: SpecChoice[];
 }
@@ -83,6 +84,7 @@ export function useSwaggerParser() {
           data.endpoints,
           Array.isArray(data.serverUrls) ? data.serverUrls : undefined,
           data.securitySchemes,
+          data.schemas,
         );
         setSpecMeta(
           typeof data.title === "string" ? data.title : null,
@@ -115,7 +117,8 @@ export function useSwaggerParser() {
   );
 
   const parseUrl = useCallback(
-    async (url: string, keepChoices?: SpecChoice[]) => {
+    async (input: string, keepChoices?: SpecChoice[]) => {
+      const url = withScheme(input);
       const clientErr = getSpecUrlValidationError(url);
       if (clientErr) {
         setError(clientErr);
@@ -128,18 +131,17 @@ export function useSwaggerParser() {
         });
         return;
       }
-      const trimmed = url.trim();
       // The auth header is read at call time so "Try again" after adding one uses it.
       const headers = authHeaderToRecord(useWorkspaceStore.getState().specAuthHeader);
       await run(
-        trimmed,
+        url,
         () =>
           fetch("/api/swagger/parse", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(headers ? { url: trimmed, headers } : { url: trimmed }),
+            body: JSON.stringify(headers ? { url, headers } : { url }),
           }),
-        trimmed,
+        url,
         keepChoices,
       );
     },

@@ -1,3 +1,5 @@
+import { encodeReport } from "@/lib/roast/shareToken";
+import { sanitizeRoastReport } from "@/lib/roast/sanitizeReport";
 import { NextResponse } from "next/server";
 import { parseSwaggerFile, parseSwaggerUrl } from "@/lib/swagger-parser";
 import { parseSpecFetchHeaders } from "@/lib/security/spec-fetch-headers";
@@ -167,6 +169,7 @@ export async function POST(request: Request) {
       suggestions: scoreResult.suggestions,
     };
 
+    rawReport.shareToken = encodeReport(sanitizeRoastReport(rawReport));
     storeRoastReport(rawReport);
 
     return NextResponse.json({

@@ -2,10 +2,15 @@
 
 import type { DragEvent, FormEvent, KeyboardEvent } from "react";
 import { useEffect, useId, useRef, useState } from "react";
+import AiOrb from "@/components/ai/AiOrb";
+import { useTabsPill } from "@/hooks/useTabsPill";
+import { shake } from "@/lib/shake";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
+import SendButton from "@/components/atomic/atoms/SendButton/SendButton";
 import AuthHeaderFields from "@/components/atomic/molecules/AuthHeaderFields/AuthHeaderFields";
+import FieldError from "@/components/atomic/molecules/FieldError/FieldError";
+import { withScheme } from "@/lib/validate-swagger-url";
 import { authHeaderToRecord, EMPTY_AUTH_HEADER, type AuthHeader } from "@/lib/spec-auth-header";
-import { toast } from "@/components/providers/Toaster/toast";
 import styles from "./RoastInput.module.css";
 
 export interface RoastInputProps {
@@ -207,6 +212,8 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const baseId = useId();
   const errorId = `${baseId}-error`;
+  const { listRef, pillRef } = useTabsPill(mode);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     setUrl(initialUrl);
@@ -227,7 +234,7 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
 
   const fail = (problem: ExplainedRoastError) => {
     setFieldError(problem);
-    toast.error(problem.title, { description: problem.hint, id: "roast-input-error" });
+    shake(formRef.current);
   };
 
   const clearField = () => {
@@ -247,10 +254,11 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (mode === "url") {
-      const problem = checkUrl(url);
+      const link = withScheme(url);
+      const problem = checkUrl(link);
       if (problem) return fail(problem);
       setFieldError(null);
-      onSubmitUrl(url.trim(), authHeaderToRecord(authHeader));
+      onSubmitUrl(link, authHeaderToRecord(authHeader));
     } else if (mode === "paste") {
       const problem = checkPaste(rawText);
       if (problem) return fail(problem);
@@ -282,18 +290,10 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
   const frameCls = (extra = "") =>
     `${styles.frame} ${explained ? styles.frameError : ""} ${extra}`.trim();
 
-  const submitBtn = () => (
-    <button type="submit" className={styles.submit}>
-      <span>Roast my API</span>
-      <span className={styles.fire} aria-hidden>
-        🔥
-      </span>
-    </button>
-  );
-
   return (
     <div className={styles.wrap}>
-      <div className={styles.segmented} role="tablist" aria-label="How to provide your spec">
+      <div ref={listRef} className={`t-tabs ${styles.segmented}`} role="tablist" aria-label="How to provide your spec">
+        <span ref={pillRef} className="t-tabs-pill" aria-hidden />
         {MODES.map((m, i) => (
           <button
             key={m.id}
@@ -306,7 +306,7 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
             aria-selected={mode === m.id}
             aria-controls={`${baseId}-panel`}
             tabIndex={mode === m.id ? 0 : -1}
-            className={styles.segment}
+            className={`t-tab ${styles.segment}`}
             onClick={() => {
               setMode(m.id);
               setFieldError(null);
@@ -319,22 +319,23 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
       </div>
 
       <form
+        ref={formRef}
         id={`${baseId}-panel`}
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${mode}`}
-        className={styles.body}
+        className={`t-input ${styles.body}`}
         onSubmit={handleSubmit}
         noValidate
       >
         {mode === "url" ? (
           <div className={frameCls()}>
             <div className={styles.urlRow}>
-              <MaterialIcon name="link" size="sm" className={styles.urlIcon} />
+              <AiOrb size={40} />
               <input
                 type="url"
                 inputMode="url"
                 className={styles.urlInput}
-                placeholder="Paste your OpenAPI or Swagger URL"
+                placeholder="Paste your API docs link"
                 aria-label="OpenAPI or Swagger spec URL"
                 aria-describedby={explained ? errorId : undefined}
                 aria-invalid={explained ? true : undefined}
@@ -346,7 +347,7 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
                 autoComplete="off"
                 spellCheck={false}
               />
-              {submitBtn()}
+              <SendButton label="Roast my API" ready={Boolean(url.trim())} />
             </div>
           </div>
         ) : null}
@@ -373,7 +374,9 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
             </div>
             <div className={styles.pasteFoot}>
               <span className={styles.note}>OpenAPI 3 or Swagger 2, JSON or YAML.</span>
-              {submitBtn()}
+              <button type="submit" className={styles.submit} disabled={!rawText.trim()}>
+                Roast my API
+              </button>
             </div>
           </div>
         ) : null}
@@ -413,24 +416,13 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
         ) : null}
       </form>
 
-      {explained ? (
-        <div id={errorId} className={styles.error} role="alert" data-kind={explained.kind}>
-          <MaterialIcon name="error" size="sm" className={styles.errorIcon} />
-          <div>
-            <p className={styles.errorTitle}>{explained.title}</p>
-            <p className={styles.errorHint}>{explained.hint}</p>
-            {detail ? <p className={styles.errorRaw}>Server said: {detail}</p> : null}
-          </div>
-        </div>
-      ) : null}
+      {explained ? <FieldError id={errorId} title={explained.title} hint={explained.hint} detail={detail} /> : null}
 
       <div className={styles.samples}>
-        <span className={styles.samplesLead}>No spec handy? Try</span>
         {SAMPLES.map((s) => (
           <button key={s.url} type="button" className={styles.chip} onClick={() => onSubmitUrl(s.url)}>
-            <span className={styles.chipDot} aria-hidden />
-            <span className={styles.chipLabel}>{s.label}</span>
-            <MaterialIcon name="arrow_forward" size="xs" className={styles.chipArrow} />
+            <AiOrb size={18} still />
+            Try {s.label}
           </button>
         ))}
       </div>

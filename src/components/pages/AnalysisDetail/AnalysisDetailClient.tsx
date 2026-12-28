@@ -24,6 +24,8 @@ import {
   useFlash,
 } from "@/components/pages/shared/ReportChrome";
 import MissingSession from "@/components/pages/shared/MissingSession";
+import Meter from "@/components/score/Meter";
+import ScoreGauge from "@/components/score/ScoreGauge";
 import styles from "./AnalysisDetail.module.css";
 
 const CATEGORY_KEYS: { key: ApiIssue["type"]; labelKey: string }[] = [
@@ -47,15 +49,15 @@ const SEVERITIES: ApiIssue["severity"][] = ["high", "medium", "low"];
 type SeverityFilter = "all" | ApiIssue["severity"];
 type CategoryFilter = "all" | ApiIssue["type"];
 
-type Grade = { letter: "A" | "B" | "C" | "D" | "F"; verdict: string; tone: string };
+type Grade = { letter: "A" | "B" | "C" | "D" | "F"; verdict: string };
 
 /** Letter grade + verdict from the 0-100 score. Tone drives the accent on the score panel. */
 function gradeFor(score: number, t: TranslateFn): Grade {
-  if (score >= 90) return { letter: "A", verdict: tx(t, "qualityScore.grade.A", "Excellent"), tone: styles.toneGood };
-  if (score >= 80) return { letter: "B", verdict: tx(t, "qualityScore.grade.B", "Strong"), tone: styles.toneGood };
-  if (score >= 70) return { letter: "C", verdict: tx(t, "qualityScore.grade.C", "Fair"), tone: styles.toneWarn };
-  if (score >= 50) return { letter: "D", verdict: tx(t, "qualityScore.grade.D", "Needs work"), tone: styles.toneWarn };
-  return { letter: "F", verdict: tx(t, "qualityScore.grade.F", "At risk"), tone: styles.toneBad };
+  if (score >= 90) return { letter: "A", verdict: tx(t, "qualityScore.grade.A", "Excellent") };
+  if (score >= 80) return { letter: "B", verdict: tx(t, "qualityScore.grade.B", "Strong") };
+  if (score >= 70) return { letter: "C", verdict: tx(t, "qualityScore.grade.C", "Fair") };
+  if (score >= 50) return { letter: "D", verdict: tx(t, "qualityScore.grade.D", "Needs work") };
+  return { letter: "F", verdict: tx(t, "qualityScore.grade.F", "At risk") };
 }
 
 function severityClass(sev: ApiIssue["severity"]): string {
@@ -206,7 +208,7 @@ function AnalysisReport({
     }
   }, [payload.createdAt]);
 
-  const score = Math.min(100, Math.max(0, Math.round(totalScore)));
+  const score = totalScore;
   const grade = gradeFor(score, t);
   const endpointCount = payload.endpoints?.length ?? null;
   const autoFixHref = withSpecQuery(`/auto-fix/${id}`, specUrl);
@@ -269,7 +271,7 @@ function AnalysisReport({
       />
 
       <section className={styles.summary} aria-labelledby="score-h">
-        <div className={`${ui.panel} ${styles.scorePanel} ${grade.tone}`}>
+        <div className={`${ui.panel} ${styles.scorePanel}`}>
           <div className={ui.panelHead}>
             <h2 id="score-h" className={ui.label}>
               {t("qualityScore.analysis.scoreLabel")}
@@ -279,28 +281,11 @@ function AnalysisReport({
             </span>
           </div>
           <div className={styles.scoreBody}>
-            <div className={styles.scoreRow}>
-              <p className={styles.scoreLine}>
-                <span className="srOnly">{t("qualityScore.ariaScore")}: </span>
-                <span className={styles.scoreNum}>{score}</span>
-                <span className={styles.scoreMax}>/100</span>
-              </p>
-              <div className={styles.grade}>
-                <span className={styles.gradeLetter} aria-hidden>
-                  {grade.letter}
-                </span>
-                <span className={styles.gradeText}>
-                  <span className={ui.label}>{tx(t, "qualityScore.gradeLabel", "Grade")}</span>
-                  <span className={styles.verdict}>
-                    <span className="srOnly">{grade.letter}, </span>
-                    {grade.verdict}
-                  </span>
-                </span>
-              </div>
-            </div>
-            <div className={styles.scoreTrack} aria-hidden>
-              <span className={styles.scoreFill} style={{ width: `${score}%` }} />
-            </div>
+            <ScoreGauge score={score}>
+              <span className={styles.verdict}>
+                {tx(t, "qualityScore.gradeLabel", "Grade")} {grade.letter}. {grade.verdict}
+              </span>
+            </ScoreGauge>
             <dl className={styles.sevSummary}>
               {SEVERITIES.map((s) => (
                 <div key={s} className={styles.sevSummaryItem}>
@@ -335,12 +320,10 @@ function AnalysisReport({
             </span>
           </div>
           <ul className={styles.pillarList}>
-            {CATEGORY_KEYS.map(({ key, labelKey }) => {
+            {CATEGORY_KEYS.map(({ key, labelKey }, i) => {
               const earned = breakdown[key];
               const max = SCORE_CATEGORY_MAX[key];
-              const pct = max > 0 ? Math.min(100, (earned / max) * 100) : 0;
               const count = categoryCounts.get(key) ?? 0;
-              const fillTone = pct >= 100 ? styles.fillFull : pct < 50 ? styles.fillLow : "";
               return (
                 <li key={key}>
                   <button
@@ -351,9 +334,7 @@ function AnalysisReport({
                     onClick={() => focusPillar(key)}
                   >
                     <span className={styles.pillarName}>{t(labelKey)}</span>
-                    <span className={styles.track} aria-hidden>
-                      <span className={`${styles.fill} ${fillTone}`} style={{ width: `${pct}%` }} />
-                    </span>
+                    <Meter value={max > 0 ? earned / max : 0} index={i} className={styles.meter} />
                     <span className={`${styles.pillarPts} ${styles.num}`}>
                       {earned}
                       <span className={styles.ptsMax}>/{max}</span>

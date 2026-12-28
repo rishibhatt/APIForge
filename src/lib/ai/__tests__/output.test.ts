@@ -1,7 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { extractTypeScriptBlock } from "../output";
-import { assembleIdePrompt } from "@/lib/groq-prompts";
+import { buildIdePrompt } from "@/lib/groq-prompts";
 import {
   buildCrispOperation,
   buildOperationContract,
@@ -9,47 +8,6 @@ import {
   describeAuth,
 } from "../operation-context";
 import type { Endpoint } from "@/types/api";
-
-describe("extractTypeScriptBlock", () => {
-  it("keeps one fenced block and drops prose", () => {
-    const out = extractTypeScriptBlock(
-      "Sure! Here you go:\n```ts\nexport interface Pet { id: number }\n```\nHope this helps.",
-    );
-    assert.strictEqual(out, "```typescript\nexport interface Pet { id: number }\n```");
-  });
-
-  it("joins multiple blocks into one", () => {
-    const out = extractTypeScriptBlock(
-      "```typescript\nexport type A = string;\n```\ntext\n```typescript\nexport type B = number;\n```",
-    );
-    assert.strictEqual(out.match(/```/g)?.length, 2);
-    assert.ok(out.includes("type A") && out.includes("type B"));
-  });
-
-  it("wraps unfenced code and trims leading and trailing prose", () => {
-    const out = extractTypeScriptBlock(
-      "Here is the code\nexport interface X {\n  a: string;\n}\n",
-    );
-    assert.strictEqual(out, "```typescript\nexport interface X {\n  a: string;\n}\n```");
-  });
-
-  it("strips <think> blocks and ignores non-TS fences", () => {
-    const out = extractTypeScriptBlock(
-      "<think>hmm</think>\n```json\n{\"a\":1}\n```\n```typescript\nexport type T = 1;\n```",
-    );
-    assert.ok(!out.includes("hmm") && !out.includes('{"a"'));
-    assert.ok(out.includes("export type T"));
-  });
-
-  it("handles an unterminated fence", () => {
-    const out = extractTypeScriptBlock("```typescript\nexport type T = 1;");
-    assert.strictEqual(out, "```typescript\nexport type T = 1;\n```");
-  });
-
-  it("returns a placeholder when there is no code", () => {
-    assert.ok(extractTypeScriptBlock("I cannot help").includes("No TypeScript"));
-  });
-});
 
 describe("operation-context", () => {
   const ep: Endpoint = {
@@ -87,7 +45,7 @@ describe("operation-context", () => {
   });
 
   it("renders a crisp endpoint block without schema JSON or filler", () => {
-    const md = buildCrispOperation(ep);
+    const md = buildCrispOperation(ep, { request: "PostPetByPetIdPhotosRequest", response: "PostPetByPetIdPhotosResponse" });
     assert.ok(md.startsWith("### POST `/pet/{petId}/photos`: Upload"));
     assert.ok(md.includes("`petId` (path, integer (int64), required). Pet id"));
     assert.ok(md.includes("`tag` (query, string, optional)"));
@@ -97,8 +55,7 @@ describe("operation-context", () => {
   });
 });
 
-describe("assembleIdePrompt", () => {
-  const types = "```typescript\nexport interface Pet { id: number }\n```";
+describe("buildIdePrompt", () => {
   const getPet: Endpoint = {
     id: "g",
     method: "GET",
@@ -107,7 +64,7 @@ describe("assembleIdePrompt", () => {
     security: [{ api_key: [] }],
     parameters: [{ name: "petId", in: "path", required: true, schema: { type: "integer" } }],
     responses: {
-      "200": { description: "ok", content: { "application/json": { schema: { type: "object" } } } },
+      "200": { description: "ok", content: { "application/json": { schema: { "x-apiforge-name": "Pet", type: "object", required: ["id"], properties: { id: { type: "integer" } } } } } },
       "404": { description: "Pet not found" },
     },
   };
@@ -118,7 +75,7 @@ describe("assembleIdePrompt", () => {
   };
 
   it("builds a single-endpoint prompt with only the relevant facts", () => {
-    const out = assembleIdePrompt([getPet], types, meta);
+    const out = buildIdePrompt([getPet], meta);
     const headings = out.split("\n").filter((l) => /^#{1,2} /.test(l));
     assert.deepStrictEqual(headings, ["# Task", "## API", "## Endpoint", "## Types", "## Rules"]);
     assert.ok(out.includes("Integrate `GET /pet/{petId}` from Petstore"));
@@ -132,16 +89,16 @@ describe("assembleIdePrompt", () => {
 
   it("covers every endpoint for a collection and lists auth per endpoint when it differs", () => {
     const listPets: Endpoint = { id: "l", method: "GET", path: "/pet", security: [], responses: { "200": { description: "ok" } } };
-    const out = assembleIdePrompt([getPet, listPets], types, meta);
+    const out = buildIdePrompt([getPet, listPets], meta);
     assert.ok(out.includes("Integrate these 2 endpoints"));
     assert.ok(out.includes("## Endpoints"));
-    assert.ok(out.includes("### GET `/pet`"));
-    assert.ok(out.includes("- Auth: None (operation is explicitly public)"));
-    assert.ok(out.includes("- Success: `200` no body"));
+    assert.ok(out.includes("- `GET /pet/{petId}` Find pet by ID: takes `GetPetByPetIdRequest`; returns `GetPetByPetIdResponse`; errors 404"));
+    assert.ok(out.includes("- `GET /pet`: returns 200 with no body; auth: None (operation is explicitly public)"));
+    assert.strictEqual(out.match(/export interface Pet \{/g)?.length, 1);
   });
 
   it("asks instead of guessing when the base URL is missing", () => {
-    const out = assembleIdePrompt([getPet], types, { specTitle: "Petstore" });
+    const out = buildIdePrompt([getPet], { specTitle: "Petstore" });
     assert.ok(out.includes("- Base URL: not in the spec, ask me"));
   });
 });

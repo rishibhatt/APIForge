@@ -1,0 +1,63 @@
+.send {
+  position: relative;
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  color: var(--color-cta-foreground);
+  background: var(--color-cta-fill);
+  cursor: pointer;
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.send:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.send:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+/* Nothing to send yet. */
+.send:disabled:not([data-state]) {
+  color: color-mix(in oklab, var(--color-on-surface) 48%, var(--color-field-bg));
+  background: color-mix(in oklab, var(--color-on-surface) 8%, var(--color-field-bg));
+  cursor: not-allowed;
+}
+
+/* Working: an ember light runs round the edge. */
+.send[data-state] {
+  cursor: progress;
+}
+
+.send[data-state="busy"]::before {
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: conic-gradient(transparent 20%, var(--ember) 70%, var(--ember-gold));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  content: "";
+  animation: turn 900ms linear infinite;
+}
+
+/* On Roast the button itself is ember, so the light is ink. */
+:global(html[data-zone="roast"]) .send[data-state="busy"]::before {
+  background: conic-gradient(transparent 20%, currentColor);
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .send[data-state="busy"]::before {
+    animation-duration: 2.5s;
+  }
+}

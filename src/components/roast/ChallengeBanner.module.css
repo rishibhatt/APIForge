@@ -3,11 +3,10 @@
   align-items: flex-start;
   gap: var(--space-3);
   width: 100%;
-  max-width: 720px;
-  margin: 0 auto var(--space-5);
+  max-width: 700px;
+  margin: 0 0 var(--space-5);
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   border: 1px solid color-mix(in srgb, var(--color-roast-heat) 34%, var(--color-border-default));
-  border-left: 3px solid var(--color-roast-heat);
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-roast-heat) 7%, var(--color-surface-container-lowest));
 }
@@ -22,7 +21,7 @@
 
 .text {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.45;
   color: var(--color-on-surface);
   overflow-wrap: anywhere;
@@ -36,24 +35,8 @@
 
 .score {
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-roast-heat-text);
-}
-
-.track {
-  display: block;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 1px;
-  background: var(--color-surface-container-high);
-}
-
-.fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--gradient-roast);
-  transform-origin: left center;
 }
 
 .dismiss {

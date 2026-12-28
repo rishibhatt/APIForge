@@ -15,7 +15,7 @@ import {
   aiBurstGuard,
   aiErrorResponse,
   aiUpstreamErrorResponse,
-  applyAiUsageHeaders,
+  applyAiQuotaHeaders,
   consumeAiQuota,
 } from "@/lib/ai/quota";
 
@@ -86,18 +86,20 @@ export async function POST(req: Request) {
       prompt: userPrompt,
       temperature: 0.15,
       maxOutputTokens: 2048,
+      reasoning: true,
       signal: req.signal,
     });
 
-    const headers = applyAiUsageHeaders(
+    const headers = applyAiQuotaHeaders(
       new Headers({
         "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": "no-store",
       }),
-      gate.usage,
+      req,
+      gate,
     );
     return new Response(stream, { headers });
   } catch (e) {
-    return aiUpstreamErrorResponse(req, e, gate.usage);
+    return aiUpstreamErrorResponse(req, e, gate);
   }
 }

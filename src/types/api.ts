@@ -38,6 +38,8 @@ export interface ParseSwaggerResult {
   serverUrls?: string[];
   /** `components.securitySchemes` (OAS3) or `securityDefinitions` (Swagger 2), JSON-safe. */
   securitySchemes?: Record<string, unknown>;
+  /** Shared schemas that contain themselves; endpoints still point at these with `$ref`. */
+  schemas?: Record<string, unknown>;
   /** Raw spec URL that was parsed, when it differs from or was found behind the pasted URL. */
   specUrl?: string;
   /** Every spec a Swagger UI page lists (its definition dropdown), when there is more than one. */

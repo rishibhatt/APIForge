@@ -1,4 +1,5 @@
 import type { CategoryHeatmapItem } from "@/lib/roast/presentationAdapter";
+import Meter from "@/components/score/Meter";
 import { categoryLabel } from "./labels";
 import shared from "./RoastSection.module.css";
 import styles from "./DamageSnapshot.module.css";
@@ -25,16 +26,10 @@ export default function DamageSnapshot({ heatmap, totalIssues }: DamageSnapshotP
       </div>
 
       <ul className={styles.list} data-reveal-group>
-        {heatmap.map((item) => (
+        {heatmap.map((item, i) => (
           <li key={item.category} className={styles.row} data-reveal-item>
             <span className={styles.label}>{categoryLabel(item.category)}</span>
-            <div className={shared.meter} aria-hidden>
-              <div
-                className={`${shared.meterFill} ${shared.accent}`}
-                data-grow={item.count / max}
-                style={{ transform: `scaleX(${item.count / max})` }}
-              />
-            </div>
+            <Meter value={item.count / max} index={i} plain />
             <span className={styles.count}>
               {item.count}
               <span className={styles.pct}>{item.percentage}%</span>

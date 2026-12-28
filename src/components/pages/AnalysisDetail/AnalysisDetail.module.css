@@ -5,19 +5,7 @@
   text-align: right;
 }
 
-/* —— Tones (grade) and severities: one variable, tinted chips —— */
-
-.toneGood {
-  --tone: var(--color-method-get);
-}
-
-.toneWarn {
-  --tone: var(--color-method-put-patch);
-}
-
-.toneBad {
-  --tone: var(--color-error);
-}
+/* —— Severities: one variable, tinted chips —— */
 
 .sevHigh {
   --sev: var(--color-error);
@@ -46,10 +34,6 @@
   }
 }
 
-.scorePanel {
-  --tone: var(--color-primary);
-}
-
 .scoreBody {
   display: flex;
   flex-direction: column;
@@ -57,86 +41,11 @@
   padding: var(--space-5);
 }
 
-.scoreRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.scoreLine {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  margin: 0;
-}
-
-.scoreNum {
-  font-family: var(--font-display);
-  font-size: clamp(3.5rem, 2.6rem + 3vw, 4.5rem);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-  line-height: 0.9;
-  color: var(--color-on-surface);
-}
-
-.scoreMax {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-on-surface-subtle);
-}
-
-.grade {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.gradeLetter {
-  display: inline-flex;
-  width: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--tone) 32%, transparent);
-  border-radius: var(--radius-md);
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: color-mix(in srgb, var(--tone) 82%, var(--color-on-surface));
-  background: color-mix(in srgb, var(--tone) 12%, transparent);
-}
-
-.gradeText {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
 .verdict {
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-on-surface);
-}
-
-.scoreTrack {
-  display: block;
-  overflow: hidden;
-  height: 6px;
-  border-radius: 1px;
-  background: var(--color-surface-container-high);
-}
-
-.scoreFill {
-  display: block;
-  height: 100%;
-  background: var(--tone);
 }
 
 .sevSummary {
@@ -164,11 +73,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-variant);
 }
 
@@ -256,28 +163,6 @@
   white-space: nowrap;
 }
 
-.track {
-  display: block;
-  overflow: hidden;
-  height: 6px;
-  border-radius: 1px;
-  background: var(--color-surface-container-high);
-}
-
-.fill {
-  display: block;
-  height: 100%;
-  background: var(--color-primary);
-}
-
-.fillFull {
-  background: var(--color-method-get);
-}
-
-.fillLow {
-  background: var(--color-method-put-patch);
-}
-
 .pillarPts,
 .pillarCount {
   font-family: var(--font-mono);
@@ -324,7 +209,7 @@
     grid-area: name;
   }
 
-  .pillarRow .track {
+  .pillarRow .meter {
     grid-area: bar;
   }
 
@@ -363,8 +248,8 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  letter-spacing: -0.022em;
   color: var(--color-on-surface);
 }
 
@@ -378,7 +263,7 @@
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -470,11 +355,9 @@
   padding: 0 10px;
   border: 1px solid transparent;
   border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-variant);
   background: transparent;
   cursor: pointer;
@@ -643,7 +526,7 @@
 }
 
 .fixK {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
 }
 
 .fixCode {
@@ -673,8 +556,8 @@
   border: 1px solid color-mix(in srgb, var(--sev) 28%, transparent);
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1;
   text-transform: uppercase;

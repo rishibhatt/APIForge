@@ -137,6 +137,32 @@ function extractSecuritySchemes(
   return undefined;
 }
 
+/**
+ * Schemas that contain themselves stay as `$ref` after dereferencing. Returns those (and any they
+ * lead to), so the client can still name and expand them.
+ */
+function collectReferencedSchemas(doc: Record<string, unknown>, endpoints: unknown): Record<string, unknown> {
+  const components = doc.components as { schemas?: Record<string, unknown> } | undefined;
+  const source = components?.schemas ?? (doc.definitions as Record<string, unknown> | undefined) ?? {};
+  const out: Record<string, unknown> = {};
+  const seen = new WeakSet<object>();
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== "object" || seen.has(node)) return;
+    seen.add(node);
+    const ref = (node as { $ref?: unknown }).$ref;
+    if (typeof ref === "string") {
+      const name = decodeURIComponent(ref.split("/").pop() ?? "").replace(/~1/g, "/").replace(/~0/g, "~");
+      if (name in source && !(name in out)) {
+        out[name] = source[name];
+        walk(source[name]);
+      }
+    }
+    for (const value of Object.values(node)) walk(value);
+  };
+  walk(endpoints);
+  return out;
+}
+
 function resultFromDoc(
   doc: Record<string, unknown>,
 ): ParseSwaggerResult {
@@ -146,12 +172,14 @@ function resultFromDoc(
     | undefined;
   const serverUrls = extractServerUrls(doc);
   const securitySchemes = extractSecuritySchemes(doc);
+  const schemas = collectReferencedSchemas(doc, endpoints);
   return {
     endpoints,
     title: info?.title,
     version: info?.version,
     serverUrls: serverUrls.length ? serverUrls : undefined,
     ...(securitySchemes ? { securitySchemes } : {}),
+    ...(Object.keys(schemas).length ? { schemas } : {}),
   };
 }
 

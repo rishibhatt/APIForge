@@ -8,7 +8,7 @@
 
 .empty {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--color-on-surface-subtle);
 }
 
@@ -78,7 +78,7 @@
 .keyText {
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-on-surface);
   overflow-wrap: anywhere;
 }
@@ -90,7 +90,7 @@
 
 .hint {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   text-transform: lowercase;
   color: var(--color-on-surface-subtle);
   overflow-wrap: anywhere;
@@ -105,7 +105,7 @@
   border-radius: var(--radius-sm);
   padding: 0 8px;
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--color-on-surface);
   background: var(--color-surface-container-low);
   outline: none;
@@ -114,7 +114,7 @@
 
 .mono {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .input:hover {
@@ -140,7 +140,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--color-on-surface-variant);
 }
 
