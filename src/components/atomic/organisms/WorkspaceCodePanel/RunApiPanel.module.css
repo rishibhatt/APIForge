@@ -137,7 +137,10 @@
 }
 
 .select {
-  padding-right: 6px;
+  padding-right: 34px;
+  appearance: none;
+  background: var(--select-arrow) var(--color-field-bg);
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 
@@ -475,7 +478,7 @@
 }
 
 .metric {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--color-on-surface-variant);
@@ -496,7 +499,7 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 13px;
   color: var(--color-on-surface-variant);
 }
@@ -819,6 +822,12 @@ button.schemaChip:hover {
   color: var(--color-on-surface);
 }
 
+.explainModel {
+  margin: var(--space-2) 0 0;
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+}
+
 /* ——— Touch ——— */
 @media (max-width: 767px) {
   /* Send stays in reach while the body or the response is being read. */
@@ -853,7 +862,7 @@ button.schemaChip:hover {
 
   .input,
   .select {
-    height: 40px;
+    height: 44px;
     font-size: 16px;
   }
 
@@ -869,7 +878,7 @@ button.schemaChip:hover {
 
   .segBtn,
   .segBtnSm {
-    height: 40px;
+    height: 44px;
   }
 
   .schemaChip {

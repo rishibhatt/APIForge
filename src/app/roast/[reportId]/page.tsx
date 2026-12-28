@@ -36,7 +36,8 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     score: String(report.score),
     verdict: report.summary.verdict,
     api: card.title,
-    ...(card.charge ? { charge: card.charge } : {}),
+    persona: card.persona,
+    line: card.line,
   }).toString()}`;
   // Scrapers follow og:url, so it keeps the signed copy of the report.
   const reportUrl = `${SITE_URL}/roast/${params.reportId}${report.shareToken ? `?r=${report.shareToken}` : ""}`;

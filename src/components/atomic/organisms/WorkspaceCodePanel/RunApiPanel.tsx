@@ -28,7 +28,7 @@ import {
   parameterSpecValue,
   parameterType,
 } from "@/lib/openapi-parameter-defaults";
-import { parseUsageFromResponseHeaders } from "@/lib/groq-token-usage";
+import { modelNameFromHeaders, parseUsageFromResponseHeaders } from "@/lib/groq-token-usage";
 import {
   buildRequestBodyExample,
   checkJson,
@@ -237,6 +237,7 @@ export default function RunApiPanel({ t }: { t: TranslateFn }) {
   const [schemaState, setSchemaState] = useState<SchemaState>("idle");
   const [issues, setIssues] = useState<SchemaValidationIssue[] | null>(null);
   const [explainLoading, setExplainLoading] = useState(false);
+  const [explainModel, setExplainModel] = useState<string>();
   const [explanation, setExplanation] = useState<string | null>(null);
   const [responseCopied, setResponseCopied] = useState(false);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -729,6 +730,7 @@ export default function RunApiPanel({ t }: { t: TranslateFn }) {
       }
       const data = (await res.json()) as { explanation?: string; error?: string };
       setExplanation(data.explanation ?? null);
+      setExplainModel(modelNameFromHeaders(res.headers));
       const usage = parseUsageFromResponseHeaders(res.headers);
       if (usage) setLastGroqUsage(usage);
     } catch (e) {
@@ -1593,7 +1595,12 @@ export default function RunApiPanel({ t }: { t: TranslateFn }) {
                         />
                         {explainLoading ? t("runApi.explaining") : t("runApi.explain")}
                       </button>
-                      {explanation ? <div className={styles.explain}>{explanation}</div> : null}
+                      {explanation ? (
+                        <div className={styles.explain}>
+                          {explanation}
+                          {explainModel ? <p className={styles.explainModel}>Written by {explainModel}</p> : null}
+                        </div>
+                      ) : null}
                     </>
                   ) : null}
                 </div>

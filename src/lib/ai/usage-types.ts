@@ -25,8 +25,10 @@ export interface AiUsageSnapshot {
 export type AiErrorCode =
   /** 429: the visitor used all requests in the window. Body includes `usage`. */
   | "AI_RATE_LIMIT"
-  /** 429/502: the upstream free model is busy or rate limited (not the visitor's quota). */
+  /** 502: no upstream model answered (not the visitor's quota). */
   | "AI_UPSTREAM_BUSY"
+  /** 429: the models' own token allowance is used up, whoever used it. */
+  | "AI_TOKEN_LIMIT"
   /** 422: the request is not about APIs, OpenAPI, or the loaded operation. */
   | "AI_OFF_TOPIC"
   /** 400: malformed or oversized input. */

@@ -73,6 +73,8 @@ export interface RoastSummary {
   strengths: RoastStrength[];
   personality?: RoastPersonality;
   roast: string;
+  /** Model that wrote the roast; unset when the built-in rules did. */
+  model?: string;
   verdict: string;
   characterCount: number;
   tone: RoastTone;

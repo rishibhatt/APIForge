@@ -46,7 +46,7 @@
 }
 
 .code {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-weight: 600;
 }
 
@@ -75,7 +75,7 @@
 
 .digest code {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-on-surface-variant);
   overflow-wrap: anywhere;
 }

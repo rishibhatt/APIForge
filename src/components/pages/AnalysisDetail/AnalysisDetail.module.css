@@ -81,7 +81,7 @@
 
 .sevSummaryItem dd {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -165,7 +165,7 @@
 
 .pillarPts,
 .pillarCount {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-on-surface);
@@ -262,8 +262,8 @@
   padding: 0 6px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -399,7 +399,7 @@
 .selectChevron {
   position: absolute;
   top: 50%;
-  right: 8px;
+  right: 10px;
   color: var(--color-on-surface-subtle);
   transform: translateY(-50%);
   pointer-events: none;
@@ -407,8 +407,8 @@
 
 .resultMeta {
   margin: 0 0 var(--space-2);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: var(--color-on-surface-subtle);
 }
@@ -421,7 +421,7 @@
 
   .searchInput,
   .select {
-    height: 40px;
+    height: 44px;
     font-size: 16px;
   }
 
@@ -430,7 +430,7 @@
   }
 
   .segment {
-    height: 36px;
+    height: 44px;
     flex: 1 0 auto;
     justify-content: center;
   }
@@ -510,8 +510,8 @@
 /* Category rendered as the deterministic rule name */
 .rule {
   overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--color-on-surface-variant);
   text-overflow: ellipsis;
@@ -526,7 +526,7 @@
 }
 
 .fixK {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .fixCode {
@@ -537,8 +537,8 @@
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -547,7 +547,7 @@
   box-sizing: border-box;
 }
 
-/* Severity chip: method-chip anatomy (mono caps, 12% tint, 28% border, 2px radius) */
+/* Severity chip: method-chip anatomy (caps, 12% tint, 28% border, 2px radius) */
 .sevChip {
   display: inline-flex;
   height: 20px;
@@ -555,7 +555,7 @@
   padding: 0 6px;
   border: 1px solid color-mix(in srgb, var(--sev) 28%, transparent);
   border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;

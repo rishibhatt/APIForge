@@ -13,13 +13,10 @@
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
-  padding: var(--space-8) 0 var(--space-5);
+  /* The assistant button floats at the foot; the room lets the last control scroll clear of it. */
+  padding: var(--space-8) 0 96px;
   container-type: inline-size;
   container-name: workspace-code;
-}
-
-.wrapFocus {
-  padding-bottom: var(--space-6);
 }
 
 .endpointSummary {
@@ -326,13 +323,6 @@
   .insight {
     padding-top: var(--space-5);
     border-top: 1px solid var(--color-border-default);
-  }
-}
-
-/* The assistant button floats here; the foot leaves room so the last control is never under it. */
-@media (max-width: 1023px) {
-  .wrap {
-    padding-bottom: 96px;
   }
 }
 

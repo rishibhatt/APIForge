@@ -1,4 +1,4 @@
-import { MARK_PARTS } from "@/constants/brand";
+import { MARK_PARTS, WORDMARK_PATH } from "@/constants/brand";
 import type { RoastCardData } from "@/lib/roast/card";
 import { TIER_LABELS } from "./labels";
 
@@ -21,6 +21,8 @@ const CARD_W = 344;
 const CARD_H = 640;
 const ORB_R = 136;
 const ORB_Y = 112 + ORB_R;
+/** Width of the mark and wordmark when the capitals are 15px tall. */
+const BRAND_W = 113;
 /** The colours of --band-ember in variables.css. */
 const EMBERS: [number, string][] = [
   [0.18, "#f2f0ec"],
@@ -64,6 +66,26 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
   let cut = text.replace(/…$/, "");
   while (cut && ctx.measureText(`${cut}…`).width > max) cut = cut.slice(0, -1);
   return `${cut}…`;
+}
+
+/** The mark and the wordmark. `cap` is the height of the capitals, `y` their baseline. */
+function drawBrand(ctx: CanvasRenderingContext2D, x: number, y: number, cap: number) {
+  const mark = (cap * 1.45) / 56;
+  const word = cap / 70;
+  const wordX = 56 * mark + cap * 0.55;
+  ctx.save();
+  ctx.fillStyle = INK;
+  ctx.translate(x, y - cap / 2 - 32 * mark);
+  ctx.scale(mark, mark);
+  ctx.translate(-4, 0);
+  ctx.fill(new Path2D(MARK_PARTS.join("")));
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle = INK;
+  ctx.translate(x + wordX, y);
+  ctx.scale(word, word);
+  ctx.fill(new Path2D(WORDMARK_PATH));
+  ctx.restore();
 }
 
 /** Draws RoastCard centred on cx, cy, `height` tall. */
@@ -128,15 +150,20 @@ function drawCard(
   text(data.source, y, `400 14px ${fonts.sans}`, SOFT);
   text(String(data.score), ORB_Y + 20, `400 96px ${fonts.serif}`, TEXT);
   text(TIER_LABELS[data.tier], ORB_Y + 48, `600 16px ${fonts.sans}`, TEXT);
-  const [habit = "", count = ""] = data.charge?.split(", ") ?? [];
-  ctx.font = `400 32px ${fonts.serif}`;
-  y = 460;
-  for (const line of wrap(ctx, habit, CARD_W - 48, 2)) {
-    text(line, y, `400 32px ${fonts.serif}`, INK);
-    y += 34;
+  ctx.font = `400 34px ${fonts.serif}`;
+  const persona = wrap(ctx, data.persona, CARD_W - 48, 2);
+  y = persona.length > 1 ? 442 : 454;
+  for (const line of persona) {
+    text(line, y, `400 34px ${fonts.serif}`, INK);
+    y += 36;
   }
-  text(count, y, `400 16px ${fonts.sans}`, INK);
-  text("apiforge.info/roast-my-api", 608, `400 14px ${fonts.sans}`, INK);
+  ctx.font = `400 16px ${fonts.sans}`;
+  for (const line of wrap(ctx, data.line, 240, 2)) {
+    text(line, y, `400 16px ${fonts.sans}`, INK);
+    y += 22;
+  }
+  drawBrand(ctx, mid - BRAND_W / 2, 586, 15);
+  text("apiforge.info/roast-my-api", 612, `400 14px ${fonts.sans}`, INK);
   ctx.restore();
 }
 
@@ -172,15 +199,8 @@ export async function renderCard(data: RoastCardData, format: CardFormat): Promi
   const pad = format === "wide" ? 64 : 80;
   const column = { wide: 640, square: 440, story: w - pad * 2 }[format];
 
-  ctx.save();
-  ctx.translate(pad, pad - 8);
-  ctx.scale(40 / 64, 40 / 64);
+  drawBrand(ctx, pad, pad + 24, story ? 34 : 28);
   ctx.fillStyle = INK;
-  ctx.fill(new Path2D(MARK_PARTS.join("")));
-  ctx.restore();
-  ctx.fillStyle = INK;
-  ctx.font = `600 30px ${sans}`;
-  ctx.fillText("APIForge", pad + 52, pad + 22);
 
   const verdictSize = { wide: 72, square: 68, story: 96 }[format];
   const size = { wide: 25, square: 29, story: 36 }[format];

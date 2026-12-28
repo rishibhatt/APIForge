@@ -86,7 +86,7 @@
 
 .hint {
   max-width: 100%;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 13px;
   line-height: 1.4;
   color: var(--color-on-surface-subtle);
@@ -110,7 +110,7 @@
 .nlArea {
   display: block;
   width: 100%;
-  min-height: 72px;
+  min-height: 88px;
   box-sizing: border-box;
   resize: vertical;
   border-radius: var(--radius-sm);
@@ -148,6 +148,12 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+.model {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
 }
 
 .nlError {

@@ -2,8 +2,9 @@
 .fab {
   position: fixed;
   z-index: 70;
-  right: max(20px, env(safe-area-inset-right, 0px));
-  bottom: calc(var(--footer-h, 28px) + 20px);
+  /* Close to the corner: it rests in the page margin, clear of the schema rail's controls. */
+  right: max(8px, env(safe-area-inset-right, 0px));
+  bottom: calc(var(--footer-h, 28px) + 12px);
   display: inline-flex;
   height: 58px;
   flex-direction: row-reverse;

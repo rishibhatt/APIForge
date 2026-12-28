@@ -1,46 +1,133 @@
 {
   "slug": "apiforge-vs-postman",
-  "title": "APIForge vs Postman: OpenAPI-Native vs Collection-First",
-  "description": "Compare APIForge and Postman for OpenAPI specification linting, quality scoring, zero-CORS testing, and web-first developer workflow.",
+  "title": "APIForge vs Postman: Testing an API From Its OpenAPI Spec",
+  "description": "Postman is a full API platform with collections, scripts and teams. APIForge opens a spec link and sends requests in one tab. See which one fits the job.",
   "competitorName": "Postman",
-  "heroSubtitle": "Spec-Native Quality Workbench vs Collection HTTP Client",
-  "verdict": "Postman is an extensive API platform focused on workspace collaboration and manual HTTP collections. APIForge is specialized for OpenAPI-native developers who want instant spec parsing, quality scoring, schema validation, zero-CORS testing, and shareable public reports without account signups.",
+  "heroSubtitle": "A single-tab spec workspace and a full API platform",
+  "verdict": "Use Postman to save requests, script tests, schedule monitors or work on collections as a team. Use APIForge when you have an OpenAPI or Swagger link and want to try the API now, see how well it is designed and copy its TypeScript types, without an install or an account.\n\nPostman does far more. APIForge asks for less before the first request. We checked the Postman claims below against its documentation and pricing page in December 2026.",
   "featuresTable": [
     {
-      "feature": "Core Paradigm",
-      "apiforge": "OpenAPI Spec Native",
-      "competitor": "Proprietary Collection Format"
+      "feature": "Starting point",
+      "apiforge": "An OpenAPI or Swagger link.",
+      "competitor": "A request, a collection or an imported spec.",
+      "notes": ""
     },
     {
-      "feature": "API Quality Scoring",
-      "apiforge": "Automated 0-100 Quality Score",
-      "competitor": "Requires API Governance Enterprise Plan"
+      "feature": "Install and account",
+      "apiforge": "Neither.",
+      "competitor": "The desktop app sends requests signed out. Workspaces and saved collections need an account.",
+      "notes": "The web app needs an account too."
     },
     {
-      "feature": "Account Requirement",
-      "apiforge": "100% Free & No Sign-up Required",
-      "competitor": "Requires Account Login"
+      "feature": "Requests blocked by CORS",
+      "apiforge": "Falls back to the APIForge server.",
+      "competitor": "The web app uses an agent: cloud, desktop or browser extension. The desktop app has no CORS limit.",
+      "notes": "Neither one is stopped by CORS."
     },
     {
-      "feature": "Web App CORS Proxy",
-      "apiforge": "Built-in CORS Proxy",
-      "competitor": "Requires Desktop Agent Installation"
+      "feature": "Protocols",
+      "apiforge": "HTTP.",
+      "competitor": "HTTP, GraphQL, gRPC, WebSocket, Socket.IO and MQTT.",
+      "notes": "Postman wins for anything beyond REST."
+    },
+    {
+      "feature": "Save and organise requests",
+      "apiforge": "No.",
+      "competitor": "Yes, in collections and workspaces.",
+      "notes": ""
+    },
+    {
+      "feature": "Test scripts and monitors",
+      "apiforge": "No.",
+      "competitor": "Yes.",
+      "notes": ""
+    },
+    {
+      "feature": "Check a response against the schema",
+      "apiforge": "Automatic for JSON responses.",
+      "competitor": "Through test scripts you write.",
+      "notes": "APIForge's check is quick and covers a sample of long arrays."
+    },
+    {
+      "feature": "API design rules",
+      "apiforge": "A fixed score from 0 to 100, free.",
+      "competitor": "Configurable governance rules on Enterprise plans.",
+      "notes": "Postman's rules can be customised."
+    },
+    {
+      "feature": "Price",
+      "apiforge": "Free, MIT.",
+      "competitor": "A free plan for individuals. Paid plans add AI, teams and governance.",
+      "notes": "Check Postman's pricing page for current prices."
     }
   ],
   "sections": [
     {
-      "title": "OpenAPI Specification Native Workflows",
-      "description": "Postman converts OpenAPI specs into Postman Collections. APIForge works directly on the underlying OpenAPI specification, preserving custom extensions, $ref chains, and JSON Schema contracts.",
-      "apiforgeWay": "Native OpenAPI 3.0 & Swagger 2.0 evaluation",
-      "competitorWay": "Import/convert to Postman Collection v2.1"
+      "title": "Getting to the first request",
+      "description": "In APIForge you paste the spec link and the endpoints appear. Pick one, and its parameters and body fields are already there because they come from the spec. Nothing is saved, so there is nothing to set up.\n\nPostman can import an OpenAPI 3.0, 3.1 or 3.2 file from a URL, a file or pasted text, and can generate a collection from it. That is a few more steps, and you end with something you can keep, edit and share. If you only need to answer one question about one endpoint, the extra steps buy you little. If you will come back tomorrow, they pay for themselves. The [guide to testing a REST API without Postman](/guides/test-rest-api-without-postman) compares other light options.",
+      "apiforgeWay": "Paste a link and send",
+      "competitorWay": "Import the spec, generate a collection, then send"
+    },
+    {
+      "title": "CORS, localhost and private networks",
+      "description": "Browsers block a page from reading responses that do not allow it. Both tools have an answer. APIForge tries the browser first and then sends the request from its own server. Postman's web app routes requests through an agent, and its desktop app is not a browser page, so CORS does not apply to it.\n\nPrivate networks are where Postman is stronger. Its desktop app and desktop agent send from your own machine, so they can reach anything you can. APIForge's server cannot reach your localhost, and its browser mode works there only if your API sends CORS headers. The [API testing page](/api-testing) describes the three modes and their limits.",
+      "apiforgeWay": "Browser first, then the APIForge server",
+      "competitorWay": "Desktop app, or an agent for the web app"
+    },
+    {
+      "title": "Checking that the API matches its spec",
+      "description": "APIForge compares each JSON response with the schema for that status code as part of sending the request. It lists wrong types, missing required fields and fields the spec does not mention. There is no script to write.\n\nPostman gives you a scripting environment, which can test far more: values, timing, chains of requests and business rules. You have to write and maintain those scripts. For a regression suite that is the right trade. The [guide to generating test cases from an OpenAPI spec](/guides/generate-test-cases-from-openapi) shows which cases to cover, and you can build them in Postman.",
+      "apiforgeWay": "Automatic schema check on every JSON response",
+      "competitorWay": "Scripts that can test anything you write"
+    },
+    {
+      "title": "Working with other people",
+      "description": "Postman is built for teams. Its Team plan adds collaboration and role-based access, and Enterprise plans add governance and audit logs. APIForge has no accounts, so it has no teams, no shared history and no permissions.\n\nWhat you can share from APIForge is a link. A spec link opens the same workspace for a colleague, and a [Roast My API](/roast-my-api) report gives them the score and the worst faults. That is enough for a pull request comment, and it is no substitute for a shared workspace.",
+      "apiforgeWay": "A link to a spec or a report",
+      "competitorWay": "Workspaces, roles and shared collections"
     }
   ],
   "faqs": [
     {
-      "question": "Do I need to create an account to use APIForge?",
-      "answer": "No. APIForge is completely open and web-native. You can paste any URL or file and start testing and scoring immediately."
+      "question": "Is APIForge a Postman alternative?",
+      "answer": "For one job, yes: trying endpoints from an OpenAPI or Swagger spec without an install or an account. It does not save collections, run test scripts, schedule monitors or support teams, so it does not replace Postman for those."
+    },
+    {
+      "question": "Do I need an account to use APIForge?",
+      "answer": "No. There are no accounts. Paste a spec link and start sending requests."
+    },
+    {
+      "question": "Can I use Postman without an account?",
+      "answer": "Partly. Postman's documentation says the desktop app has a lightweight API client that sends requests while you are signed out. You need an account for workspaces and saved collections."
+    }
+  ],
+  "sources": [
+    {
+      "title": "About the Postman Agent",
+      "url": "https://learning.postman.com/docs/getting-started/basics/about-postman-agent/",
+      "source": "Postman Docs"
+    },
+    {
+      "title": "Lightweight Postman API Client",
+      "url": "https://learning.postman.com/docs/getting-started/basics/using-api-client/",
+      "source": "Postman Docs"
+    },
+    {
+      "title": "Configurable API governance rules",
+      "url": "https://learning.postman.com/docs/api-governance/configurable-rules/configurable-rules-overview/",
+      "source": "Postman Docs"
+    },
+    {
+      "title": "Integrate Postman with OpenAPI",
+      "url": "https://learning.postman.com/docs/integrations/available-integrations/working-with-openAPI/",
+      "source": "Postman Docs"
+    },
+    {
+      "title": "Postman plans and pricing",
+      "url": "https://www.postman.com/pricing/",
+      "source": "postman.com"
     }
   ],
   "publishedAt": "2026-09-26",
-  "updatedAt": "2026-09-26"
+  "updatedAt": "2026-12-28"
 }

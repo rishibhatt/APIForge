@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import LandingHeader from "@/components/sections/LandingHeader/LandingHeader";
 import LandingFooter from "@/components/sections/LandingFooter/LandingFooter";
+import FaqAccordion from "@/components/support/FaqAccordion";
+import { ROAST_FAQS } from "@/lib/support/faq";
 import RoastHero from "@/components/roast/RoastHero";
 import RoastInput from "@/components/roast/RoastInput";
 import ChallengeBanner from "@/components/roast/ChallengeBanner";
@@ -14,7 +16,7 @@ import RoastFinalCTA from "@/components/roast/RoastFinalCTA";
 import ShareImage from "@/components/roast/ShareImage";
 import { CARD_FORMATS } from "@/components/roast/renderCard";
 import { EXAMPLE_CARDS } from "@/lib/roast/card";
-import { useRoastMotion } from "@/components/roast/useRoastMotion";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 import shared from "@/components/roast/RoastSection.module.css";
 import type { SanitizedRoastReport } from "@/lib/roast/types";
 import { getRoastTextVariant } from "@/lib/roast/generateRoast";
@@ -33,12 +35,12 @@ const REPORT_PARTS = [
     body: "Seven rule-based categories: naming, HTTP semantics, structure, consistency, versioning, error handling and documentation.",
   },
   {
-    title: "The worst offences",
-    body: "Each one with the routes that commit it, why it matters and how to fix it.",
+    title: "A name for its worst habit",
+    body: "The Verb Collector, The Cliffhanger, The Method Actor. Each one is earned by a real count from your spec.",
   },
   {
-    title: "An auto-fix preview",
-    body: "A projected score, then every proposed change in APIForge before you apply it.",
+    title: "The first three fixes",
+    body: "What to change and a route to start with. One click more suggests a cleaner path for every endpoint.",
   },
   {
     title: "A link you can dare people with",
@@ -81,7 +83,7 @@ function targetLabel(input: string): string {
 /** Below-the-fold content of the entry page. Its own component so the reveal hook re-binds each time it mounts. */
 function IdleExplainer({ onRoastPetstore, onSupport }: { onRoastPetstore: () => void; onSupport: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  useRoastMotion(ref);
+  useScrollReveal(ref);
 
   return (
     <div ref={ref}>
@@ -118,6 +120,13 @@ function IdleExplainer({ onRoastPetstore, onSupport }: { onRoastPetstore: () => 
             </div>
           ))}
         </dl>
+      </section>
+
+      <section className={styles.explainer} aria-labelledby="roast-faq-title">
+        <h2 id="roast-faq-title" className={styles.partsTitle} data-reveal>
+          Before you hand it over
+        </h2>
+        <FaqAccordion items={ROAST_FAQS} />
       </section>
 
       <RoastFinalCTA onSupport={onSupport} />
@@ -253,6 +262,7 @@ export default function RoastMyApiPageClient() {
           summary: {
             ...report.summary,
             roast: data.roastText,
+            model: data.model,
             characterCount: data.characterCount,
             meme: report.summary.meme
               ? { ...report.summary.meme, caption: data.caption || report.summary.meme.caption }
@@ -270,7 +280,7 @@ export default function RoastMyApiPageClient() {
     const newRoastText = getRoastTextVariant(report.summary, nextVariant, { title: report.title });
     setReport({
       ...report,
-      summary: { ...report.summary, roast: newRoastText, characterCount: newRoastText.length },
+      summary: { ...report.summary, roast: newRoastText, model: undefined, characterCount: newRoastText.length },
     });
   }, [report, variantIndex]);
 

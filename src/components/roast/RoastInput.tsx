@@ -99,7 +99,7 @@ export function explainRoastError(raw: string, status?: number | null): Explaine
     return {
       kind: "auth",
       title: msg.includes("rejected") ? "The server rejected your auth header" : "This spec needs authentication",
-      hint: "Open \"Docs need auth? Add a header\" under the URL, paste your token or API key, then roast again. Or paste the spec instead.",
+      hint: "Add your token or API key to the header under the URL, then roast again. Or paste the spec instead.",
     };
   }
   if (msg.includes("found the swagger ui page") || msg.includes("found a swagger ui page")) {
@@ -113,7 +113,7 @@ export function explainRoastError(raw: string, status?: number | null): Explaine
     return {
       kind: "unreachable",
       title: "We couldn't reach that host",
-      hint: "Open the URL in a browser to confirm it is public and returns the spec. If it needs auth, add a header under the URL or paste the spec instead.",
+      hint: "Open the URL in a browser to confirm it is public and returns the spec. If it needs auth, paste the spec instead.",
     };
   }
   if (typeof status === "number" && status >= 500) {
@@ -123,13 +123,13 @@ export function explainRoastError(raw: string, status?: number | null): Explaine
     return {
       kind: "not-spec",
       title: "That isn't an OpenAPI or Swagger document",
-      hint: "Use a link to OpenAPI 3 or Swagger 2 JSON or YAML (a Swagger UI page also works). If it needs auth, add a header under the URL or paste the spec instead.",
+      hint: "Use a link to OpenAPI 3 or Swagger 2 JSON or YAML (a Swagger UI page also works). If it needs auth, paste the spec instead.",
     };
   }
   return {
     kind: "other",
     title: "We couldn't read that spec",
-    hint: "Open the URL in a browser to confirm it returns OpenAPI 3 or Swagger 2 JSON or YAML. If it needs auth, add a header under the URL or paste the spec instead.",
+    hint: "Open the URL in a browser to confirm it returns OpenAPI 3 or Swagger 2 JSON or YAML. If it needs auth, paste the spec instead.",
   };
 }
 
@@ -223,11 +223,14 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
   const [authHeader, setAuthHeader] = useState<AuthHeader>(EMPTY_AUTH_HEADER);
   const [authOpen, setAuthOpen] = useState(false);
 
-  const explained = fieldError ?? (error ? explainRoastError(error, errorStatus) : null);
-  const detail = !fieldError && error ? shortDetail(error) : "";
-
+  const failure = error ? explainRoastError(error, errorStatus) : null;
   // A 401/403 from the docs page: open the header row so the fix is one paste away.
-  const needsAuth = explained?.kind === "auth";
+  const needsAuth = failure?.kind === "auth";
+  // That error is about the link, so it stays on the link tab with the header row its hint points to.
+  const shown = needsAuth && mode !== "url" ? null : failure;
+  const explained = fieldError ?? shown;
+  const detail = !fieldError && shown && error ? shortDetail(error) : "";
+
   useEffect(() => {
     if (needsAuth) setAuthOpen(true);
   }, [needsAuth]);
@@ -351,7 +354,8 @@ export default function RoastInput({ initialUrl = "", error, errorStatus, onSubm
             </div>
           </div>
         ) : null}
-        {mode === "url" ? (
+        {/* Only when the docs answered 401 or 403: most links never need it. */}
+        {mode === "url" && (needsAuth || authHeader.value) ? (
           <AuthHeaderFields header={authHeader} onChange={setAuthHeader} open={authOpen} onOpenChange={setAuthOpen} />
         ) : null}
 

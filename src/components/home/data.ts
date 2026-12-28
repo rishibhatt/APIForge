@@ -72,7 +72,8 @@ export function exampleScore(fixed: boolean[]): number {
 export const ROAST_CARD: RoastCardData = {
   title: "Swagger Petstore",
   source: "petstore.swagger.io",
-  charge: "No success response, 11 times",
+  persona: "The Cliffhanger",
+  line: "11 endpoints that never say how it ends.",
   score: 86,
   tier: "HEALTHY",
   verdict: "",

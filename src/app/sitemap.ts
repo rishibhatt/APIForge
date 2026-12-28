@@ -22,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }, new Date(0));
 
   // Real dates only: bump SITE_PAGES_UPDATED when the home page, tool pages or About page change.
-  const SITE_PAGES_UPDATED = new Date("2026-10-07");
+  const SITE_PAGES_UPDATED = new Date("2026-12-28");
   const listing = (items: Array<{ updatedAt?: string; publishedAt?: string }>): Date =>
     items.length > 0 ? newest(items) : SITE_PAGES_UPDATED;
 

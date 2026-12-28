@@ -1,11 +1,31 @@
 import Link from "next/link";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
+import { getKnowledgeItemBySlug } from "@/content/registry";
+import type { ContentType } from "@/content/types";
+import { TYPE_PATHS } from "./labels";
 import styles from "./content.module.css";
 
 export interface RelatedItem {
   href: string;
   title: string;
   tag: string;
+}
+
+const TAG_LABELS: Record<ContentType, string> = {
+  guide: "Guide",
+  glossary: "Glossary",
+  example: "Example",
+  comparison: "Comparison",
+  checklist: "Checklist",
+  reference: "Reference",
+  "tool-guide": "Guide",
+};
+
+export function relatedItemsFor(slugs: string[]): RelatedItem[] {
+  return slugs.flatMap((slug) => {
+    const item = getKnowledgeItemBySlug(slug);
+    return item ? [{ href: `${TYPE_PATHS[item.type]}/${item.slug}`, title: item.title, tag: TAG_LABELS[item.type] }] : [];
+  });
 }
 
 /** End-of-article reading list: mono type tag, title, whole-row hover. */

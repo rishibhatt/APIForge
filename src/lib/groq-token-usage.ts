@@ -82,3 +82,12 @@ export function parseAIMetadataFromHeaders(h: Headers): AIMetadata {
     attempts,
   };
 }
+
+/** "openai/gpt-oss-120b" reads as "gpt-oss-120b" next to an answer. */
+export function modelNameFromHeaders(h: Headers): string | undefined {
+  return modelName(h.get("X-AI-Model"));
+}
+
+export function modelName(id: string | null | undefined): string | undefined {
+  return id?.split("/").pop()?.replace(/:free$/, "") || undefined;
+}

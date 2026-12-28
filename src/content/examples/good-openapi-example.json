@@ -1,25 +1,41 @@
 {
   "slug": "good-openapi-example",
   "title": "Good OpenAPI 3.0 Specification Example",
-  "description": "Study a clean, well-structured OpenAPI 3.0 specification featuring singular collection naming, reusable error components, and explicit responses.",
+  "description": "A small, complete OpenAPI 3.0 spec with plural paths, a version, a shared schema and a reusable error response, next to the version it replaces.",
   "category": "openapi",
-  "problemStatement": "Many teams produce incomplete OpenAPI specs with missing error responses, unmodeled request bodies, and inline repetitive schemas.",
+  "problemStatement": "A spec can be short and still be complete. The example below has one endpoint and covers what a client developer needs: where to call, what comes back, what the fields are and what an error looks like.\n\nThe first version leaves all of that out. It is valid enough to load, and a code generator would produce a function that returns an unknown type. Compare the two and note that the second one adds facts and no complexity. The [OpenAPI best practices guide](/guides/openapi-best-practices) applies the same ideas to a larger API.",
   "badExample": {
     "language": "yaml",
-    "explanation": "This spec uses verb-like paths (/getUsers), omits operation summaries, and doesn't model error responses.",
+    "explanation": "The path is a verb phrase in camelCase, there is no summary, and the response has a description but no schema. APIForge scores it 62 out of 100, with points lost for naming, versioning, error handling and documentation.",
     "code": "paths:\n  /getUsers:\n    get:\n      responses:\n        '200':\n          description: OK"
   },
   "goodExample": {
     "language": "yaml",
-    "explanation": "This production-grade spec uses clean plural collection endpoints (/v1/users), operationIds, explicit schemas, and reusable error components.",
+    "explanation": "The path is a plural noun under a version. The User schema is defined once under `components` and referenced, so a second endpoint can reuse it. Its `required` list tells clients which fields they can rely on. The 400 response is shared in the same way. This spec scores 100. That means no rule found a fault, and it says nothing about security, which the [API security guide](/guides/api-security-best-practices) covers.",
     "code": "openapi: 3.0.3\ninfo:\n  title: User Management Service\n  version: 1.0.0\npaths:\n  /v1/users:\n    get:\n      summary: List system users\n      operationId: listUsers\n      responses:\n        '200':\n          description: Successfully fetched users\n          content:\n            application/json:\n              schema:\n                type: array\n                items:\n                  $ref: '#/components/schemas/User'\n        '400':\n          $ref: '#/components/responses/BadRequest'\ncomponents:\n  schemas:\n    User:\n      type: object\n      required: [id, email]\n      properties:\n        id:\n          type: string\n        email:\n          type: string\n          format: email\n  responses:\n    BadRequest:\n      description: Invalid request payload"
   },
   "apiforgeChecks": [
-    "Checks for version segment prefix (/v1)",
-    "Validates unique operationId declarations",
-    "Verifies error status code responses (400, 404, 500)",
-    "Confirms component $ref resolution"
+    "Looks for a version segment such as /v1 in at least one path",
+    "Checks that each operation declares a 4xx, 5xx or default response",
+    "Checks that each operation has a summary or description",
+    "Resolves $ref pointers when the spec loads"
+  ],
+  "related": [
+    "bad-openapi-example",
+    "openapi-best-practices",
+    "openapi-response-schema-best-practices",
+    "openapi-production-checklist"
+  ],
+  "faqs": [
+    {
+      "question": "What does a minimal valid OpenAPI 3.0 file need?",
+      "answer": "An openapi version string, an info object with a title and version, and a paths object. That is enough to be valid. To be useful, each operation also needs a summary, response schemas and error responses."
+    },
+    {
+      "question": "Should OpenAPI paths be singular or plural?",
+      "answer": "Plural is the common choice for collections, as in /users and /users/{id}. Consistency matters more than the choice, and APIForge flags a spec that mixes both for the same word."
+    }
   ],
   "publishedAt": "2026-09-26",
-  "updatedAt": "2026-09-26"
+  "updatedAt": "2026-12-28"
 }

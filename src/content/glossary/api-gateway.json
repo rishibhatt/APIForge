@@ -1,12 +1,32 @@
 {
   "slug": "api-gateway",
   "term": "API Gateway",
-  "definition": "An API Gateway is a server component acting as a single entry point for client applications to route requests, enforce security, apply rate limits, and perform transformation tasks.",
+  "definition": "An API gateway is a server that sits in front of one or more backend services and handles shared work such as routing, authentication, rate limiting and logging.",
   "category": "developer-tools",
-  "detailedExplanation": "API Gateways handle cross-cutting concerns such as TLS termination, OAuth verification, request logging, CORS policy handling, and microservice proxying.",
-  "commonMistakes": ["Coupling business logic inside gateway scripts", "Not maintaining an OpenAPI specification matching gateway routing"],
-  "relatedTerms": ["Rate Limiting", "OAuth 2.0", "REST API"],
+  "detailedExplanation": "Clients call one address. The gateway decides which service should answer, passes the request on and returns the response. Services behind it can move, split or scale without any client noticing.\n\nIts value is in work that every service would otherwise repeat: ending TLS connections, checking tokens, applying [rate limits](/glossary/rate-limiting), adding CORS headers, writing access logs. Doing that once means one place to fix a mistake.\n\nThe same position makes it a risk. Every request passes through, so an outage or a bad setting affects all services at once. It also adds a network step to each call. Business rules placed in gateway scripts are the slowest kind of problem, because they are hard to test and easy to forget.\n\nA gateway overlaps with two other tools. A load balancer spreads traffic across copies of the same service. A reverse proxy forwards requests for a site. A gateway does both and adds knowledge of the API itself, such as keys, quotas and versions.\n\nMany gateways can import an OpenAPI file to create routes, which makes the file's accuracy matter more. When a gateway is involved, test through its public address, since a CORS error or a 401 may come from the gateway and never reach your service. In APIForge, change the server URL to the gateway's address and send the request. The [guide to failed fetches in Swagger UI](/guides/swagger-ui-failed-to-fetch) helps tell the cases apart.",
+  "commonMistakes": [
+    "Writing business logic in gateway scripts, where tests rarely reach it.",
+    "Testing services directly and never through the gateway's public address.",
+    "Letting services trust every internal call, so skipping the gateway skips authentication."
+  ],
   "relatedToolHref": "/api-testing",
   "relatedToolTitle": "Test API Gateway Endpoints with APIForge",
-  "publishedAt": "2026-09-26"
+  "related": [
+    "rate-limiting",
+    "oauth",
+    "swagger-ui-failed-to-fetch",
+    "api-security-best-practices"
+  ],
+  "faqs": [
+    {
+      "question": "Do I need an API gateway for one service?",
+      "answer": "Usually not. A reverse proxy or your framework's middleware can handle TLS, authentication and limits for a single service. A gateway starts to pay off when several services need the same rules."
+    },
+    {
+      "question": "What is the difference between an API gateway and a load balancer?",
+      "answer": "A load balancer spreads requests across copies of one service. A gateway picks between different services and applies API rules such as keys, quotas and authentication."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

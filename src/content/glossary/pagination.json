@@ -1,12 +1,32 @@
 {
   "slug": "pagination",
   "term": "Pagination",
-  "definition": "Pagination is the technique of breaking large result sets into discrete chunks or pages returned over successive API requests.",
+  "definition": "Pagination splits a large list into pages, so each API response stays small and the client asks for the next page when it needs one.",
   "category": "api-design",
-  "detailedExplanation": "Common patterns include offset-limit pagination (?offset=20&limit=10) and cursor-based pagination (?starting_after=obj_123). Cursor-based pagination is preferred for high-frequency or real-time collections.",
-  "commonMistakes": ["Returning unbounded arrays on GET collection endpoints", "Using offset pagination on tables with high write volume"],
-  "relatedTerms": ["REST API", "JSON Schema", "OpenAPI"],
+  "detailedExplanation": "Without pagination, a list endpoint returns everything. It works in development with 50 rows and fails in production with 500,000.\n\nOffset pagination uses a position: `?limit=20&offset=40` skips 40 rows and returns the next 20. It is easy to build and lets users jump to page 7. It has two costs. The database still has to walk past the skipped rows, so deep pages get slower. And if a row is inserted or deleted while someone is paging, items repeat or go missing.\n\nCursor pagination uses a marker for the last item seen: `?limit=20&starting_after=ord_123`. The server continues from that item, so new rows do not shift the page and deep pages cost about the same as the first. The price is that clients can only move page by page.\n\nThe response has to say whether more data exists. Common choices are a `has_more` flag, a `next_cursor` value, or a Link header with `rel=\"next\"` as defined in [RFC 8288](https://www.rfc-editor.org/rfc/rfc8288). Whichever you pick, use it on every list endpoint and set a maximum `limit`.\n\nAPIForge's score does not check pagination, so review this one yourself. The [pagination example](/examples/openapi-pagination-example) shows the parameters and response in OpenAPI, and the [pagination guide](/guides/api-pagination-best-practices) covers the trade-offs.",
+  "commonMistakes": [
+    "Returning the whole collection when no `limit` is sent.",
+    "Using offsets on a list that changes often, which repeats or skips items.",
+    "Accepting any `limit` value, so one client can request a million rows."
+  ],
   "relatedToolHref": "/api-quality-checker",
   "relatedToolTitle": "Check Pagination in APIForge",
-  "publishedAt": "2026-09-26"
+  "related": [
+    "api-pagination-best-practices",
+    "openapi-pagination-example",
+    "rate-limiting",
+    "rest-api"
+  ],
+  "faqs": [
+    {
+      "question": "Is cursor or offset pagination better?",
+      "answer": "Use cursors for feeds, logs and any list that grows or changes while people read it. Offsets are fine for small, stable lists where users need to jump to a page number."
+    },
+    {
+      "question": "What should a paginated API response include?",
+      "answer": "The items, plus one clear signal for the next page, such as a next_cursor value or a has_more flag. A total count is useful for page numbers but can be slow to compute on large tables."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

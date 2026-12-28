@@ -1,28 +1,37 @@
 {
   "slug": "openapi",
   "term": "OpenAPI Specification (OAS)",
-  "definition": "The OpenAPI Specification (OAS) is an open-source, machine-readable standard format for defining, describing, consuming, and visualizing RESTful web services.",
+  "definition": "The OpenAPI Specification is an open standard for describing an HTTP API in a JSON or YAML file that both people and tools can read.",
   "category": "openapi",
-  "detailedExplanation": "Formerly known as the Swagger Specification, OpenAPI allows API developers to define endpoints, HTTP operations, query/path parameters, request bodies, response status codes, error models, and security schemes in JSON or YAML. OpenAPI 3.1 features 100% alignment with JSON Schema Draft 2020-12, enabling full type validation, polymorphic schemas, and automated client SDK generation.",
+  "detailedExplanation": "An OpenAPI file lists the paths of an API, the methods each path accepts, the parameters and bodies they take, every response they can return and how to sign in. From that one file, tools can produce documentation, client code, server stubs, mocks and tests.\n\nThe format began as the [Swagger](/glossary/swagger) Specification. It was renamed when it moved to the OpenAPI Initiative, a Linux Foundation project, and version 3.0 was the first major release under the new name. That history is why many people still say Swagger file when they mean an OpenAPI file. The [Swagger vs OpenAPI guide](/guides/swagger-vs-openapi) untangles the two names.\n\nA file has a few main parts. `info` names the API. `servers` gives its base URLs. `paths` holds the operations. `components` holds schemas, responses and security schemes that operations share through `$ref`. Swagger 2.0 used `host`, `basePath` and `definitions` for the same jobs, and mixing the two sets is a common cause of files that fail to load.\n\nVersions differ in ways that matter. OpenAPI 3.1 adopted JSON Schema draft 2020-12 in full and added webhooks. Some tools still support only 3.0, so check yours before you move.\n\nBeing valid is the low bar. A file can follow every rule and still describe an API with verbs in its paths and no documented errors. The [OpenAPI validator](/openapi-validator) checks that a file loads and its references resolve, and the [API quality score](/api-score) looks at the design.",
   "codeExample": {
     "language": "yaml",
     "code": "openapi: 3.1.0\ninfo:\n  title: Core Account API\n  version: 1.0.0\npaths:\n  /v1/accounts:\n    get:\n      summary: List account records\n      operationId: listAccounts\n      responses:\n        '200':\n          description: Successful array response\n          content:\n            application/json:\n              schema:\n                type: array\n                items:\n                  $ref: '#/components/schemas/Account'",
     "caption": "Basic OpenAPI 3.1 Specification structure"
   },
   "commonMistakes": [
-    "Mixing legacy Swagger 2.0 keywords (definitions, host) with OpenAPI 3.0/3.1 keywords (components, servers)",
-    "Defining non-unique operationId values across paths",
-    "Omitting required properties from the info object block"
+    "Mixing Swagger 2.0 keywords such as `definitions` and `host` into an OpenAPI 3 file.",
+    "Repeating an `operationId`, which breaks code generators that turn it into a function name.",
+    "Leaving out `info.version` or quoting the wrong value for the `openapi` field."
   ],
-  "relatedTerms": ["Swagger", "JSON Schema", "API Contract", "REST API"],
+  "related": [
+    "swagger",
+    "json-schema",
+    "swagger-vs-openapi",
+    "openapi-best-practices"
+  ],
   "relatedToolHref": "/openapi-validator",
   "relatedToolTitle": "Validate OpenAPI Specs with APIForge",
   "faqs": [
     {
       "question": "What is the difference between OpenAPI and Swagger?",
-      "answer": "OpenAPI is the open Linux Foundation specification standard, while Swagger refers to SmartBear's commercial and open-source developer toolset (Swagger UI, Swagger Editor)."
+      "answer": "OpenAPI is the specification, the format of the file. Swagger is a set of tools from SmartBear that work with it, such as Swagger UI and Swagger Editor. Before the rename, both shared the name Swagger."
+    },
+    {
+      "question": "Should I write OpenAPI in JSON or YAML?",
+      "answer": "YAML is easier to write and review by hand, and it allows comments. JSON is safer to generate from code. The two carry the same information and tools accept both."
     }
   ],
   "publishedAt": "2026-09-26",
-  "updatedAt": "2026-09-26"
+  "updatedAt": "2026-12-28"
 }

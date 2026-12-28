@@ -1,23 +1,40 @@
 {
   "slug": "openapi-pagination-example",
   "title": "OpenAPI Cursor & Offset Pagination Schema Example",
-  "description": "How to declare query parameters and response pagination wrapper metadata in OpenAPI specifications.",
+  "description": "How to describe cursor pagination in OpenAPI: the limit and cursor query parameters, the response wrapper, and what to change for offset pagination.",
   "category": "api-design",
-  "problemStatement": "Collection endpoints without pagination parameters risk server timeout crashes when returning large datasets.",
+  "problemStatement": "A list endpoint with no pagination in its spec leaves two questions open: how many items will arrive, and how do I get the rest? Client developers find out by calling it, and the answer changes as the table grows.\n\nThe example describes cursor pagination, where the client sends the ID of the last item it saw. It stays correct while rows are being added, which is why it suits orders, events and feeds. The [pagination entry](/glossary/pagination) compares it with offsets, and the [pagination guide](/guides/api-pagination-best-practices) covers sorting and limits.",
   "badExample": {
     "language": "yaml",
-    "explanation": "Collection endpoint returning array without limit/offset or cursor parameters.",
+    "explanation": "There are no parameters and no response schema. A reader cannot tell whether this returns 20 orders or all of them. APIForge scores it 80 out of 100, losing points for the missing summary and errors. The score does not look at pagination at all.",
     "code": "paths:\n  /v1/orders:\n    get:\n      responses:\n        '200':\n          description: List of orders"
   },
   "goodExample": {
     "language": "yaml",
-    "explanation": "Cursor-based pagination with limit and starting_after parameters.",
+    "explanation": "`limit` has a default, and `starting_after` takes the last order's ID. The array sits inside an object under `data`, which leaves room for `has_more` now and other fields later. A bare array could not be extended without breaking clients. Two additions are worth making: a `maximum` on `limit`, and a 400 response for a cursor that does not exist. For offset pagination, replace `starting_after` with an integer `offset`.",
     "code": "paths:\n  /v1/orders:\n    get:\n      summary: List orders with cursor pagination\n      parameters:\n        - name: limit\n          in: query\n          schema:\n            type: integer\n            default: 20\n        - name: starting_after\n          in: query\n          schema:\n            type: string\n      responses:\n        '200':\n          description: Paginated orders payload\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  data:\n                    type: array\n                    items:\n                      $ref: '#/components/schemas/Order'\n                  has_more:\n                    type: boolean"
   },
   "apiforgeChecks": [
-    "Analyzes collection endpoint parameters",
-    "Verifies response wrapper schemas"
+    "Shows both query parameters as editable fields when you send the request",
+    "Compares the live response with the documented wrapper",
+    "Does not score pagination, so check list endpoints yourself"
+  ],
+  "related": [
+    "pagination",
+    "api-pagination-best-practices",
+    "openapi-response-schema-best-practices",
+    "good-openapi-example"
+  ],
+  "faqs": [
+    {
+      "question": "How do I document pagination in OpenAPI?",
+      "answer": "Add the page parameters as query parameters with types, defaults and maximums. Then describe the response as an object that holds the items and a next-page signal such as has_more or next_cursor."
+    },
+    {
+      "question": "Should a list endpoint return an array or an object?",
+      "answer": "An object. You can add paging fields to an object later without breaking clients, and you cannot add anything to a bare array."
+    }
   ],
   "publishedAt": "2026-09-26",
-  "updatedAt": "2026-09-26"
+  "updatedAt": "2026-12-28"
 }

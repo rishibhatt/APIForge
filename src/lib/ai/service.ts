@@ -6,6 +6,7 @@ import type {
   AIMetrics,
   AIResponse,
   AIStreamOptions,
+  AIStreamResponse,
 } from "./types";
 
 function extractAndParseJson(text: string): unknown {
@@ -26,7 +27,7 @@ class AIService {
   /**
    * Streams response text chunks using the configured capability with automatic model fallback.
    */
-  public async stream(options: AIStreamOptions): Promise<ReadableStream<Uint8Array>> {
+  public async stream(options: AIStreamOptions): Promise<AIStreamResponse> {
     return executeStreamWithFallback(options);
   }
 

@@ -1,12 +1,32 @@
 {
   "slug": "api-documentation",
   "term": "API Documentation",
-  "definition": "API Documentation provides developer instructions on how to effectively integrate with and consume an API, including endpoint reference guides, tutorials, code samples, and authentication instructions.",
+  "definition": "API documentation tells developers how to use an API: what each endpoint does, what to send, what comes back, how to sign in and what can go wrong.",
   "category": "api-documentation",
-  "detailedExplanation": "Modern API documentation is usually generated dynamically from machine-readable OpenAPI specifications, guaranteeing that docs remain perfectly synchronized with underlying API code.",
-  "commonMistakes": ["Maintaining docs manually separate from code", "Omitting realistic response body samples"],
-  "relatedTerms": ["OpenAPI", "Swagger", "Developer Tools"],
+  "detailedExplanation": "Good API docs come in two kinds, and most APIs need both. Reference docs list every endpoint, parameter and response. Guides explain how to finish a task, such as taking a first payment, across several endpoints.\n\nThe reference should come from the [OpenAPI](/glossary/openapi) file. Swagger UI and similar tools turn that file into pages, so updating the spec updates the docs. This keeps them current only if the spec itself is current. A generated page can be wrong with great confidence when the code has moved on.\n\nGenerated pages are also only as helpful as the text inside the file. A summary for each operation, a description for each parameter whose name is not enough, a realistic example body and a list of error responses do most of the work. APIForge's score gives 10 of 100 points for documentation, based on how many operations have a summary or description. It cannot tell whether that text is any good.\n\nMachines now read the docs too. Coding assistants write client code from whatever description they are given, and a vague one leads to invented fields. The [guide to API context for AI coding assistants](/guides/api-context-for-ai-coding-assistants) explains what to hand over.\n\nA quick test of your docs is to send a request using nothing else. Open the spec in APIForge, pick an endpoint you did not write and try to get a 200. Each time you have to ask someone, a sentence is missing. The [documentation guide](/guides/api-documentation-best-practices) has the longer list.",
+  "commonMistakes": [
+    "Copying the reference by hand into a wiki, where it goes stale.",
+    "Writing `Gets the user` as the summary of GET /user and adding nothing else.",
+    "Showing only the success response, so developers meet each error for the first time in production."
+  ],
   "relatedToolHref": "/api-testing",
   "relatedToolTitle": "Explore API Specs in APIForge",
-  "publishedAt": "2026-09-26"
+  "related": [
+    "api-documentation-best-practices",
+    "api-context-for-ai-coding-assistants",
+    "openapi",
+    "swagger-vs-openapi"
+  ],
+  "faqs": [
+    {
+      "question": "Can API documentation be generated automatically?",
+      "answer": "The reference part can, from an OpenAPI file. Guides, explanations of why an endpoint exists and advice on error handling still need a person to write them."
+    },
+    {
+      "question": "What should API documentation include?",
+      "answer": "For each endpoint, include its purpose, parameters, an example request and response, and its errors. For the whole API, add authentication, rate limits, versioning and one guide that ends in a working call."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

@@ -1,12 +1,37 @@
 {
   "slug": "bearer-token",
   "term": "Bearer Token",
-  "definition": "A Bearer Token is a security credential sent in the HTTP Authorization header (e.g. Authorization: Bearer <token>) granting access to protected API resources.",
+  "definition": "A bearer token is a credential sent in the Authorization header of a request. Whoever holds it gets access, with no further proof of identity.",
   "category": "api-security",
-  "detailedExplanation": "Whoever holds the bearer token is granted access. Tokens are typically JSON Web Tokens (JWT) or opaque string tokens issued via OAuth 2.0 or API key gateways.",
-  "commonMistakes": ["Passing bearer tokens in query parameters where logs index them", "Failing to validate token expiration"],
-  "relatedTerms": ["OAuth 2.0", "API Security", "HTTP Status Code"],
+  "detailedExplanation": "The name describes the risk: access goes to the bearer. The server checks that the token is valid. It does not check who is sending it, so a copied token works as well as the original. [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750) defines how to send one, in the form `Authorization: Bearer <token>`.\n\nThe token itself can take two forms. An opaque token is a random string, and the server looks it up to see what it allows. A JSON Web Token (JWT) carries its claims inside, signed so that the server can check it without a lookup. A JWT is signed and usually not encrypted, so anyone who has it can read its contents. Do not put secrets in one.\n\nHandling follows from the risk. Send tokens over HTTPS only. Keep them out of URLs, because URLs end up in browser history and server logs. Give them a short life, and use a refresh token to get new ones.\n\nIn OpenAPI, a bearer scheme has type `http` and scheme `bearer`, and an operation uses it through `security`. The [authentication example](/examples/openapi-authentication-example) shows the full YAML.\n\nTo try a protected endpoint, load the spec in APIForge, choose Bearer auth and paste the token. If the same call fails in Swagger UI, the [guide to bearer tokens not working in Swagger UI](/guides/swagger-ui-authorize-bearer-token-not-working) lists the usual causes.",
+  "commonMistakes": [
+    "Putting the token in a query parameter, where logs and browser history keep it.",
+    "Pasting `Bearer <token>` into a field that already adds the word Bearer, which sends it twice.",
+    "Storing private data in a JWT because it looks encrypted."
+  ],
   "relatedToolHref": "/api-testing",
   "relatedToolTitle": "Test Bearer Tokens in APIForge Workbench",
-  "publishedAt": "2026-09-26"
+  "codeExample": {
+    "language": "http",
+    "code": "GET /v1/orders HTTP/1.1\nHost: api.example.com\nAuthorization: Bearer eyJhbGciOiJSUzI1NiIs...",
+    "caption": "The word Bearer, one space, then the token."
+  },
+  "related": [
+    "oauth",
+    "openapi-authentication-example",
+    "swagger-ui-authorize-bearer-token-not-working",
+    "test-rest-api-without-postman"
+  ],
+  "faqs": [
+    {
+      "question": "Is a bearer token the same as a JWT?",
+      "answer": "No. Bearer describes how the token is used. JWT describes one format it can have. A bearer token can also be a random string with no readable content."
+    },
+    {
+      "question": "What is the difference between a bearer token and an API key?",
+      "answer": "An API key usually identifies an app and lasts until someone revokes it. A bearer token usually stands for a user or session, has limited scopes and expires."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { TranslateFn } from "@/context/LanguageContext";
+import FaqAccordion from "@/components/support/FaqAccordion";
+import { HOME_FAQS } from "@/lib/support/faq";
 import AiOrb from "@/components/ai/AiOrb";
 import SpecUrlForm, { SAMPLE_SPECS } from "@/components/sections/HeroSection/SpecUrlForm";
 import { useWorkspaceStore } from "@/store/workspaceStore";
@@ -97,6 +99,24 @@ export default function HomePage({ t, isLoading, error, onForge, onOpenSpec }: H
                 </p>
                 <footer>Swagger Petstore, 86 out of 100</footer>
               </blockquote>
+            </div>
+          </section>
+
+          <section className={s.section} id="faq" aria-labelledby="faq-heading">
+            <div className={s.faq}>
+              <div className={s.faqCopy}>
+                <h2 id="faq-heading" className={s.h2}>
+                  Before you paste a link
+                </h2>
+                <p>
+                  What it does with your spec, what it costs and where it stops. The{" "}
+                  <Link href="/support" className={s.textLink}>
+                    support page
+                  </Link>{" "}
+                  explains the AI limit.
+                </p>
+              </div>
+              <FaqAccordion items={HOME_FAQS} />
             </div>
           </section>
         </div>

@@ -317,7 +317,8 @@ export interface GlossaryEntry {
     caption?: string;
   };
   commonMistakes: string[];
-  relatedTerms: string[];
+  /** Slugs of the pages to read next. */
+  related: string[];
   relatedToolHref?: string;
   relatedToolTitle?: string;
   faqs?: FAQItem[];
@@ -342,7 +343,9 @@ export interface OpenApiExample {
     explanation: string;
   };
   apiforgeChecks: string[];
-  relatedGuides?: string[];
+  /** Slugs of the pages to read next. */
+  related: string[];
+  faqs?: FAQItem[];
   publishedAt: string;
   updatedAt?: string;
 }

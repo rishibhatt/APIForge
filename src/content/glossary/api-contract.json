@@ -1,12 +1,36 @@
 {
   "slug": "api-contract",
   "term": "API Contract",
-  "definition": "An API Contract is a formal, binding specification defining the endpoints, inputs, outputs, error conditions, and SLA guarantees agreed upon between API providers and consumers.",
+  "definition": "An API contract is the agreed description of what an API accepts and returns: its endpoints, parameters, bodies, status codes and authentication.",
   "category": "api-design",
-  "detailedExplanation": "API contracts prevent breaking changes by guaranteeing payload shapes, status codes, and security requirements. OpenAPI specifications serve as formal executable API contracts.",
-  "commonMistakes": ["Introducing breaking changes without bumping major API version", "Making schema fields non-optional without notice"],
-  "relatedTerms": ["OpenAPI", "Schema Validation", "API Versioning"],
+  "detailedExplanation": "An API contract lets two teams work without waiting for each other. The frontend builds against the described responses while the backend is still writing them, and both sides can check their work against the same file.\n\nFor HTTP APIs the contract is usually an [OpenAPI](/glossary/openapi) file. It is readable by people and by tools, so it can produce docs, types, mocks and tests. A wiki page can hold the same facts, but nothing fails when it goes out of date.\n\nWhat matters most is knowing which changes break it. Adding an optional request field or a new endpoint is normally safe. Removing a response field, renaming one, changing a type, or making an optional request field required breaks clients that already exist. Those changes need a new [version](/glossary/api-versioning) or a migration period.\n\nContract drift is the quieter problem. The server changes, the file does not, and clients trust a description that is no longer true. The fix is to compare real responses with the contract on a schedule or in CI. APIForge does the manual version of this: when you send a request it checks the JSON body against the documented schema and reports wrong types, missing required fields and fields the schema never mentions. The [response validation guide](/guides/validate-api-response-against-openapi-schema) covers both approaches.",
+  "commonMistakes": [
+    "Changing a response field's type without a new version, because the endpoint path stayed the same.",
+    "Making an optional request field required, which rejects calls that used to work.",
+    "Generating the contract once and never checking it against the running API."
+  ],
   "relatedToolHref": "/api-score",
   "relatedToolTitle": "Audit API Contract Quality",
-  "publishedAt": "2026-09-26"
+  "related": [
+    "openapi",
+    "api-versioning",
+    "schema-validation",
+    "validate-api-response-against-openapi-schema"
+  ],
+  "faqs": [
+    {
+      "question": "Is an OpenAPI file an API contract?",
+      "answer": "It can be. The file becomes a contract when both sides agree to it and something checks that the API still matches. Without that check it is only documentation."
+    },
+    {
+      "question": "What is a breaking change in an API contract?",
+      "answer": "Any change that makes a correct existing client fail. Common ones are removing or renaming a response field, changing a type, adding a required parameter and removing an endpoint."
+    },
+    {
+      "question": "What is contract drift?",
+      "answer": "Drift is when the running API and its description stop matching, usually because the code changed and the spec did not."
+    }
+  ],
+  "publishedAt": "2026-09-26",
+  "updatedAt": "2026-12-28"
 }

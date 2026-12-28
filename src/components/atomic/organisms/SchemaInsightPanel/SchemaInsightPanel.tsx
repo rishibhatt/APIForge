@@ -18,7 +18,7 @@ import {
 import { copyWithToast } from "@/components/ai/clipboard";
 import { useProgressStatus } from "@/components/ai/useProgressStatus";
 import { reportAiHeaders, useAiUsage } from "@/hooks/useAiUsage";
-import { parseUsageFromResponseHeaders } from "@/lib/groq-token-usage";
+import { modelNameFromHeaders, parseUsageFromResponseHeaders } from "@/lib/groq-token-usage";
 import { parameterType } from "@/lib/openapi-parameter-defaults";
 import { getRequestBodyInfo } from "@/lib/request-body-example";
 import { endpointToJsonSafe } from "@/lib/serialize-endpoint";
@@ -94,6 +94,7 @@ export default function SchemaInsightPanel({
   const [usedAsBody, setUsedAsBody] = useState(false);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [nlError, setNlError] = useState<string | null>(null);
+  const [nlModel, setNlModel] = useState<string>();
   const [nlOutput, setNlOutput] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const runRef = useRef<() => Promise<void>>(async () => {});
@@ -147,6 +148,7 @@ export default function SchemaInsightPanel({
       const usage = parseUsageFromResponseHeaders(res.headers);
       const data = (await res.json()) as { payload?: unknown };
       setNlOutput(JSON.stringify(data.payload, null, 2));
+      setNlModel(modelNameFromHeaders(res.headers));
       setLastGenerationMs(Math.round(performance.now() - t0));
       if (usage) setLastGroqUsage(usage);
     } catch (e) {
@@ -327,6 +329,7 @@ export default function SchemaInsightPanel({
                 {payloadCopied ? t("workspace.copied") : t("schemaInsight.payloadCopy")}
               </button>
             </div>
+            {nlModel ? <p className={styles.model}>Written by {nlModel}</p> : null}
           </div>
         ) : null}
       </section>

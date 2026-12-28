@@ -80,7 +80,7 @@
 .selectChevron {
   position: absolute;
   top: 50%;
-  right: 8px;
+  right: 10px;
   color: var(--color-on-surface-subtle);
   transform: translateY(-50%);
   pointer-events: none;
@@ -144,9 +144,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   font-family: var(--font-body);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -162,7 +162,7 @@
 .btn {
   border-color: var(--color-border-strong);
   color: var(--color-on-surface);
-  background: var(--color-surface-container);
+  background: var(--color-surface-container-lowest);
 }
 
 .btn:hover:not(:disabled) {
@@ -187,8 +187,8 @@
 
 .meta {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: var(--color-on-surface-subtle);
 }
@@ -291,7 +291,7 @@
 
 .methodWas {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--color-on-surface-subtle);
 }
 
@@ -301,7 +301,7 @@
 
 .path {
   font-family: var(--font-mono);
-  font-size: 0.78125rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
   color: var(--color-on-surface);
   overflow-wrap: anywhere;
@@ -330,8 +330,8 @@
 }
 
 .noChange {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   color: var(--color-on-surface-subtle);
 }
 
@@ -354,7 +354,7 @@
   padding: 0 6px;
   border: 1px solid color-mix(in srgb, var(--imp) 28%, transparent);
   border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -378,8 +378,8 @@
 }
 
 .tdConf {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -473,7 +473,7 @@
   overflow-x: auto;
   padding: var(--space-3) 0;
   font-family: var(--font-mono);
-  font-size: 0.78125rem;
+  font-size: 0.8125rem;
   line-height: 1.7;
   white-space: pre;
   color: var(--color-on-surface);
@@ -514,7 +514,7 @@
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-on-surface);
   background: var(--color-surface-container);
@@ -565,7 +565,7 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -580,7 +580,7 @@
   padding: 0 6px;
   border: 1px solid color-mix(in srgb, var(--chip) 28%, transparent);
   border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -643,8 +643,8 @@
 }
 
 .chCategory {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   color: var(--color-on-surface-subtle);
 }
 
@@ -655,7 +655,7 @@
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   overflow-wrap: anywhere;
   background: var(--color-code-editor-bg);
   box-sizing: border-box;
@@ -741,8 +741,8 @@
 }
 
 .pageStatus {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: var(--color-on-surface-variant);
 }
@@ -761,7 +761,7 @@
 
   .searchInput,
   .select {
-    height: 40px;
+    height: 44px;
     font-size: 16px;
   }
 
@@ -770,14 +770,14 @@
   }
 
   .segment {
-    height: 36px;
+    height: 44px;
     flex: 1 0 auto;
     justify-content: center;
   }
 
   .btn,
   .ghostBtn {
-    height: 40px;
+    height: 44px;
   }
 
   .ghostBtn {
@@ -869,7 +869,7 @@
     display: block;
     margin-bottom: 2px;
     font-family: var(--font-body);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: var(--label-weight);
     color: var(--color-on-surface-subtle);
   }
@@ -881,8 +881,8 @@
   }
 
   .expandBtn {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
   .detailRow {
@@ -898,7 +898,7 @@
   }
 
   .copyBtn {
-    height: 36px;
+    height: 44px;
   }
 
   .pager .btn {

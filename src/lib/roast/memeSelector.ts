@@ -82,6 +82,14 @@ export function normalizeCaption(caption: string): string {
     .trim();
 }
 
+/** Long paths bury the punchline: "/v1/activation-data-categories/{key}/rows/{code}" reads as "/…/rows/{code}". */
+export function shortenPaths(text: string): string {
+  return text.replace(/\/[^\s`"',]{28,}/g, (path) => {
+    const parts = path.split("/").filter(Boolean);
+    return parts.length > 2 ? `/…/${parts.slice(-2).join("/")}` : path;
+  });
+}
+
 /**
  * Extract actual API analysis facts for roast content.
  */

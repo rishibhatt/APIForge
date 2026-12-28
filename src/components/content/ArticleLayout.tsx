@@ -1,13 +1,12 @@
 import Link from "next/link";
 import type { ContentBlock, KnowledgeItem } from "@/content/types";
 import { getAuthor } from "@/content/authors";
-import { getKnowledgeItemBySlug } from "@/content/registry";
 import { getAllGuides, getRelatedContent } from "@/lib/content/loader";
 import { BreadcrumbItem } from "./Breadcrumbs";
 import ArticleHero from "./ArticleHero";
 import ArticleAuthor from "./ArticleAuthor";
 import ArticleContent, { renderInline } from "./ArticleContent";
-import RelatedArticles, { RelatedItem } from "./RelatedArticles";
+import RelatedArticles, { RelatedItem, relatedItemsFor } from "./RelatedArticles";
 import FAQSection from "./FAQSection";
 import ShareButtons from "./ShareButtons";
 import ArticleCTA from "./ArticleCTA";
@@ -25,16 +24,6 @@ export interface ArticleLayoutProps {
 type ToolBlock = Extract<ContentBlock, { type: "tool" | "cta" }>;
 type ExternalRefBlock = Extract<ContentBlock, { type: "externalReference" }>;
 type RelatedBlock = Extract<ContentBlock, { type: "relatedContent" }>;
-
-const TAG_LABELS: Record<string, string> = {
-  guide: "Guide",
-  glossary: "Glossary",
-  example: "Example",
-  comparison: "Comparison",
-  checklist: "Checklist",
-  reference: "Reference",
-  "tool-guide": "Guide",
-};
 
 export default function ArticleLayout({ article }: ArticleLayoutProps) {
   const author = getAuthor(article.author);
@@ -72,10 +61,7 @@ export default function ArticleLayout({ article }: ArticleLayoutProps) {
     seen.add(item.href);
     relatedItems.push(item);
   };
-  for (const slug of curatedSlugs) {
-    const item = getKnowledgeItemBySlug(slug);
-    if (item) pushRelated({ href: `${TYPE_PATHS[item.type]}/${item.slug}`, title: item.title, tag: TAG_LABELS[item.type] });
-  }
+  relatedItemsFor(curatedSlugs).forEach(pushRelated);
   const graph = getRelatedContent(article.slug);
   for (const g of graph.guides) pushRelated({ href: `/guides/${g.slug}`, title: g.title, tag: "Guide" });
   if (graph.glossary) pushRelated({ href: `/glossary/${graph.glossary.slug}`, title: `What is ${graph.glossary.term}?`, tag: "Glossary" });

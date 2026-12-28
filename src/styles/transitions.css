@@ -245,8 +245,8 @@
 }
 
 /* Fingers need a taller target. */
-@media (max-width: 767px) {
-  .t-tab, .t-tabs-pill { height: 40px; }
+@media (max-width: 767px), (pointer: coarse) {
+  .t-tab, .t-tabs-pill { height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -297,6 +297,7 @@
    centre, so the flip lands exactly on the "^"; non-scaling
    -stroke keeps the stroke width constant through the flip. */
 .t-acc-chevron {
+  flex-shrink: 0;
   display: inline-flex;
   transform: scaleY(1);
   transform-origin: center;

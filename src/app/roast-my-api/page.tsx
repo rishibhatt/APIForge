@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import RoastMyApiPageClient from "./RoastMyApiPageClient";
+import { generateBreadcrumbJsonLd, generateFaqJsonLd } from "@/lib/seo/jsonld";
 import { SITE_URL } from "@/lib/seo/metadata";
+import { ROAST_FAQS } from "@/lib/support/faq";
 
 export const metadata: Metadata = {
   title: "Roast My API: Free OpenAPI and Swagger Spec Review",
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
 };
 
 export default function RoastMyApiPage() {
-  const jsonLd = {
+  const jsonLd = [{
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Roast My API by APIForge",
@@ -59,7 +61,12 @@ export default function RoastMyApiPage() {
       "price": "0",
       "priceCurrency": "USD",
     },
-  };
+  },
+  generateBreadcrumbJsonLd([
+    { name: "Home", url: "/" },
+    { name: "Roast My API", url: "/roast-my-api" },
+  ]),
+  generateFaqJsonLd(ROAST_FAQS)];
 
   return (
     <>

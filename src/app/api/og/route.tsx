@@ -35,11 +35,12 @@ export async function GET(req: NextRequest) {
       const score = Number(searchParams.get("score"));
       const verdict = searchParams.get("verdict")?.trim().slice(0, 80);
       const apiTitle = searchParams.get("api")?.trim().slice(0, 80);
-      const charge = searchParams.get("charge")?.trim().slice(0, 60);
+      const persona = searchParams.get("persona")?.trim().slice(0, 40);
+      const line = searchParams.get("line")?.trim().slice(0, 80);
       const hasReport = Number.isFinite(score) && searchParams.has("score") && verdict && apiTitle;
       return new ImageResponse(
         hasReport ? (
-          <RoastOgCard score={Math.round(score)} verdict={verdict} apiTitle={apiTitle} charge={charge} />
+          <RoastOgCard score={Math.round(score)} verdict={verdict} apiTitle={apiTitle} persona={persona} line={line} />
         ) : (
           <RoastOgCard />
         ),

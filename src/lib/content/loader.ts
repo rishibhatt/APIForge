@@ -9,6 +9,10 @@ export function getGuideBySlug(slug: string): Article | undefined {
   return contentRegistry.guides.find((g) => g.slug === slug) as Article | undefined;
 }
 
+function relatedSlugs(item: KnowledgeItem): string[] {
+  return item.blocks.flatMap((b) => (b.type === "relatedContent" ? b.slugs : []));
+}
+
 export function getAllGlossary(): GlossaryEntry[] {
   return contentRegistry.glossary.map((item) => {
     const codeBlock = item.blocks.find((b) => b.type === "code") as { language: string; code: string; caption?: string } | undefined;
@@ -20,7 +24,7 @@ export function getAllGlossary(): GlossaryEntry[] {
       detailedExplanation: item.blocks.find((b) => b.type === "paragraph")?.text || item.description,
       codeExample: codeBlock,
       commonMistakes: item.mistakes || [],
-      relatedTerms: [],
+      related: relatedSlugs(item),
       relatedToolHref: item.tool?.href,
       relatedToolTitle: item.tool?.title,
       faqs: item.faqs,
@@ -59,6 +63,8 @@ export function getAllExamples(): OpenApiExample[] {
         explanation: goodBlock?.explanation || "",
       },
       apiforgeChecks: checklistBlock?.items?.map((i) => i.text) || [],
+      related: relatedSlugs(item),
+      faqs: item.faqs,
       publishedAt: item.publishedAt,
       updatedAt: item.updatedAt,
     };

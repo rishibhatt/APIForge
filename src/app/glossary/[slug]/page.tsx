@@ -9,6 +9,7 @@ import ArticleHero from "@/components/content/ArticleHero";
 import ArticleCodeBlock from "@/components/content/ArticleCodeBlock";
 import ArticleCTA from "@/components/content/ArticleCTA";
 import FAQSection from "@/components/content/FAQSection";
+import RelatedArticles, { relatedItemsFor } from "@/components/content/RelatedArticles";
 import ShareButtons from "@/components/content/ShareButtons";
 import RichParagraphs from "@/components/content/RichText";
 import { renderInline } from "@/components/content/ArticleContent";
@@ -127,6 +128,7 @@ export default function GlossaryDetailPage({
         />
 
         <FAQSection faqs={entry.faqs} />
+        <RelatedArticles items={relatedItemsFor(entry.related)} />
       </main>
       <LandingFooter />
     </div>

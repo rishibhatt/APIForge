@@ -7,6 +7,8 @@
 /** Hard caps (characters) per free-text field. */
 export const AI_INPUT_LIMITS = {
   assistantQuery: 2_000,
+  assistantOperation: 10_000,
+  assistantEndpointList: 6_000,
   payloadInstruction: 1_000,
   testCaseInstruction: 1_000,
   endpointLine: 300,

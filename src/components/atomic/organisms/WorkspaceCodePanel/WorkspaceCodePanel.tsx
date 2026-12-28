@@ -283,7 +283,7 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
   return (
     <div
       id="workspace-code"
-      className={`${styles.wrap} ${focusMode ? styles.wrapFocus : ""}`}
+      className={styles.wrap}
     >
       {activeEndpoint ? (
         <div className={styles.endpointSummary}>

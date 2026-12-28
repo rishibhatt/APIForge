@@ -65,6 +65,7 @@ interface RawGlossaryData {
   detailedExplanation: string;
   codeExample?: { language: string; code: string; caption?: string };
   commonMistakes?: string[];
+  related: string[];
   relatedToolHref?: string;
   relatedToolTitle?: string;
   faqs?: Array<{ question: string; answer: string }>;
@@ -81,6 +82,8 @@ interface RawExampleData {
   badExample: { code: string; language: string; explanation: string };
   goodExample: { code: string; language: string; explanation: string };
   apiforgeChecks?: string[];
+  related: string[];
+  faqs?: Array<{ question: string; answer: string }>;
   publishedAt?: string;
   updatedAt?: string;
 }
@@ -180,6 +183,8 @@ function convertGlossaryToItem(g: RawGlossaryData): KnowledgeItem {
     });
   }
 
+  blocks.push({ type: "relatedContent", slugs: g.related });
+
   return {
     id: `glossary-${g.slug}`,
     type: "glossary",
@@ -234,6 +239,7 @@ function convertExampleToItem(ex: RawExampleData): KnowledgeItem {
       title: "APIForge Automated Quality Checks",
       items: (ex.apiforgeChecks || []).map((c) => ({ text: c, done: true })),
     },
+    { type: "relatedContent", slugs: ex.related },
   ];
 
   return {
@@ -253,6 +259,7 @@ function convertExampleToItem(ex: RawExampleData): KnowledgeItem {
     author: CANONICAL_AUTHOR.id || "rishab",
     blocks,
     answerFirst: ex.description,
+    faqs: ex.faqs || [],
     seo: {
       title: `${ex.title} — OpenAPI Example | APIForge`,
       description: ex.description,
@@ -347,49 +354,85 @@ const ADDITIONAL_CHECKLISTS: KnowledgeItem[] = [
     id: "checklist-openapi-production",
     type: "checklist",
     slug: "openapi-production-checklist",
-    title: "The Ultimate OpenAPI 3.0 & 3.1 Production Readiness Checklist",
-    description: "20-point production checklist to verify OpenAPI specs before publishing or generating client SDKs.",
+    title: "OpenAPI Production Readiness Checklist",
+    description: "An 18-point checklist for an OpenAPI 3.0 or 3.1 spec before you publish it or generate a client: structure, operations, security and documentation.",
     cluster: "openapi",
     category: "openapi",
     primaryIntent: "informational",
     audience: "api-architect",
     difficulty: "intermediate",
     publishedAt: "2026-09-25",
+    updatedAt: "2026-12-28",
     author: CANONICAL_AUTHOR.id || "rishab",
-    answerFirst: "A production-grade OpenAPI specification must contain valid YAML syntax, explicit response status codes for all paths, unambiguous data types, and resolvable $ref pointers.",
+    answerFirst: "An OpenAPI spec is ready for production when it parses, every $ref resolves, each operation documents its success and error responses, security is declared and applied, and a real response has been checked against the schemas.",
     blocks: [
       {
         type: "paragraph",
-        text: "Before deploying APIs or publishing developer portals, use this checklist to ensure your OpenAPI specification meets modern engineering standards.",
+        text: "Work through this list before you publish a spec, hand it to a client team or generate an SDK from it. The order matters. A file that does not parse makes every later check pointless, and a missing security block is harder to add once clients exist. A tool can check some of these points for you. The rest need somebody who knows the API.",
       },
       {
         type: "checklist",
-        title: "1. Specification & Syntax Structure",
+        title: "1. File structure",
         items: [
-          { text: "Valid OpenAPI 3.0.x or 3.1.x root object fields (openapi, info, paths)", done: true },
-          { text: "Valid YAML / JSON formatting without syntax errors", done: true },
-          { text: "All internal and external $ref pointers resolve successfully", done: true },
-          { text: "Descriptive API title, version, and license information", done: true },
+          { text: "The `openapi`, `info` and `paths` fields are present, and `openapi` is a quoted version such as '3.0.3'", done: true },
+          { text: "The file parses as YAML or JSON with no errors", done: true },
+          { text: "Every `$ref` points to something that exists", done: true },
+          { text: "`servers` lists the real base URLs, all of them HTTPS", done: true },
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "The [OpenAPI validator](/openapi-validator) covers parsing and references. It loads specs leniently, so add a schema-based linter such as Spectral in CI for strict conformance. The guide to [common OpenAPI errors](/guides/common-openapi-errors) explains the messages you are likely to meet.",
+      },
+      {
+        type: "checklist",
+        title: "2. Operations",
+        items: [
+          { text: "Each operation has a unique `operationId`, because code generators use it as a function name", done: true },
+          { text: "Each operation documents its success response with a schema", done: true },
+          { text: "Each operation documents the errors it can return, such as 400, 401, 404 and 500", done: true },
+          { text: "Each path parameter is declared with `required: true`", done: true },
+          { text: "Request bodies name their media type and list their required fields", done: true },
         ],
       },
       {
         type: "checklist",
-        title: "2. Operations & Path Definitions",
+        title: "3. Security",
         items: [
-          { text: "Unique operationId attributes for SDK generator compatibility", done: true },
-          { text: "Explicit HTTP status code responses (200, 400, 401, 404, 500)", done: true },
-          { text: "Defined requestBody content types (application/json)", done: true },
-          { text: "Parameter location specifiers (in: query, path, header)", done: true },
+          { text: "The sign-in methods are defined under `components.securitySchemes`", done: true },
+          { text: "A `security` block applies them, either to the whole file or to each operation", done: true },
+          { text: "Public endpoints say so with `security: []`", done: true },
+          { text: "Examples contain no real tokens, keys or customer data", done: true },
         ],
       },
       {
+        type: "paragraph",
+        text: "APIForge's score does not look at security, so a perfect score tells you nothing about this section. The [authentication example](/examples/openapi-authentication-example) has YAML you can copy.",
+      },
+      {
         type: "checklist",
-        title: "3. Security & Authentication Schemas",
+        title: "4. Documentation and accuracy",
         items: [
-          { text: "Global securityRequirements array declared", done: true },
-          { text: "securitySchemes defined under components (Bearer, OAuth2, ApiKey)", done: true },
-          { text: "HTTPS scheme enforced for all server URLs", done: true },
+          { text: "Each operation has a summary that says more than its path", done: true },
+          { text: "Error responses share one schema", done: true },
+          { text: "List endpoints document their page parameters and a maximum page size", done: true },
+          { text: "Breaking changes have a new version, and old versions have an end date", done: true },
+          { text: "At least one real response per endpoint has been compared with its schema", done: true },
         ],
+      },
+      {
+        type: "paragraph",
+        text: "The last point catches the most. A spec can pass every automated check and describe an API that no longer behaves that way. Send a request to each important endpoint from the [API testing](/api-testing) page and read the mismatches it reports.",
+      },
+    ],
+    faqs: [
+      {
+        question: "How do I know if my OpenAPI spec is ready for production?",
+        answer: "It parses without errors, all references resolve, every operation lists its success and error responses, security is declared, and real responses match the documented schemas. If one of those is missing, client teams will find it for you.",
+      },
+      {
+        question: "Which of these checks can be automated?",
+        answer: "Structure, references, unique operation IDs, declared responses and applied security can all be checked by a linter in CI. Whether summaries are useful and whether versions are managed well needs a person.",
       },
     ],
     tool: {
@@ -399,7 +442,7 @@ const ADDITIONAL_CHECKLISTS: KnowledgeItem[] = [
     },
     seo: {
       title: "OpenAPI Production Readiness Checklist — APIForge",
-      description: "20-point checklist to audit OpenAPI 3.0 and 3.1 specifications for production deployment.",
+      description: "An 18-point checklist to audit an OpenAPI 3.0 or 3.1 spec before production.",
       keywords: ["OpenAPI Checklist", "OpenAPI audit", "API Production Readiness"],
     },
   },
@@ -410,41 +453,75 @@ const ADDITIONAL_REFERENCES: KnowledgeItem[] = [
     id: "reference-http-status-codes",
     type: "reference",
     slug: "http-status-codes-reference",
-    title: "Developer's Quick Reference Guide to HTTP Status Codes",
-    description: "Complete reference for 1xx, 2xx, 3xx, 4xx, and 5xx HTTP status codes in REST APIs.",
+    title: "HTTP Status Codes Reference for REST APIs",
+    description: "The 20 HTTP status codes REST APIs use most, what each one means, when to return it, and how to choose between the pairs people mix up.",
     cluster: "http",
     category: "api-design",
     primaryIntent: "informational",
     audience: "backend-dev",
     difficulty: "beginner",
     publishedAt: "2026-09-26",
+    updatedAt: "2026-12-28",
     author: CANONICAL_AUTHOR.id || "rishab",
-    answerFirst: "HTTP status codes tell API clients the result of their HTTP request: 2xx indicates success, 4xx indicates client error, and 5xx indicates server error.",
+    answerFirst: "The first digit tells you the outcome: 2xx means the request worked, 3xx points elsewhere, 4xx means the client should change the request, and 5xx means the server failed.",
     blocks: [
       {
         type: "paragraph",
-        text: "Using correct HTTP status codes is essential for RESTful API design. This reference lists the standard status codes and their intended usage.",
+        text: "These are the codes a REST API is likely to need. The full list is longer, and most of it belongs to browsers, proxies and special cases. Pick the most specific code that fits, then use it the same way on every endpoint.",
       },
       {
         type: "table",
-        headers: ["Code", "Status Name", "Intended API Usage"],
+        headers: ["Code", "Name", "When to use it"],
         rows: [
-          ["200", "OK", "Successful GET, PUT, or POST returning payload"],
-          ["201", "Created", "Successful POST resulting in resource creation"],
-          ["204", "No Content", "Successful DELETE or action with empty response body"],
-          ["400", "Bad Request", "Invalid JSON syntax, failed parameter validation"],
-          ["401", "Unauthorized", "Missing or invalid authentication token"],
-          ["403", "Forbidden", "Authenticated user lacks permissions"],
-          ["404", "Not Found", "Target resource or endpoint URL does not exist"],
-          ["429", "Too Many Requests", "Rate limit quota exceeded"],
-          ["500", "Internal Server Error", "Unhandled backend application exception"],
+          ["200", "OK", "The request worked and the body holds the result"],
+          ["201", "Created", "A POST created a resource; put its address in the Location header"],
+          ["202", "Accepted", "The work was queued and is not finished"],
+          ["204", "No Content", "The request worked and there is no body, common after DELETE"],
+          ["301", "Moved Permanently", "The resource has a new address; clients may change POST to GET"],
+          ["304", "Not Modified", "The client's cached copy is still good"],
+          ["308", "Permanent Redirect", "Like 301, and the method must stay the same"],
+          ["400", "Bad Request", "The server cannot process the request as sent"],
+          ["401", "Unauthorized", "Credentials are missing or invalid"],
+          ["403", "Forbidden", "The server knows the caller and refuses"],
+          ["404", "Not Found", "No such resource, or the server will not say that it exists"],
+          ["405", "Method Not Allowed", "The path exists and does not accept this method"],
+          ["409", "Conflict", "The request clashes with the current state, such as a duplicate"],
+          ["415", "Unsupported Media Type", "The body's Content-Type is not accepted"],
+          ["422", "Unprocessable Content", "The body is well formed and its values break a rule"],
+          ["429", "Too Many Requests", "The caller hit a rate limit; check Retry-After"],
+          ["500", "Internal Server Error", "Something unexpected failed on the server"],
+          ["502", "Bad Gateway", "A gateway got an invalid answer from the service behind it"],
+          ["503", "Service Unavailable", "Overloaded or down for maintenance; often worth a retry"],
+          ["504", "Gateway Timeout", "A gateway waited too long for the service behind it"],
         ],
+      },
+      {
+        type: "paragraph",
+        text: "Retry 429, 502, 503 and 504 after a pause, and follow the Retry-After header when there is one. Do not retry other 4xx codes, because the same request will fail in the same way. Be careful with POST after a timeout, since the first attempt may have worked. [Idempotency](/glossary/idempotency) explains how to make that safe.",
+      },
+      {
+        type: "paragraph",
+        text: "Document the codes in your spec. An OpenAPI operation that lists only 200 leaves client developers to discover the rest in production. APIForge's [API quality score](/api-score) gives 10 of its 100 points to operations that declare at least one error response. The [error handling guide](/guides/rest-api-error-handling) covers what to put in the body.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What is the difference between 401 and 403?",
+        answer: "Return 401 when credentials are missing or invalid, so signing in could help. Return 403 when you know who the caller is and they are not allowed.",
+      },
+      {
+        question: "Should a successful DELETE return 200 or 204?",
+        answer: "Return 204 when there is nothing to send back. Return 200 if the response includes a body, such as the deleted item.",
+      },
+      {
+        question: "When should an API return 409 instead of 400?",
+        answer: "Use 409 when the request is fine on its own and clashes with the current state, such as creating a user whose email already exists. Use 400 when the request is wrong whatever the state.",
       },
     ],
     tool: {
       href: "/api-testing",
-      title: "Test HTTP response status codes live in APIForge Sandbox",
-      buttonText: "Open API Sandbox",
+      title: "See the status codes your API really returns",
+      buttonText: "Open API testing",
     },
     seo: {
       title: "HTTP Status Codes Quick Reference — APIForge",

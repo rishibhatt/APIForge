@@ -4,7 +4,7 @@
  *   secondary tonal fill with a hairline
  *   ghost     no border until hover; toolbars and inline actions
  *   ai        pill with the travelling light of .t-lit (add that class too); everything that generates
- * Sizes: sm 32px, md 36px; both grow to 40px under 768px for touch.
+ * Sizes: sm 32px, md 36px; both grow to 44px under 768px for touch. page is the 44px pill for pages outside the workspace.
  */
 .btn {
   display: inline-flex;
@@ -40,6 +40,13 @@
   height: 36px;
   padding: 0 14px;
   font-size: 0.8125rem;
+}
+
+.page {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
 }
 
 .iconOnly.sm {
@@ -141,11 +148,11 @@
 @media (max-width: 767px) {
   .sm,
   .md {
-    height: 40px;
+    height: 44px;
   }
 
   .iconOnly.sm,
   .iconOnly.md {
-    width: 40px;
+    width: 44px;
   }
 }

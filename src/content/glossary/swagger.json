@@ -1,27 +1,37 @@
 {
   "slug": "swagger",
   "term": "Swagger",
-  "definition": "Swagger is a popular suite of open-source and commercial developer tools built around the OpenAPI Specification, including Swagger UI, Swagger Editor, and Swagger Codegen.",
+  "definition": "Swagger is a set of tools for designing, documenting and using HTTP APIs, built around the OpenAPI Specification. It was also that specification's original name.",
   "category": "swagger",
-  "detailedExplanation": "Created by SmartBear Software, Swagger originated as the initial API description format in 2011. In 2015, SmartBear donated the specification format to the Linux Foundation, renaming it the OpenAPI Specification. Today, 'Swagger' refers specifically to the toolset used to render interactive documentation, edit specifications, and generate client/server code stubs.",
+  "detailedExplanation": "People use the word for three different things, which causes most of the confusion. It can mean the tools, the old file format or the documentation page those tools produce.\n\nThe tools are the current meaning. Swagger UI turns a spec into an interactive page. Swagger Editor is a browser editor for writing one. Swagger Codegen generates server stubs and client libraries. SmartBear maintains them, and sells hosted products under the same name.\n\nThe format is the historical meaning. The Swagger Specification reached version 2.0, then was handed to the OpenAPI Initiative and renamed. Version 3.0 and later are called [OpenAPI](/glossary/openapi). A file that starts with `swagger: '2.0'` uses the older format, and one that starts with `openapi: 3.0.3` uses the newer one. Plenty of APIs still publish 2.0. The [conversion guide](/guides/convert-swagger-2-to-openapi-3) covers moving to 3.\n\nThe page is the everyday meaning. When someone sends you the Swagger link, they usually mean a Swagger UI page such as `/swagger/index.html`. That page is HTML. The spec behind it is a separate JSON or YAML file, and most tools need that one. The [guide to finding the spec URL](/guides/get-openapi-json-from-swagger-ui) shows where to look.\n\nAPIForge accepts either link. Given a Swagger UI page, it looks for the spec behind it and loads that. The [Swagger validator](/swagger-validator) does the same for 2.0 files.",
   "codeExample": {
     "language": "html",
     "code": "<!-- Embedding Swagger UI in HTML -->\n<div id=\"swagger-ui\"></div>\n<script src=\"https://unpkg.com/swagger-ui-dist/swagger-ui-bundle.js\"></script>\n<script>\n  SwaggerUIBundle({\n    url: \"https://api.example.com/openapi.json\",\n    dom_id: '#swagger-ui'\n  });\n</script>",
     "caption": "Minimal HTML snippet for embedding Swagger UI"
   },
   "commonMistakes": [
-    "Using 'Swagger' to refer to OpenAPI 3.1 specifications",
-    "Assuming Swagger UI performs full server-side schema validation"
+    "Giving a tool the Swagger UI page address when it needs the JSON or YAML file.",
+    "Calling an OpenAPI 3.1 file a Swagger file, then using a tool that reads only 2.0.",
+    "Reading Swagger UI's Failed to fetch message as a server fault, when it is often a CORS block."
   ],
-  "relatedTerms": ["OpenAPI", "API Contract", "JSON Schema"],
+  "related": [
+    "openapi",
+    "swagger-vs-openapi",
+    "convert-swagger-2-to-openapi-3",
+    "get-openapi-json-from-swagger-ui"
+  ],
   "relatedToolHref": "/swagger-validator",
   "relatedToolTitle": "Validate Swagger & OpenAPI Specs",
   "faqs": [
     {
       "question": "Can APIForge read Swagger 2.0 files?",
-      "answer": "Yes! APIForge parses both Swagger 2.0 (JSON/YAML) and OpenAPI 3.0/3.1 specifications without configuration."
+      "answer": "Yes. It reads Swagger 2.0 and OpenAPI 3.x, in JSON or YAML, from a direct link or from a Swagger UI page. For 2.0 files it builds the server URL from host, basePath and schemes."
+    },
+    {
+      "question": "Is Swagger still used?",
+      "answer": "Yes. Swagger UI is still a common way to publish API reference pages, and many APIs still publish Swagger 2.0 files. New specs should use OpenAPI 3."
     }
   ],
   "publishedAt": "2026-09-26",
-  "updatedAt": "2026-09-26"
+  "updatedAt": "2026-12-28"
 }
