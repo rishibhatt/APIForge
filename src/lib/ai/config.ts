@@ -89,6 +89,25 @@ export function resolveCapabilityConfig(
   };
 }
 
+/** Groq counts prompt plus reserved output against 8,000 tokens per minute for these models. */
+const GROQ_TOKENS_PER_MINUTE = 8_000;
+const MIN_OUTPUT_TOKENS = 1_024;
+
+/**
+ * Request fields each model needs to answer cleanly. Reasoning is kept short, and it stays out of
+ * the response unless `showReasoning` asks for it in its own field.
+ */
+export function modelParams(gateway: string, model: string, maxTokens: number, promptChars: number, showReasoning = false): Record<string, unknown> {
+  if (gateway === "OpenRouter") return { max_tokens: maxTokens, reasoning: { effort: "low", exclude: !showReasoning } };
+  const room = GROQ_TOKENS_PER_MINUTE - Math.ceil(promptChars / 3.5);
+  const params: Record<string, unknown> = {
+    max_completion_tokens: Math.min(maxTokens, Math.max(room, MIN_OUTPUT_TOKENS)),
+  };
+  if (model.startsWith("openai/gpt-oss")) return { ...params, reasoning_effort: "low", include_reasoning: showReasoning };
+  if (model.startsWith("qwen/qwen3")) return { ...params, reasoning_effort: "none" };
+  return params;
+}
+
 export interface GatewayEndpoint {
   name: string;
   baseURL: string;
@@ -105,6 +124,12 @@ export function getPrioritizedGateways(): GatewayEndpoint[] {
   const gateways: GatewayEndpoint[] = [];
   const groqKey = process.env.GROQ_API_KEY?.trim();
   const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
+  const { primary, fallbacks } = resolveCapabilityConfig();
+  // AI_MODEL_PRIMARY / AI_MODEL_FALLBACKS name models from either gateway; free router ids belong to OpenRouter.
+  const wanted = [primary, ...fallbacks];
+  const isRouterModel = (id: string) => /:free$|^openrouter\//.test(id);
+  const groqModels = wanted.filter((id) => !isRouterModel(id));
+  const routerModels = wanted.filter(isRouterModel);
   const customBaseUrl = process.env.AI_GATEWAY_BASE_URL?.trim();
 
   // 1. High-Speed Groq Gateway (sub-second LPU inference)
@@ -113,7 +138,7 @@ export function getPrioritizedGateways(): GatewayEndpoint[] {
       name: "Groq LPU",
       baseURL: customBaseUrl || "https://api.groq.com/openai/v1",
       apiKey: groqKey,
-      models: DEFAULT_GROQ_MODELS,
+      models: groqModels.length ? groqModels : DEFAULT_GROQ_MODELS,
     });
   }
 
@@ -123,7 +148,7 @@ export function getPrioritizedGateways(): GatewayEndpoint[] {
       name: "OpenRouter",
       baseURL: "https://openrouter.ai/api/v1",
       apiKey: openRouterKey,
-      models: DEFAULT_OPENROUTER_FREE_MODELS,
+      models: routerModels.length ? routerModels : DEFAULT_OPENROUTER_FREE_MODELS,
     });
   }
 

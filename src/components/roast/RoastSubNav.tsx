@@ -19,7 +19,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Sticky "The receipts" bar with a scrollspy. The active tab gets text colour plus one 2px
+ * Sticky "The report" bar with a scrollspy. The active tab gets text colour plus one 2px
  * underline that slides between tabs (GSAP x/width on a single element). Clicking scrolls to the
  * section; narrow screens keep the active tab centred inside the scrolling row.
  */
@@ -150,7 +150,7 @@ export default function RoastSubNav({ items }: RoastSubNavProps) {
 
   return (
     <nav className={styles.nav} aria-label="Report sections">
-      <p className={styles.label}>The receipts</p>
+      <p className={styles.label}>The report</p>
       <div className={styles.row} ref={rowRef}>
         <div className={styles.track}>
         <ul className={styles.list} ref={listRef}>

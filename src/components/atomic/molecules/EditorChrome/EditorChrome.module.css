@@ -2,20 +2,14 @@
 .row {
   display: flex;
   min-height: 40px;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   background: var(--color-editor-chrome-bg);
   border-bottom: 1px solid var(--color-divider-subtle);
   box-sizing: border-box;
-}
-
-@media (min-width: 640px) {
-  .row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
 }
 
 .left {
@@ -53,7 +47,7 @@
   min-width: 0;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-on-surface-variant);
   text-overflow: ellipsis;
@@ -61,11 +55,9 @@
 }
 
 .fileMeta {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
   white-space: nowrap;
 }

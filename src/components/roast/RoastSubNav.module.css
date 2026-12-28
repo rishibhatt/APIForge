@@ -1,4 +1,4 @@
-/* Sticky "The receipts" bar. Calm: mono labels, one sliding 2px rule, no pills. */
+/* Sticky "The report" bar. Calm: mono labels, one sliding 2px rule, no pills. */
 
 .nav {
   position: sticky;
@@ -21,11 +21,9 @@
   flex-shrink: 0;
   align-items: center;
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
-  font-weight: 700;
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--color-roast-heat-text);
 }
 
@@ -65,11 +63,9 @@
   align-items: center;
   height: 100%;
   padding: 0 var(--space-3);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   white-space: nowrap;
   color: var(--color-on-surface-variant);
   text-decoration: none;

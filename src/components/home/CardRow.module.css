@@ -1,0 +1,145 @@
+/* Shell, ground and gradients come from RoastCard, so all four are one family. */
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding: clamp(64px, 8vw, 112px) 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.row > * {
+  height: 620px;
+  max-width: none;
+}
+
+.card {
+  composes: card from "../roast/RoastCard.module.css";
+  align-items: center;
+  padding: 44px 24px 40px;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The wordmark's box includes the tail of the g. */
+.lockup > svg:nth-child(2) {
+  transform: translateY(2px);
+}
+
+.lockup + .lead {
+  margin-top: 22px;
+}
+
+/* A ball resting above the ground: tight shadow under it, long soft one below. */
+.card .orb {
+  box-shadow:
+    0 18px 24px -12px oklch(0.45 0.12 42 / 0.5),
+    0 52px 56px -16px oklch(0.6 0.13 52 / 0.42);
+}
+
+.orbTop {
+  margin: 44px 0 auto;
+}
+
+.quiet {
+  max-width: 17em;
+  margin-top: 18px !important;
+  color: var(--tall-ink-2);
+}
+
+.split {
+  align-items: stretch;
+  padding: 0;
+}
+
+.band {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 44px 24px 30px;
+  background: var(--band-dusk);
+}
+
+.caption {
+  max-width: 14em;
+  margin-top: auto !important;
+  font-weight: 500;
+  color: var(--on-art);
+}
+
+.copy {
+  display: grid;
+  gap: 14px;
+  padding: 26px 26px 34px;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.copy p + p {
+  color: var(--tall-ink-2);
+}
+
+.exchange {
+  margin: auto 0;
+  font-weight: 600;
+}
+
+.answer {
+  margin-top: 6px !important;
+  font-weight: 400;
+  color: var(--tall-ink-2);
+  transition: opacity 480ms var(--ease-out), filter 480ms var(--ease-out);
+}
+
+.answer[data-waiting] {
+  opacity: 0;
+  filter: blur(4px);
+}
+
+.status {
+  margin-bottom: 16px !important;
+  font-size: 14px;
+  --think-base: var(--tall-ink-2);
+  --think-highlight: transparent;
+}
+
+/* The shimmer stops once there is an answer. */
+.status[data-waiting] {
+  --think-highlight: var(--tall-ink);
+}
+
+.status + .orb {
+  margin-bottom: 38px;
+}
+
+@media (max-width: 1099px) {
+  .row {
+    grid-auto-columns: min(300px, 82%);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .row > * {
+    scroll-snap-align: start;
+  }
+}

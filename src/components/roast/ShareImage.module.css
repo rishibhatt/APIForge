@@ -1,0 +1,20 @@
+.card {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  background: oklch(0.21 0.018 50);
+  box-shadow: var(--shadow-ambient);
+  opacity: 0.35;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.card[data-ready="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

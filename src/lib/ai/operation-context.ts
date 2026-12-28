@@ -23,7 +23,7 @@ function cell(s: string): string {
   return s.replace(/\|/g, "\\|").replace(/\n/g, " ");
 }
 
-function pascal(s: string): string {
+export function pascal(s: string): string {
   return s
     .replace(/[^A-Za-z0-9]+/g, " ")
     .trim()
@@ -131,15 +131,16 @@ export interface ParamInfo {
   type: string;
   required: boolean;
   description: string;
+  schema: unknown;
 }
 
-function collectParams(ep: Endpoint): ParamInfo[] {
+export function collectParams(ep: Endpoint): ParamInfo[] {
   if (!Array.isArray(ep.parameters)) return [];
   const out: ParamInfo[] = [];
   for (const p of ep.parameters) {
     if (!isObj(p) || typeof p.name !== "string") continue;
     const loc = typeof p.in === "string" ? p.in : "unknown";
-    if (loc === "body") continue; // Swagger 2 body is reported as the request body
+    if (loc === "body" || loc === "formData") continue; // Swagger 2: reported as the request body
     const schema = isObj(p.schema) ? p.schema : p;
     out.push({
       name: p.name,
@@ -147,6 +148,7 @@ function collectParams(ep: Endpoint): ParamInfo[] {
       type: schemaLabel(schema),
       required: p.required === true || loc === "path",
       description: oneLine(p.description, 160),
+      schema,
     });
   }
   return out;
@@ -158,7 +160,7 @@ export interface BodyInfo {
   required: boolean;
 }
 
-function collectRequestBodies(ep: Endpoint): BodyInfo[] {
+export function collectRequestBodies(ep: Endpoint): BodyInfo[] {
   const out: BodyInfo[] = [];
   const rb = ep.requestBody;
   if (isObj(rb)) {
@@ -182,6 +184,19 @@ function collectRequestBodies(ep: Endpoint): BodyInfo[] {
         contentType: "application/json",
         schema: body.schema ?? null,
         required: body.required === true,
+      });
+    }
+    const fields = ep.parameters.filter((p): p is Obj => isObj(p) && p.in === "formData" && typeof p.name === "string");
+    if (fields.length > 0) {
+      const required = fields.filter((p) => p.required === true).map((p) => p.name);
+      out.push({
+        contentType: fields.some((p) => p.type === "file") ? "multipart/form-data" : "application/x-www-form-urlencoded",
+        schema: {
+          type: "object",
+          required,
+          properties: Object.fromEntries(fields.map((p) => [p.name as string, { ...p, required: undefined }])),
+        },
+        required: required.length > 0,
       });
     }
   }
@@ -331,47 +346,28 @@ export function buildOperationContract(
   return lines.join("\n");
 }
 
-/** Compact authoritative JSON for the model (keeps descriptions for JSDoc, drops noise). */
-export function operationForModel(ep: Endpoint, maxChars = 7_000): string {
-  return compactSchemaJson(
-    {
-      method: ep.method.toUpperCase(),
-      path: ep.path,
-      summary: ep.summary,
-      description: ep.description,
-      security: ep.security,
-      parameters: ep.parameters,
-      requestBody: ep.requestBody,
-      responses: ep.responses,
-    },
-    maxChars,
-  );
-}
-
 /* -------------------------------------------------------------------------------------------- */
-/* Paste-into-IDE prompt: crisp, deterministic facts. The model only writes the Types block.    */
+/* Paste-into-IDE prompt: crisp facts that name the types from typegen.ts.                       */
 /* -------------------------------------------------------------------------------------------- */
 
 const isSuccess = (status: string) => /^2\d\d$|^2XX$/i.test(status);
 
-function preferJson<T extends { contentType: string }>(items: T[]): T | undefined {
+export function preferJson<T extends { contentType: string }>(items: T[]): T | undefined {
   return items.find((i) => /json/i.test(i.contentType)) ?? items[0];
 }
 
-/** Names the model is told to use, so the facts and the Types block line up. */
-export function operationTypeNames(ep: Endpoint): {
+/** Success and error responses. A lone `default` with no 2xx beside it is the success. */
+export function splitResponses(ep: Endpoint): { ok: ResponseInfo[]; errors: ResponseInfo[] } {
+  const all = collectResponses(ep);
+  const documented = all.filter((r) => isSuccess(r.status));
+  const ok = documented.length ? documented : all.filter((r) => r.status === "default");
+  return { ok, errors: all.filter((r) => !ok.includes(r)) };
+}
+
+export interface OperationNames {
   request?: string;
   response: string;
   error?: string;
-} {
-  const base = operationTypeBase(ep);
-  const hasRequest = collectParams(ep).length > 0 || collectRequestBodies(ep).length > 0;
-  const hasErrorBody = collectResponses(ep).some((r) => !isSuccess(r.status) && r.schemas.length > 0);
-  return {
-    request: hasRequest ? `${base}Request` : undefined,
-    response: `${base}Response`,
-    error: hasErrorBody ? `${base}ErrorResponse` : undefined,
-  };
 }
 
 /** Auth line for one operation, or null when the spec says nothing about it. */
@@ -390,19 +386,9 @@ export function sharedAuth(ops: Endpoint[], meta?: ApiMeta): string | null | und
  * One endpoint as a short block: params, body, success and error responses. Shapes are referenced
  * by type name (the Types block holds them), so no raw schema JSON is repeated here.
  */
-export function buildCrispOperation(
-  ep: Endpoint,
-  meta?: ApiMeta,
-  opts: { includeAuth?: boolean } = {},
-): string {
-  const names = operationTypeNames(ep);
+export function buildCrispOperation(ep: Endpoint, names: OperationNames): string {
   const summary = oneLine(ep.summary, 120) || oneLine(ep.description, 120);
   const lines = [`### ${ep.method.toUpperCase()} \`${ep.path}\`${summary ? `: ${summary}` : ""}`];
-
-  if (opts.includeAuth) {
-    const auth = authLine(ep, meta);
-    if (auth) lines.push(`- Auth: ${auth}`);
-  }
 
   const params = collectParams(ep);
   if (params.length > 0) {
@@ -419,9 +405,7 @@ export function buildCrispOperation(
     lines.push(`- Body (${body.required ? "required" : "optional"})${ct}: shape in \`${names.request}.body\``);
   }
 
-  const responses = collectResponses(ep);
-  const ok = responses.filter((r) => isSuccess(r.status));
-  const errors = responses.filter((r) => !isSuccess(r.status));
+  const { ok, errors } = splitResponses(ep);
   if (ok.length > 0) {
     const parts = ok.map((r) => `\`${r.status}\` ${r.schemas.length > 0 ? `\`${names.response}\`` : "no body"}`);
     lines.push(`- Success: ${parts.join(", ")}`);
@@ -431,4 +415,21 @@ export function buildCrispOperation(
     lines.push(`- Errors: ${parts.join("; ")}`);
   }
   return lines.join("\n");
+}
+
+/** One endpoint as a single line, for collections: the Types block already holds every field. */
+export function buildOperationLine(ep: Endpoint, names: OperationNames, meta?: ApiMeta, includeAuth = false): string {
+  const summary = (oneLine(ep.summary, 90) || oneLine(ep.description, 90)).replace(/[.\s]+$/, "");
+  const body = preferJson(collectRequestBodies(ep));
+  const { ok, errors } = splitResponses(ep);
+  const auth = includeAuth ? authLine(ep, meta) : null;
+  const codes = errors.map((r) => r.status).join(", ");
+  const facts = [
+    names.request ? `takes \`${names.request}\`` : "",
+    body && !/json|^\*/i.test(body.contentType) ? `body sent as \`${body.contentType}\`` : "",
+    ok.length && ok.every((r) => r.schemas.length === 0) ? `returns ${ok.map((r) => r.status).join(", ")} with no body` : `returns \`${names.response}\``,
+    codes ? `errors ${codes}` : "",
+    auth ? `auth: ${auth}` : "",
+  ].filter(Boolean);
+  return `- \`${ep.method.toUpperCase()} ${ep.path}\`${summary ? ` ${summary}` : ""}: ${facts.join("; ")}`;
 }

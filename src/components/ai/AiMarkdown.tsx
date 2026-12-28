@@ -44,11 +44,16 @@ function Caret() {
   return <span className={styles.caret} aria-hidden />;
 }
 
-function renderInline(nodes: Inline[]): ReactNode {
+/** While `live`, each word is its own span, so a word that has just arrived fades in and older ones stay put. */
+function renderInline(nodes: Inline[], live = false): ReactNode {
   return nodes.map((n, i) => {
     switch (n.t) {
       case "text":
-        return <Fragment key={i}>{n.v}</Fragment>;
+        return (
+          <Fragment key={i}>
+            {live ? n.v.split(/(?<=\s)/).map((word, w) => <span key={w} className="t-stream-w">{word}</span>) : n.v}
+          </Fragment>
+        );
       case "code":
         return (
           <code key={i} className={styles.inlineCode}>
@@ -56,15 +61,15 @@ function renderInline(nodes: Inline[]): ReactNode {
           </code>
         );
       case "strong":
-        return <strong key={i}>{renderInline(n.c)}</strong>;
+        return <strong key={i}>{renderInline(n.c, live)}</strong>;
       case "em":
-        return <em key={i}>{renderInline(n.c)}</em>;
+        return <em key={i}>{renderInline(n.c, live)}</em>;
       case "del":
-        return <del key={i}>{renderInline(n.c)}</del>;
+        return <del key={i}>{renderInline(n.c, live)}</del>;
       case "link":
         return (
           <a key={i} href={n.href} className={styles.link} target="_blank" rel="noopener noreferrer nofollow">
-            {renderInline(n.c)}
+            {renderInline(n.c, live)}
           </a>
         );
       case "br":
@@ -97,7 +102,14 @@ function CodeBlock({ lang, code, live }: { lang: string; code: string; live: boo
           disabled={!code}
           aria-label={`Copy ${langLabel(lang)} code`}
         >
-          {copied ? "Copied" : "Copy"}
+          <span className="t-icon-swap" data-state={copied ? "b" : "a"}>
+            <span className="t-icon" data-icon="a" aria-hidden={copied}>
+              Copy
+            </span>
+            <span className="t-icon" data-icon="b" aria-hidden={!copied}>
+              Copied
+            </span>
+          </span>
         </button>
       </figcaption>
       <div className={styles.codeBody}>
@@ -114,7 +126,7 @@ function CodeBlock({ lang, code, live }: { lang: string; code: string; live: boo
   );
 }
 
-function ListView({ list, caretLast }: { list: ListBlock; caretLast: boolean }) {
+function ListView({ list, caretLast, live }: { list: ListBlock; caretLast: boolean; live: boolean }) {
   const Tag = list.ordered ? "ol" : "ul";
   return (
     <Tag className={styles.list} start={list.ordered && list.start !== 1 ? list.start : undefined}>
@@ -122,9 +134,9 @@ function ListView({ list, caretLast }: { list: ListBlock; caretLast: boolean }) 
         const last = i === list.items.length - 1;
         return (
           <li key={i}>
-            {renderInline(it.inline)}
+            {renderInline(it.inline, live)}
             {caretLast && last && !it.children ? <Caret /> : null}
-            {it.children ? <ListView list={it.children} caretLast={caretLast && last} /> : null}
+            {it.children ? <ListView list={it.children} caretLast={caretLast && last} live={live} /> : null}
           </li>
         );
       })}
@@ -132,13 +144,13 @@ function ListView({ list, caretLast }: { list: ListBlock; caretLast: boolean }) 
   );
 }
 
-function BlockView({ block, caret }: { block: Block; caret: boolean }) {
+function BlockView({ block, caret, live }: { block: Block; caret: boolean; live: boolean }) {
   switch (block.t) {
     case "heading": {
       const Tag = (`h${Math.min(6, block.level + 2)}` as "h3" | "h4" | "h5" | "h6");
       return (
         <Tag className={styles[`h${block.level}` as "h1"]}>
-          {renderInline(block.inline)}
+          {renderInline(block.inline, live)}
           {caret ? <Caret /> : null}
         </Tag>
       );
@@ -146,19 +158,19 @@ function BlockView({ block, caret }: { block: Block; caret: boolean }) {
     case "paragraph":
       return (
         <p className={styles.p}>
-          {renderInline(block.inline)}
+          {renderInline(block.inline, live)}
           {caret ? <Caret /> : null}
         </p>
       );
     case "code":
       return <CodeBlock lang={block.lang} code={block.code} live={!block.closed && caret} />;
     case "list":
-      return <ListView list={block} caretLast={caret} />;
+      return <ListView list={block} caretLast={caret} live={live} />;
     case "quote":
       return (
         <blockquote className={styles.quote}>
           {block.blocks.map((b, i) => (
-            <BlockView key={i} block={b} caret={caret && i === block.blocks.length - 1} />
+            <BlockView key={i} block={b} caret={caret && i === block.blocks.length - 1} live={live} />
           ))}
         </blockquote>
       );
@@ -170,7 +182,7 @@ function BlockView({ block, caret }: { block: Block; caret: boolean }) {
               <tr>
                 {block.head.map((c, i) => (
                   <th key={i} scope="col" style={{ textAlign: block.align[i] ?? undefined }}>
-                    {renderInline(c)}
+                    {renderInline(c, live)}
                   </th>
                 ))}
               </tr>
@@ -180,7 +192,7 @@ function BlockView({ block, caret }: { block: Block; caret: boolean }) {
                 <tr key={ri}>
                   {r.map((c, ci) => (
                     <td key={ci} style={{ textAlign: block.align[ci] ?? undefined }}>
-                      {renderInline(c)}
+                      {renderInline(c, live)}
                     </td>
                   ))}
                 </tr>
@@ -205,7 +217,7 @@ export default function AiMarkdown({ source, streaming = false, className = "" }
   return (
     <div className={`${styles.md} ${className}`.trim()}>
       {blocks.map((b, i) => (
-        <BlockView key={i} block={b} caret={streaming && i === blocks.length - 1 && (inlineCaret || b.t === "code")} />
+        <BlockView key={i} block={b} caret={streaming && i === blocks.length - 1 && (inlineCaret || b.t === "code")} live={streaming} />
       ))}
       {streaming && (blocks.length === 0 || (last && !inlineCaret && last.t !== "code")) ? (
         <p className={styles.p}>

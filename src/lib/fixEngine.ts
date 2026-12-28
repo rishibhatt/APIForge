@@ -255,6 +255,7 @@ function pluralizeToken(word: string): string {
 
 /** Pluralize last hyphen chunk of a segment (e.g. user-data → users-data). */
 function pluralizeSegment(seg: string): string {
+  if (seg.includes("{")) return seg;
   const parts = seg.split("-").filter(Boolean);
   if (parts.length === 0) return seg;
   const last = parts[parts.length - 1]!;
@@ -510,12 +511,15 @@ function transformToRest(endpoint: Endpoint): {
       RESOURCE_PREFIX_SKIPS.has(s.toLowerCase()) || isVersionSegment(s),
   );
 
-  const { resource } = extractResource(rawSegs);
+  // "/user/{username}" already targets one item: keep its parameter as the id.
+  const last = rawSegs[rawSegs.length - 1] ?? "";
+  const ownId = /^\{.+\}$/.test(last) && rawSegs.length > 1 ? last : null;
+  const { resource } = extractResource(ownId ? rawSegs.slice(0, -1) : rawSegs);
   let method = getCorrectHttpMethod(action);
   if (origMethod === "PUT" && action === "update") method = "PATCH";
 
   const needsId = action === "delete" || action === "read" || action === "update";
-  const tailParts = needsId ? ["{id}"] : [];
+  const tailParts = ownId ? [ownId] : needsId ? ["{id}"] : [];
 
   const fixed = joinPath([
     ...prefix.map((s) => segmentToKebab(s)),

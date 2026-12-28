@@ -9,6 +9,7 @@ import { persistAnalysisPayload, withSpecQuery } from "@/lib/analysis-session";
 import { normalizeFromEndpoints } from "@/lib/api-quality-score/normalize-api-input";
 import { calculateApiScore } from "@/lib/scoringEngine";
 import type { TranslateFn } from "@/context/LanguageContext";
+import { usePresence } from "@/hooks/usePresence";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import styles from "./QualityScoreModal.module.css";
 
@@ -18,6 +19,7 @@ export default function QualityScoreModal({ t }: { t: TranslateFn }) {
   const setOpen = useWorkspaceStore((s) => s.setQualityScoreModalOpen);
   const endpoints = useWorkspaceStore((s) => s.endpoints);
   const specTitle = useWorkspaceStore((s) => s.specTitle);
+  const { mounted, state } = usePresence(open, "--modal-close-dur");
   const panelRef = useRef<HTMLDivElement>(null);
 
   const result = useMemo(() => {
@@ -89,15 +91,16 @@ export default function QualityScoreModal({ t }: { t: TranslateFn }) {
 
   useEffect(() => {
     if (!open) return;
-    const tmr = window.setTimeout(() => panelRef.current?.focus(), 0);
+    const tmr = window.setTimeout(() => panelRef.current?.focus({ preventScroll: true }), 0);
     return () => clearTimeout(tmr);
   }, [open]);
 
-  if (!open || typeof document === "undefined") return null;
+  if (!mounted || typeof document === "undefined") return null;
 
   return createPortal(
     <div
       className={styles.backdrop}
+      data-state={state}
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -105,7 +108,7 @@ export default function QualityScoreModal({ t }: { t: TranslateFn }) {
     >
       <div
         ref={panelRef}
-        className={styles.panel}
+        className={`t-modal ${state} ${styles.panel}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="quality-score-dialog-title"
@@ -125,7 +128,6 @@ export default function QualityScoreModal({ t }: { t: TranslateFn }) {
           <ScoreCard
             t={t}
             result={result}
-            variant="modal"
             titleId="quality-score-dialog-title"
             onPreviewAutoFix={onPreviewAutoFix}
             onRoastApi={() => {

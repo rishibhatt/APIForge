@@ -1,4 +1,4 @@
-/* Phone bottom bar: endpoint switcher (opens the explorer drawer) + jump to code. */
+/* Phone bottom bar: endpoint switcher (opens the explorer drawer), then room for the assistant button. */
 .nav {
   position: fixed;
   bottom: 0;
@@ -6,11 +6,10 @@
   right: 0;
   z-index: var(--z-footer);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
   height: calc(56px + env(safe-area-inset-bottom, 0px));
   align-items: center;
-  padding: 0 var(--space-3) env(safe-area-inset-bottom, 0px);
+  padding: 0 132px env(safe-area-inset-bottom, 0px) var(--space-3);
   background: var(--color-surface-container-low);
   border-top: 1px solid var(--color-border-default);
   box-sizing: border-box;
@@ -22,8 +21,7 @@
   }
 }
 
-.switcher,
-.btn {
+.switcher {
   display: flex;
   height: 44px;
   min-width: 0;
@@ -31,10 +29,7 @@
   gap: var(--space-2);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.switcher {
+  transition: background 0.15s ease, border-color 0.15s ease, transform 140ms var(--ease-out);
   border: 1px solid var(--color-border-strong);
   padding: 0 var(--space-2) 0 var(--space-3);
   background: var(--color-surface-container);
@@ -48,6 +43,7 @@
 }
 
 .switcher:active {
+  transform: scale(0.98);
   background: var(--color-surface-container-high);
 }
 
@@ -60,31 +56,33 @@
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
+  animation: path-in 260ms var(--ease-out);
+}
+
+@keyframes path-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .caret {
   flex-shrink: 0;
   color: var(--color-on-surface-subtle);
+  transition: transform 300ms var(--ease-out);
 }
 
-.btn {
-  justify-content: center;
-  border: 1px solid transparent;
-  padding: 0 var(--space-3);
-  background: transparent;
-  color: var(--color-on-surface-variant);
+.switcher[aria-expanded="true"] .caret {
+  transform: rotate(180deg);
 }
 
-.btn:hover,
-.btn:active {
-  color: var(--color-on-surface);
-  background: var(--color-interactive-hover);
-}
+@media (prefers-reduced-motion: reduce) {
+  .switcher,
+  .caret {
+    transition: none;
+  }
 
-.btnLabel {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  .path {
+    animation: none;
+  }
 }

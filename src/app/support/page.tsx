@@ -9,6 +9,7 @@ import FaqAccordion from "@/components/support/FaqAccordion";
 import Contributors from "@/components/support/Contributors";
 import { SUPPORT_FAQS } from "@/lib/support/faq";
 import { BUY_ME_A_COFFEE_URL, GITHUB_ISSUES_URL, GITHUB_REPO_URL } from "@/lib/support/links";
+import Meter from "@/components/score/Meter";
 import styles from "@/components/support/Support.module.css";
 
 export const metadata: Metadata = createToolMetadata(
@@ -22,7 +23,7 @@ export const metadata: Metadata = createToolMetadata(
 const PAYS_FOR = [
   {
     title: "More accurate models",
-    body: "Frontier-class models miss fewer edge cases in schemas and invent fewer details, so generated types and tests need less checking.",
+    body: "Frontier-class models miss fewer edge cases in schemas and invent fewer details, so answers and payloads need less checking.",
   },
   {
     title: "Higher limits",
@@ -49,6 +50,7 @@ export default function SupportPage() {
       ) : null}
       <LandingHeader minimal />
       <main className={styles.main}>
+        <div className="pageArt" aria-hidden />
         <SupportReveal className={styles.container}>
           <header className={styles.hero}>
             <h1 className={styles.h1}>Support APIForge</h1>
@@ -76,18 +78,18 @@ export default function SupportPage() {
             <div className={styles.limitPanel} data-reveal>
               <div className={styles.limitCopy}>
                 <p>
-                  The assistant, payload generator, test cases, TypeScript generation and AI-prompt generation run on
-                  free-tier language models (Groq-hosted open models today). Free tiers cap how many requests a service
+                  The assistant, the payload generator and the schema explanations run on free-tier
+                  language models (open models hosted by Groq and OpenRouter today). Free tiers cap how many requests a service
                   can send, so each visitor gets 40 AI requests per rolling 5 hours, counted across all of those tools.
                 </p>
                 <p>
-                  The rule-based quality score, the parser, the proxy and Roast My API&apos;s scoring are not AI and do
-                  not count toward the 40. Roast text uses AI optionally and falls back to a deterministic version.
+                  The quality score, the parser, the proxy, the TypeScript types, the AI prompt and Roast My API&apos;s
+                  scoring are built by rules and do not count toward the 40. Roast text uses AI optionally and falls back to a deterministic version.
                 </p>
                 <p>
                   Free models are slower under load and less accurate than frontier models. They can miss edge cases in
-                  a schema, invent details that look plausible but are wrong, or refuse. Check generated types and tests
-                  before you ship them.
+                  a schema, invent details that look plausible but are wrong, or refuse. Check their answers and payloads
+                  before you rely on them.
                 </p>
               </div>
 
@@ -97,9 +99,7 @@ export default function SupportPage() {
                   <span className={styles.mockLabel}>AI requests left</span>
                   <span className={styles.mockValue}>34 / 40</span>
                 </div>
-                <div className={styles.meter} aria-hidden>
-                  <span className={styles.meterFill} style={{ width: "85%" }} />
-                </div>
+                <Meter value={34 / 40} plain />
                 <hr className={styles.mockRule} />
                 <div className={styles.mockRow}>
                   <span className={styles.mockLabel}>At the limit</span>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { useTheme } from "@/hooks/useTheme";
 import type { TranslateFn } from "@/context/LanguageContext";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
 import styles from "./ThemeToggle.module.css";
@@ -16,7 +16,7 @@ export default function ThemeToggle({
   t,
   variant = "switch",
 }: ThemeToggleProps) {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function ThemeToggle({
     );
   }
 
-  const isDark = resolvedTheme === "dark";
+  const isDark = theme === "dark";
   const label = isDark
     ? t("a11y.themeSwitchToLight")
     : t("a11y.themeSwitchToDark");

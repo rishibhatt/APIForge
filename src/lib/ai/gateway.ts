@@ -1,4 +1,4 @@
-import { getPrioritizedGateways, resolveCapabilityConfig } from "./config";
+import { getPrioritizedGateways, modelParams, resolveCapabilityConfig } from "./config";
 import {
   AIError,
   AIModelUnavailableError,
@@ -9,6 +9,7 @@ import {
   isAIRateLimitError,
 } from "./errors";
 import { aiObservability } from "./observability";
+import { ANSWER_START, stripThinking } from "./output";
 import type {
   AIGenerateOptions,
   AIMessage,
@@ -68,6 +69,14 @@ function parseUsage(usage?: ChatCompletionResponse["usage"]): AITokenUsage | und
   return { promptTokens, completionTokens, totalTokens };
 }
 
+/** One attempt gives up after this long and the next model is tried. */
+const ATTEMPT_TIMEOUT_MS = 15_000;
+
+const promptChars = (messages: AIMessage[]) => messages.reduce((n, m) => n + m.content.length, 0);
+
+/** 401/403 means the key is wrong for the whole gateway, so its other models are skipped. */
+const isKeyRejected = (err: unknown) => [401, 403].includes((err as AIError)?.statusCode ?? 0);
+
 /**
  * Execute a single chat completion HTTP request with bounded timeout.
  */
@@ -83,7 +92,7 @@ async function callChatEndpoint(
     model,
     messages,
     temperature: options.temperature ?? 0.2,
-    max_tokens: options.maxOutputTokens ?? 3072,
+    ...modelParams(gateway.name, model, options.maxOutputTokens ?? 3072, promptChars(messages)),
   };
 
   const headers: Record<string, string> = {
@@ -96,29 +105,21 @@ async function callChatEndpoint(
     headers["X-Title"] = "APIForge";
   }
 
-  // 6-second timeout per single attempt to guarantee rapid failover without hanging
   const timeoutCtrl = new AbortController();
-  const timeoutId = setTimeout(() => timeoutCtrl.abort(), 6000);
+  const timeoutId = setTimeout(() => timeoutCtrl.abort(), ATTEMPT_TIMEOUT_MS);
 
   let res: Response;
+  let resText: string;
   try {
-    const combinedSignal = options.signal
-      ? (AbortSignal as unknown as { any?: (signals: AbortSignal[]) => AbortSignal }).any
-        ? (AbortSignal as unknown as { any: (signals: AbortSignal[]) => AbortSignal }).any([options.signal, timeoutCtrl.signal])
-        : options.signal
-      : timeoutCtrl.signal;
-
     res = await fetch(`${gateway.baseURL}/chat/completions`, {
       method: "POST",
       headers,
       body: JSON.stringify(body),
-      signal: combinedSignal,
+      signal: options.signal ? AbortSignal.any([options.signal, timeoutCtrl.signal]) : timeoutCtrl.signal,
     });
+    resText = await res.text();
   } catch (err: unknown) {
-    clearTimeout(timeoutId);
-    if ((err as Error)?.name === "AbortError" && options.signal?.aborted) {
-      throw err;
-    }
+    if (options.signal?.aborted) throw err;
     throw new AIProviderError(
       `Gateway ${gateway.name} request timed out or failed: ${(err as Error)?.message || "Network error"}`,
       { model, provider: gateway.name, cause: err },
@@ -128,7 +129,6 @@ async function callChatEndpoint(
   }
 
   const latencyMs = Math.round(performance.now() - t0);
-  const resText = await res.text();
 
   let json: ChatCompletionResponse;
   try {
@@ -157,7 +157,11 @@ async function callChatEndpoint(
   }
 
   const choice = json.choices?.[0];
-  const content = choice?.message?.content?.trim() ?? "";
+  const content = stripThinking(choice?.message?.content ?? "");
+  if (!content) throw new AIProviderError("The model returned an empty answer", { model, provider: gateway.name });
+  if (choice?.finish_reason === "length") {
+    throw new AIProviderError("The model's answer was cut off", { model, provider: gateway.name });
+  }
   const actualModel = json.model || model;
 
   return {
@@ -220,7 +224,7 @@ export async function executeWithFallback(
           attemptedModels: attemptedTargets,
         };
       } catch (err: unknown) {
-        if ((err as Error)?.name === "AbortError" && options.signal?.aborted) {
+        if (options.signal?.aborted) {
           throw err;
         }
 
@@ -239,11 +243,7 @@ export async function executeWithFallback(
           errorMessage: getAIErrorMessage(err),
         });
 
-        // If client aborted or 400 invalid input, do not churn fallbacks
-        const status = (err as AIError)?.statusCode;
-        if (status === 400 || status === 401 || status === 403) {
-          throw err;
-        }
+        if (isKeyRejected(err)) break;
       }
     }
   }
@@ -294,16 +294,19 @@ export async function executeStreamWithFallback(
           model,
           messages,
           temperature: options.temperature ?? 0.15,
-          max_tokens: options.maxOutputTokens ?? 3072,
+          ...modelParams(gateway.name, model, options.maxOutputTokens ?? 3072, promptChars(messages), options.reasoning),
           stream: true,
         };
 
+        // Covers the wait for the first byte only; a stream that has started may run longer.
+        const timeoutCtrl = new AbortController();
+        const timeoutId = setTimeout(() => timeoutCtrl.abort(), ATTEMPT_TIMEOUT_MS);
         const res = await fetch(`${gateway.baseURL}/chat/completions`, {
           method: "POST",
           headers,
           body: JSON.stringify(body),
-          signal: options.signal,
-        });
+          signal: options.signal ? AbortSignal.any([options.signal, timeoutCtrl.signal]) : timeoutCtrl.signal,
+        }).finally(() => clearTimeout(timeoutId));
 
         if (!res.ok) {
           const errorText = await res.text();
@@ -333,6 +336,8 @@ export async function executeStreamWithFallback(
         const stream = new ReadableStream<Uint8Array>({
           async start(controller) {
             let buffer = "";
+            let answered = false;
+            let cutOff = false;
             try {
               while (true) {
                 const { done, value } = await reader.read();
@@ -351,7 +356,14 @@ export async function executeStreamWithFallback(
                     try {
                       const data = JSON.parse(trimmed.slice(6));
                       const delta = data.choices?.[0]?.delta?.content;
+                      const reasoning = data.choices?.[0]?.delta?.reasoning;
+                      if (options.reasoning && !answered && typeof reasoning === "string" && reasoning) {
+                        controller.enqueue(encoder.encode(reasoning.replaceAll(ANSWER_START, "")));
+                      }
+                      if (data.choices?.[0]?.finish_reason === "length") cutOff = true;
                       if (delta) {
+                        if (options.reasoning && !answered) controller.enqueue(encoder.encode(ANSWER_START));
+                        answered = true;
                         controller.enqueue(encoder.encode(delta));
                         if (options.onChunk) {
                           options.onChunk(delta);
@@ -363,6 +375,8 @@ export async function executeStreamWithFallback(
                   }
                 }
               }
+              if (!answered) throw new AIProviderError("The model returned an empty answer");
+              if (cutOff) controller.enqueue(encoder.encode("\n\nThe answer hit its length limit and stops here. Ask for one part of it to get the rest."));
               controller.close();
             } catch (streamErr) {
               controller.error(streamErr);
@@ -387,7 +401,7 @@ export async function executeStreamWithFallback(
 
         return stream;
       } catch (err: unknown) {
-        if ((err as Error)?.name === "AbortError" && options.signal?.aborted) throw err;
+        if (options.signal?.aborted) throw err;
         lastError = err;
         isFirstAttempt = false;
 
@@ -402,6 +416,7 @@ export async function executeStreamWithFallback(
           fallbackUsed: isFallback,
           errorMessage: getAIErrorMessage(err),
         });
+        if (isKeyRejected(err)) break;
       }
     }
   }

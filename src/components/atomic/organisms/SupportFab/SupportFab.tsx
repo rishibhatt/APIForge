@@ -17,13 +17,11 @@ function readDismissed(): boolean {
   }
 }
 
-/** Floating "Support APIForge" button, bottom-right on every page except the live workspace. */
+/** Floating "Support APIForge" button, bottom-right on every page except "/" (its footer has the link). */
 export default function SupportFab() {
   const pathname = usePathname();
   const modalOpen = useWorkspaceStore((s) => s.supportModalOpen);
   const toggleSupportModal = useWorkspaceStore((s) => s.toggleSupportModal);
-  // The workspace replaces the landing on "/" once a spec is parsed; its AI dock owns that corner.
-  const workspaceVisible = useWorkspaceStore((s) => s.endpoints.length > 0) && pathname === "/";
 
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState(true);
@@ -50,7 +48,7 @@ export default function SupportFab() {
     }
   };
 
-  if (!ready || dismissed || workspaceVisible) return null;
+  if (!ready || dismissed || pathname === "/") return null;
 
   // While the modal is open the button stays mounted (hidden) so the modal can return focus to it.
 
@@ -68,7 +66,6 @@ export default function SupportFab() {
         </span>
         <span className={styles.text} aria-hidden>
           <span className={styles.label}>Support APIForge</span>
-          <span className={styles.sub}>Free &amp; open</span>
         </span>
       </button>
       <button

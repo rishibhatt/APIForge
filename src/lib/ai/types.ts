@@ -55,6 +55,8 @@ export interface AIResponse {
 
 export interface AIStreamOptions extends AIGenerateOptions {
   onChunk?: (delta: string) => void;
+  /** Send the model's own reasoning first, then ANSWER_START, then the answer. */
+  reasoning?: boolean;
 }
 
 export interface ObservabilityEvent {

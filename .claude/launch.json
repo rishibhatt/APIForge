@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "apiforge", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "-p", "3010"], "port": 3010 }
+  ]
+}

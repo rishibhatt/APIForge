@@ -3,6 +3,7 @@ import Link from "next/link";
 import LandingHeader from "@/components/sections/LandingHeader/LandingHeader";
 import LandingFooter from "@/components/sections/LandingFooter/LandingFooter";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
+import ToolSpecForm from "@/components/sections/LandingMarketing/ToolSpecForm";
 import btn from "@/components/atomic/atoms/Button/Button.module.css";
 import styles from "./not-found.module.css";
 
@@ -25,7 +26,7 @@ export default function NotFound() {
     <div className={styles.page}>
       <LandingHeader minimal />
       <main className={styles.main}>
-        <div className={`gridBackdrop ${styles.grid}`} aria-hidden />
+        <div className="pageArt" aria-hidden />
         <div className={styles.inner}>
           <h1 className={styles.title}>This page doesn&apos;t exist</h1>
           <p className={styles.status}>
@@ -37,29 +38,7 @@ export default function NotFound() {
             paste its URL below and the workspace will load it.
           </p>
 
-          <form className={styles.form} action="/" method="get">
-            <MaterialIcon name="link" size="sm" className={styles.formIcon} />
-            <label htmlFor="not-found-spec" className="srOnly">
-              OpenAPI or Swagger URL
-            </label>
-            <input
-              id="not-found-spec"
-              className={styles.input}
-              type="url"
-              name="spec"
-              inputMode="url"
-              autoComplete="url"
-              spellCheck={false}
-              required
-              pattern="https?://.+"
-              title="A URL starting with http:// or https://"
-              placeholder="https://api.example.com/openapi.json"
-            />
-            <button type="submit" className={styles.submit}>
-              Open workspace
-              <MaterialIcon name="arrow_forward" size="sm" />
-            </button>
-          </form>
+          <ToolSpecForm id="not-found-spec" />
 
           <div className={styles.actions}>
             <Link href="/" className={`${btn.btn} ${btn.secondary} ${btn.md}`}>

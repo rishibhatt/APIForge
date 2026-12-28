@@ -14,7 +14,7 @@ import {
   aiBurstGuard,
   aiErrorResponse,
   aiUpstreamErrorResponse,
-  applyAiUsageHeaders,
+  applyAiQuotaHeaders,
   consumeAiQuota,
 } from "@/lib/ai/quota";
 
@@ -74,9 +74,10 @@ export async function POST(req: Request) {
       (txt) => parseJsonFromModelText(txt as string),
     );
 
-    const headers = applyAiUsageHeaders(
+    const headers = applyAiQuotaHeaders(
       new Headers({ "Content-Type": "application/json; charset=utf-8" }),
-      gate.usage,
+      req,
+      gate,
     );
     applyAIResponseHeaders(headers, {
       usage: res.usage,
@@ -87,6 +88,6 @@ export async function POST(req: Request) {
 
     return new Response(JSON.stringify({ payload: res.data }), { status: 200, headers });
   } catch (e) {
-    return aiUpstreamErrorResponse(req, e, gate.usage);
+    return aiUpstreamErrorResponse(req, e, gate);
   }
 }

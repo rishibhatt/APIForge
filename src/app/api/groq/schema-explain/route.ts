@@ -7,7 +7,7 @@ import {
   aiBurstGuard,
   aiErrorResponse,
   aiUpstreamErrorResponse,
-  applyAiUsageHeaders,
+  applyAiQuotaHeaders,
   consumeAiQuota,
 } from "@/lib/ai/quota";
 
@@ -94,9 +94,10 @@ Write a short, practical explanation for a backend developer: what likely went w
       signal: req.signal,
     });
 
-    const headers = applyAiUsageHeaders(
+    const headers = applyAiQuotaHeaders(
       new Headers({ "Content-Type": "application/json; charset=utf-8" }),
-      gate.usage,
+      req,
+      gate,
     );
     applyAIResponseHeaders(headers, {
       usage: res.usage,
@@ -110,6 +111,6 @@ Write a short, practical explanation for a backend developer: what likely went w
       headers,
     });
   } catch (e) {
-    return aiUpstreamErrorResponse(req, e, gate.usage);
+    return aiUpstreamErrorResponse(req, e, gate);
   }
 }

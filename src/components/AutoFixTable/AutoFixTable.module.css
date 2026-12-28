@@ -1,4 +1,4 @@
-/* Auto-fix table — Kinetic Terminal: tonal frame, mono header strip, tinted chips, diff in an editor box. */
+/* Auto-fix table: paper frame, tinted method and impact chips, diff in an editor box. */
 
 .wrap {
   display: flex;
@@ -111,11 +111,9 @@
   padding: 0 10px;
   border: 1px solid transparent;
   border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-variant);
   background: transparent;
   cursor: pointer;
@@ -223,12 +221,10 @@
 .table thead th {
   height: 40px;
   padding: 0 var(--space-3);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
   color: var(--color-on-surface-subtle);
   background: var(--color-editor-chrome-bg);
@@ -295,7 +291,7 @@
 
 .methodWas {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--color-on-surface-subtle);
 }
 
@@ -359,8 +355,8 @@
   border: 1px solid color-mix(in srgb, var(--imp) 28%, transparent);
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1;
   text-transform: uppercase;
@@ -557,11 +553,9 @@
 .fact dt,
 .detailLabel {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--label-size);
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
 }
 
@@ -587,8 +581,8 @@
   border: 1px solid color-mix(in srgb, var(--chip) 28%, transparent);
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--chip) 82%, var(--color-on-surface));
@@ -723,7 +717,7 @@
   gap: var(--space-2);
   margin: 0;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--color-on-surface);
 }
@@ -874,11 +868,9 @@
     content: attr(data-label);
     display: block;
     margin-bottom: 2px;
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
     font-weight: var(--label-weight);
-    letter-spacing: var(--label-tracking);
-    text-transform: uppercase;
     color: var(--color-on-surface-subtle);
   }
 

@@ -1,34 +1,33 @@
-/* Toasts follow the active theme (violet, or ember inside the roast zone) through the same tokens. */
+/* Toasts: one quiet pill at the bottom, with a small glass ball for the state. Opening and closing is t-toast in src/styles/transitions.css. */
 .region {
   position: fixed;
-  top: calc(var(--header-h, 64px) + var(--space-3));
-  right: max(var(--space-4), env(safe-area-inset-right));
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
   z-index: 1500;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-2);
-  width: min(380px, calc(100vw - 2 * var(--space-4)));
+  width: min(480px, calc(100vw - 2 * var(--space-4)));
   margin: 0;
   padding: 0;
   list-style: none;
   pointer-events: none;
+  transform: translateX(-50%);
 }
 
 .toast {
   --tone: var(--color-primary);
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: start;
-  overflow: hidden;
-  padding: var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--tone) 38%, var(--color-border-strong));
-  border-radius: var(--radius-md);
-  background: var(--color-surface-container-low);
-  box-shadow: var(--shadow-float);
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 10px;
+  border-radius: 26px;
+  color: var(--color-on-surface);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--color-divider-subtle), var(--shadow-float);
   pointer-events: auto;
-  animation: toast-in 320ms var(--ease-out) both;
 }
 
 .error {
@@ -47,64 +46,80 @@
   --tone: var(--color-primary);
 }
 
-.icon {
-  margin-top: 1px;
-  color: var(--tone);
+/* Glass: lit from the top left, deepest at the lower right. */
+.ball {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-surface-container-lowest);
+  background:
+    radial-gradient(circle at 32% 20%, color-mix(in oklab, var(--light) 60%, transparent), transparent 42%),
+    var(--tone);
+  box-shadow: 0 6px 12px -5px color-mix(in oklab, var(--tone) 60%, transparent);
 }
 
 .body {
   min-width: 0;
+  padding-block: 4px;
+}
+
+.title,
+.description {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--color-on-surface);
-  overflow-wrap: anywhere;
+  font-weight: 500;
 }
 
 .description {
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
   color: var(--color-on-surface-variant);
-  overflow-wrap: anywhere;
 }
 
 .action {
   display: inline-flex;
-  margin-top: var(--space-2);
-  padding: 0;
+  flex: none;
+  height: 36px;
+  align-items: center;
   border: 0;
-  background: none;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-text-accent);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  border-radius: 999px;
+  padding: 0 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  background: var(--color-surface-container);
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .action:hover {
-  text-decoration-thickness: 2px;
+  background: var(--color-surface-container-high);
 }
 
 .close {
   display: inline-flex;
+  flex: none;
+  width: 36px;
+  height: 36px;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin: -4px -4px 0 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   background: transparent;
   color: var(--color-on-surface-subtle);
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .close:hover {
@@ -112,63 +127,14 @@
   color: var(--color-on-surface);
 }
 
-.bar {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 2px;
-  background: var(--tone);
-  transform-origin: left;
-  animation: toast-bar linear forwards;
-}
-
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateX(16px) scale(0.98);
-  }
-}
-
-@keyframes toast-bar {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
-}
-
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .region {
-    left: var(--space-4);
-    right: var(--space-4);
-    width: auto;
-  }
-
-  .toast {
-    animation-name: toast-in-mobile;
+    /* Clears the workspace's 56px bottom bar. */
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 
   .close {
-    width: 40px;
-    height: 40px;
-    margin: -10px -10px 0 0;
-  }
-}
-
-@keyframes toast-in-mobile {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
-  }
-
-  .bar {
-    animation: none;
-    display: none;
+    width: 44px;
+    height: 44px;
   }
 }

@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TranslateFn } from "@/context/LanguageContext";
 import Link from "next/link";
-import AppLogo from "@/components/atomic/atoms/AppLogo/AppLogo";
+import AppLogo, { Wordmark } from "@/components/atomic/atoms/AppLogo/AppLogo";
 import btn from "@/components/atomic/atoms/Button/Button.module.css";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
 import ThemeToggle from "@/components/atomic/molecules/ThemeToggle/ThemeToggle";
-import { toast } from "@/components/providers/Toaster/toast";
 import { useWorkspaceStore } from "@/store/workspaceStore";
+import QualityScoreTeaser from "@/components/atomic/organisms/WorkspaceQualityScore/QualityScoreTeaser";
 import styles from "./WorkspaceHeader.module.css";
 
 export interface WorkspaceHeaderProps {
@@ -29,6 +29,7 @@ export default function WorkspaceHeader({
   onSelectSpec,
 }: WorkspaceHeaderProps) {
   const clearWorkspace = useWorkspaceStore((s) => s.clearWorkspace);
+  const mobileOpen = useWorkspaceStore((s) => s.mobileSidebarOpen);
   const setMobileSidebarOpen = useWorkspaceStore((s) => s.setMobileSidebarOpen);
   const focusMode = useWorkspaceStore((s) => s.focusMode);
   const toggleFocusMode = useWorkspaceStore((s) => s.toggleFocusMode);
@@ -40,12 +41,17 @@ export default function WorkspaceHeader({
   const setParseProgress = useWorkspaceStore((s) => s.setParseProgress);
   const [showDone, setShowDone] = useState(false);
 
+  const reparsed = useRef(false);
+
   // "Loaded N endpoints" confirmation after a re-parse, then it gets out of the way.
+  // Not on first open: the home field has just said it, and on phones it covers the title.
   useEffect(() => {
     if (progress.phase !== "done") {
+      if (progress.phase === "fetching") reparsed.current = true;
       setShowDone(false);
       return;
     }
+    if (!reparsed.current) return;
     setShowDone(true);
     const id = window.setTimeout(() => setShowDone(false), 3200);
     return () => window.clearTimeout(id);
@@ -54,12 +60,6 @@ export default function WorkspaceHeader({
   const loading = isParsing || progress.phase === "fetching" || progress.phase === "parsing";
   const errorInfo = progress.phase === "error" ? progress.error : null;
   const dismissError = () => setParseProgress({ phase: "idle", error: null });
-
-  // The panel below keeps the retry actions; the toast makes sure the failure is noticed.
-  useEffect(() => {
-    if (!errorInfo) return;
-    toast.error(errorInfo.title, { description: errorInfo.fix, id: "parse-error" });
-  }, [errorInfo]);
 
   const statusPop = loading ? (
     <div className={styles.statusPop} role="status" aria-live="polite">
@@ -109,11 +109,13 @@ export default function WorkspaceHeader({
         <button
           type="button"
           className={`${styles.menuBtn} focusRing`}
-          aria-label={t("a11y.openExplorer")}
+          aria-label={t(mobileOpen ? "a11y.closeExplorer" : "a11y.openExplorer")}
           aria-controls="workspace-explorer"
-          onClick={() => setMobileSidebarOpen(true)}
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileSidebarOpen(!mobileOpen)}
         >
-          <MaterialIcon name="menu" size="md" />
+          <span />
+          <span />
         </button>
         {hasWorkspace ? (
           <Link
@@ -138,8 +140,8 @@ export default function WorkspaceHeader({
             if (hasWorkspace) clearWorkspace();
           }}
         >
-          <AppLogo size={26} maxWidth={26} className={styles.brandLogo} priority />
-          <span className={styles.brand}>{t("common.appName")}</span>
+          <AppLogo size={24} className={styles.brandLogo} />
+          <Wordmark size={14} className={styles.brand} />
         </Link>
       </div>
 
@@ -149,7 +151,6 @@ export default function WorkspaceHeader({
             className={`${styles.specBadge} ${availableSpecs.length > 1 && onSelectSpec ? styles.specBadgePicker : ""}`}
             title={specTitle || "Active API Specification"}
           >
-            <MaterialIcon name="api" size="xs" className={styles.specIcon} />
             {availableSpecs.length > 1 && onSelectSpec ? (
               <select
                 className={`${styles.specSelect} focusRing`}
@@ -179,6 +180,7 @@ export default function WorkspaceHeader({
       </div>
 
       <div className={styles.right}>
+        {hasWorkspace ? <QualityScoreTeaser /> : null}
         {hasWorkspace ? (
           <button
             type="button"
@@ -195,17 +197,6 @@ export default function WorkspaceHeader({
           </button>
         ) : null}
         <ThemeToggle t={t} variant="icon" />
-        {hasWorkspace ? (
-          <button
-            type="button"
-            className={`${btn.btn} ${btn.secondary} ${btn.sm} ${styles.clearBtn} focusRing`}
-            onClick={() => clearWorkspace()}
-            title="Clear workspace to parse another API"
-          >
-            <MaterialIcon name="close" size="xs" />
-            <span>{t("header.clearWorkspace")}</span>
-          </button>
-        ) : null}
       </div>
     </header>
   );

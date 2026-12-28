@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import type { SanitizedRoastReport } from "./types";
 import { sanitizeRoastReport } from "./sanitizeReport";
+import { decodeReport } from "./shareToken";
 
 // In-memory server-side cache for shared reports (per process; lost on restart).
 // Bounded so anonymous POSTs to /api/roast/analyze cannot grow memory without limit.
@@ -22,6 +23,11 @@ export function storeRoastReport(report: SanitizedRoastReport): string {
     reportStore.delete(oldest);
   }
   return sanitized.id;
+}
+
+/** The live copy, or the one carried by the link when this instance never saw the report. */
+export function findRoastReport(id: string, token?: string | null): SanitizedRoastReport | null {
+  return getRoastReport(id) ?? (token ? decodeReport(token, id) : null);
 }
 
 export function getRoastReport(id: string): SanitizedRoastReport | null {

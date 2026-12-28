@@ -1,15 +1,19 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
 import { selectRoastMeme } from "@/lib/roast/memeSelector";
 import type { SanitizedRoastReport } from "@/lib/roast/types";
-import { TIER_LABELS, tierFromScore, tierTone } from "./labels";
+import RoastCard from "./RoastCard";
+import { XIcon } from "./ShareComposer";
+import { useRoastShare } from "./useRoastShare";
 import styles from "./RoastPoster.module.css";
 
 export interface RoastPosterProps {
   report: SanitizedRoastReport;
-  affectedPercentage: number;
+  /** Someone opened a shared link: invite them to beat it. */
+  isPublic?: boolean;
   variantNumber?: number;
 }
 
@@ -18,8 +22,6 @@ interface Clip {
   src: string;
   caption: string;
 }
-
-const COUNT_MS = 900;
 
 /** Render the roast's `inline code` spans as real code. */
 function RoastText({ text }: { text: string }) {
@@ -37,24 +39,10 @@ function RoastText({ text }: { text: string }) {
   );
 }
 
-function hostOf(url?: string): string | null {
-  if (!url) return null;
-  try {
-    return new URL(url).host;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The roast result as one screenshot-ready poster: meme clip with its caption, the score
- * stamp, the verdict, the roast, and APIForge attribution. Designed to be cropped and posted.
- */
-export default function RoastPoster({ report, affectedPercentage, variantNumber = 1 }: RoastPosterProps) {
+/** The result: the roast card, with the verdict, the clip and one-tap sharing beside it. */
+export default function RoastPoster({ report, isPublic = false, variantNumber = 1 }: RoastPosterProps) {
   const { summary } = report;
-  const tier = summary.statusTier ?? tierFromScore(summary.score);
-  const tone = tierTone(tier);
-  const host = hostOf(report.specUrl);
+  const s = useRoastShare(report);
 
   // Server-picked clip first so the shared link shows the same meme and caption.
   const [clip, setClip] = useState<Clip>(() => {
@@ -74,30 +62,11 @@ export default function RoastPoster({ report, affectedPercentage, variantNumber 
     }
   }, [summary.meme, clip.id, clip.caption]);
 
-  // One authored moment: the score counts up while the tier stamp lands.
-  const [display, setDisplay] = useState(0);
-  const [landed, setLanded] = useState(false);
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setDisplay(summary.score);
-      setLanded(true);
-      setPlaying(false);
-      videoRef.current?.pause();
-      return;
-    }
-    let raf = 0;
-    let start: number | null = null;
-    const step = (now: number) => {
-      start ??= now;
-      const t = Math.min((now - start) / COUNT_MS, 1);
-      setDisplay(Math.round((1 - Math.pow(1 - t, 4)) * summary.score));
-      if (t < 1) raf = requestAnimationFrame(step);
-      else setLanded(true);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [summary.score]);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setPlaying(false);
+    videoRef.current?.pause();
+  }, []);
 
   const togglePlay = () => {
     const v = videoRef.current;
@@ -130,24 +99,62 @@ export default function RoastPoster({ report, affectedPercentage, variantNumber 
   };
 
   return (
-    <section className={styles.poster} data-tone={tone} aria-labelledby="roast-verdict">
-      <header className={styles.top}>
-        <div className={styles.spec}>
-          <p className={styles.specTitle} title={report.title}>
-            {report.title}
-          </p>
-          {report.version ? <span className={styles.chip}>v{report.version}</span> : null}
-          {host ? <span className={`${styles.chip} ${styles.chipHost}`}>{host}</span> : null}
-        </div>
-        <span className={styles.brandTag}>Roast my API</span>
-      </header>
+    <section className={`dark ${styles.stage}`} aria-labelledby="roast-verdict">
+      <div className={styles.card}>
+        <RoastCard data={s.card} />
+      </div>
 
-      <div className={styles.body}>
+      <div className={styles.result}>
+        <h1 id="roast-verdict" className={styles.verdict}>
+          {summary.verdict}
+        </h1>
+        <blockquote className={styles.roast} aria-live="polite">
+          <p key={summary.roast} className="t-stream-w">
+            <RoastText text={summary.roast} />
+          </p>
+        </blockquote>
+
+        {isPublic ? (
+          <div className={styles.dare}>
+            <p>Think your API beats {report.score}?</p>
+            <Link href={s.challengeUrl} className={styles.primary}>
+              Roast mine
+            </Link>
+          </div>
+        ) : null}
+
+        <div className={styles.share} role="group" aria-label="Share this roast">
+          <button
+            type="button"
+            className={isPublic ? styles.btn : styles.primary}
+            onClick={() => s.shareX(s.draftFor("roast"))}
+          >
+            <XIcon />
+            Post on X
+          </button>
+          <button type="button" className={styles.btn} onClick={() => s.shareLinkedIn(s.draftFor("dev"))}>
+            LinkedIn
+          </button>
+          <button type="button" className={styles.btn} onClick={() => s.shareWhatsApp(s.draftFor("roast"))}>
+            WhatsApp
+          </button>
+          <button type="button" className={styles.btn} onClick={s.shareReddit}>
+            Reddit
+          </button>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => s.copy(s.reportUrl, { key: "link", title: "Link copied", description: "Anyone with it can open this report." })}
+          >
+            <MaterialIcon name={s.copied === "link" ? "check" : "link"} size="sm" />
+            {s.copied === "link" ? "Copied" : "Copy link"}
+          </button>
+        </div>
+
         <figure className={styles.meme}>
           <video
             ref={videoRef}
             key={clip.src}
-            data-roast-meme
             className={styles.video}
             src={clip.src}
             muted={muted}
@@ -171,47 +178,8 @@ export default function RoastPoster({ report, affectedPercentage, variantNumber 
             </button>
           </div>
         </figure>
-
-        <div className={styles.result}>
-          <div className={styles.scoreRow}>
-            <p className={styles.score} aria-label={`Score: ${summary.score} out of 100`}>
-              <span className={styles.num}>{display}</span>
-              <span className={styles.denom}>/100</span>
-            </p>
-            <span className={`${styles.stamp} ${landed ? styles.stampLanded : ""}`}>{TIER_LABELS[tier]}</span>
-          </div>
-
-          <h1 id="roast-verdict" className={styles.verdict}>
-            {summary.verdict}
-          </h1>
-
-          <blockquote className={styles.roast} aria-live="polite">
-            <p>
-              <RoastText text={summary.roast} />
-            </p>
-          </blockquote>
-
-          <dl className={styles.facts}>
-            <div>
-              <dt>Endpoints</dt>
-              <dd>{summary.totalEndpoints}</dd>
-            </div>
-            <div>
-              <dt>Issues</dt>
-              <dd>{summary.totalFindings}</dd>
-            </div>
-            <div>
-              <dt>Routes hit</dt>
-              <dd>{affectedPercentage}%</dd>
-            </div>
-          </dl>
-        </div>
+        {variantNumber > 1 ? <p className={styles.take}>Take {variantNumber}. The score stays rule-based.</p> : null}
       </div>
-
-      <footer className={styles.foot}>
-        <span>Roasted by apiforge.info/roast-my-api</span>
-        <span>{variantNumber > 1 ? `Take ${variantNumber} · rule-based score` : "Rule-based score"}</span>
-      </footer>
     </section>
   );
 }

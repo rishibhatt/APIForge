@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useAiUsage } from "@/hooks/useAiUsage";
 import { SUPPORT_PATH } from "@/lib/ai/usage-types";
+import Meter from "@/components/score/Meter";
 import styles from "./AiLimitBanner.module.css";
 
 const LOW_THRESHOLD = 8;
@@ -17,7 +18,6 @@ export default function AiLimitBanner({ className = "" }: AiLimitBannerProps) {
   if (!known) return null;
 
   const tone = exhausted ? "out" : remaining <= LOW_THRESHOLD ? "low" : "ok";
-  const pct = limit > 0 ? Math.max(0, Math.min(100, (remaining / limit) * 100)) : 0;
   const toneClass = tone === "out" ? styles.out : tone === "low" ? styles.low : "";
 
   return (
@@ -44,14 +44,13 @@ export default function AiLimitBanner({ className = "" }: AiLimitBannerProps) {
         </Link>
       </div>
       <div
-        className={styles.track}
         role="progressbar"
         aria-label="AI requests remaining"
         aria-valuemin={0}
         aria-valuemax={limit}
         aria-valuenow={remaining}
       >
-        <span className={styles.fill} style={{ width: `${pct}%` }} />
+        <Meter value={limit > 0 ? remaining / limit : 0} plain />
       </div>
     </div>
   );

@@ -1,0 +1,26 @@
+/*
+ * The dark ember room the roast card hangs in. It carries the `dark` class, so the site's own
+ * dark tokens apply inside it in both themes; only the accent is set here.
+ */
+.stage.stage {
+  --color-primary: oklch(0.8 0.115 52);
+  --color-cta-fill: var(--color-roast-heat);
+  --color-cta-foreground: var(--color-on-roast-heat);
+  /* These point at other tokens and were resolved for the page theme; point them again in here. */
+  --card: var(--color-surface-container-lowest);
+  --tabs-text-muted: var(--color-on-surface-variant);
+  --tabs-text-active: var(--color-on-surface);
+  --tabs-bar-bg: var(--color-surface-container);
+  --tabs-pill-bg: var(--color-segmented-thumb);
+
+  position: relative;
+  /* Wider than the text column: up to 1360px, always 12px from the screen edge. */
+  margin-inline: calc(50% - min(50vw - 12px, 680px));
+  border-radius: 24px;
+  padding-inline: clamp(16px, 5vw, 88px);
+  color: var(--color-on-surface);
+  background:
+    linear-gradient(oklch(0.19 0.02 45 / 0.62), oklch(0.17 0.018 45 / 0.9)),
+    url("/images/home/ember.jpg") center / cover no-repeat,
+    oklch(0.2 0.02 45);
+}

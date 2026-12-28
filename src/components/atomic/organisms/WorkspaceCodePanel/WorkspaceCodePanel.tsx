@@ -15,24 +15,20 @@ import EditorChrome from "@/components/atomic/molecules/EditorChrome/EditorChrom
 import HighlightedCode from "@/components/atomic/molecules/HighlightedCode/HighlightedCode";
 import SchemaInsightPanel from "@/components/atomic/organisms/SchemaInsightPanel/SchemaInsightPanel";
 import WorkspaceAiChatDock from "@/components/atomic/organisms/WorkspaceAiChatDock/WorkspaceAiChatDock";
-import QualityScoreTeaser from "@/components/atomic/organisms/WorkspaceQualityScore/QualityScoreTeaser";
 import {
   buildWorkspaceAssistantApiContext,
   type WorkspaceAssistantApiContext,
 } from "@/lib/workspace-assistant-context";
 import RunApiPanel from "@/components/atomic/organisms/WorkspaceCodePanel/RunApiPanel";
-import { useGroqStream } from "@/hooks/useGroqStream";
 import { getScopedEndpoints, getScopeLabel } from "@/lib/endpoint-groups";
+import { useTabsPill } from "@/hooks/useTabsPill";
 import { useWorkspaceStore } from "@/store/workspaceStore";
-import AiLimitBanner from "@/components/ai/AiLimitBanner";
 import AiMarkdown from "@/components/ai/AiMarkdown";
-import AiShimmer from "@/components/ai/AiShimmer";
 import { copyWithToast, downloadText } from "@/components/ai/clipboard";
-import { useProgressStatus } from "@/components/ai/useProgressStatus";
 import { toast } from "@/components/providers/Toaster/toast";
-import { useAiUsage } from "@/hooks/useAiUsage";
-import { generationCacheKey, getGenerationCache } from "@/lib/generation-cache";
-import type { GenerationScope, GroqStreamTab, OutputTab } from "@/types/api";
+import { buildIdePrompt } from "@/lib/groq-prompts";
+import { generateTypes } from "@/lib/typegen";
+import type { OutputTab } from "@/types/api";
 import btn from "@/components/atomic/atoms/Button/Button.module.css";
 import styles from "./WorkspaceCodePanel.module.css";
 
@@ -55,30 +51,30 @@ function tabLabelKey(tab: OutputTab): string {
   }
 }
 
-function exportExtension(tab: GroqStreamTab): string {
-  switch (tab) {
-    case "typescript":
-      return "ts";
-    case "prompt":
-      return "md";
-  }
-}
-
 function tabNeedsEndpointDisabled(id: OutputTab, endpointsCount: number): boolean {
   return id === "runApi" && endpointsCount === 0;
 }
 
-function tabMaterialIcon(id: OutputTab): string {
-  switch (id) {
-    case "runApi":
-      return "send";
-    case "typescript":
-      return "code_blocks";
-    case "prompt":
-      return "text_snippet";
-    default:
-      return "code_blocks";
-  }
+function ScopeSwitch({ t }: WorkspaceCodePanelProps) {
+  const scope = useWorkspaceStore((s) => s.generationScope);
+  const setScope = useWorkspaceStore((s) => s.setGenerationScope);
+  const { listRef, pillRef } = useTabsPill(scope);
+  return (
+    <div ref={listRef} className={`t-tabs ${styles.tabList}`} role="group" aria-label={t("workspace.generationScopeAria")}>
+      <span ref={pillRef} className="t-tabs-pill" aria-hidden />
+      {(["endpoint", "collection"] as const).map((value) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={scope === value}
+          className={`t-tab ${styles.tab} focusRing`}
+          onClick={() => setScope(value)}
+        >
+          {t(value === "endpoint" ? "workspace.levelEndpoint" : "workspace.levelCollection")}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
@@ -89,15 +85,13 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
   const generationScope = useWorkspaceStore((s) => s.generationScope);
   const setGenerationScope = useWorkspaceStore((s) => s.setGenerationScope);
 
-  const { result, loading, error, generate, stop, lastLatencyMs } =
-    useGroqStream();
-  const { exhausted } = useAiUsage();
-  /** Key of the scope + tab the visible output belongs to; stale output is never shown for another one. */
-  const [generatedKey, setGeneratedKey] = useState<string | null>(null);
-  const lastGroqUsage = useWorkspaceStore((s) => s.lastGroqUsage);
+  const tabs = useTabsPill(activeTab);
   const focusMode = useWorkspaceStore((s) => s.focusMode);
   const specTitle = useWorkspaceStore((s) => s.specTitle);
   const specVersion = useWorkspaceStore((s) => s.specVersion);
+  const specSchemas = useWorkspaceStore((s) => s.specSchemas);
+  const specServerUrls = useWorkspaceStore((s) => s.specServerUrls);
+  const specSecuritySchemes = useWorkspaceStore((s) => s.specSecuritySchemes);
 
   const bodyRef = useRef<HTMLDivElement>(null);
   const scrollMemory = useRef<Partial<Record<OutputTab, number>>>({});
@@ -139,40 +133,6 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
   const showInsightRail = Boolean(primaryForFile && !focusMode);
   const narrowInsightRail = activeTab === "runApi";
 
-  const streamTab: GroqStreamTab | null =
-    activeTab === "typescript" || activeTab === "prompt" ? activeTab : null;
-
-  const currentKey = useMemo(
-    () =>
-      streamTab && scoped.length > 0
-        ? generationCacheKey(generationScope, scoped, streamTab)
-        : null,
-    [streamTab, scoped, generationScope],
-  );
-  const hasCurrent = currentKey != null && generatedKey === currentKey;
-
-  const runGenerate = useCallback(
-    (force: boolean) => {
-      if (!streamTab || !currentKey || scoped.length === 0) return;
-      setGeneratedKey(currentKey);
-      void generate(scoped, generationScope, streamTab, {
-        force,
-        idePrompt:
-          streamTab === "prompt" ? { scope: generationScope, operations: scoped } : undefined,
-        allEndpoints: endpoints,
-        primaryEndpoint: activeEndpoint,
-      });
-    },
-    [streamTab, currentKey, scoped, generationScope, generate, endpoints, activeEndpoint],
-  );
-
-  // Output is generated on request (each run counts against the AI limit). Anything already
-  // generated for this exact scope comes back from the cache without a request.
-  useEffect(() => {
-    if (!currentKey) return;
-    if (getGenerationCache(currentKey) !== undefined) runGenerate(false);
-  }, [currentKey, runGenerate]);
-
   useLayoutEffect(() => {
     if (!bodyRef.current) return;
     if (activeTab === "runApi") return;
@@ -180,12 +140,24 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
     bodyRef.current.scrollTop = y;
   }, [activeTab]);
 
+  // Nothing is written until the visitor asks for it. What they asked for stays until the spec changes.
+  const [generated, setGenerated] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => setGenerated(new Set()), [endpoints]);
+  const outputKey = `${activeTab}|${generationScope}|${activeEndpoint?.id ?? ""}`;
+  const isGenerated = generated.has(outputKey);
+
+  // Both outputs come from the spec itself: complete for any number of endpoints, no AI request.
   const displayText = useMemo(() => {
-    if ((activeTab === "typescript" || activeTab === "prompt") && hasCurrent) {
-      return result;
-    }
+    if (scoped.length === 0 || !isGenerated) return "";
+    if (activeTab === "typescript") return `${generateTypes(scoped, specSchemas).code}\n`;
+    if (activeTab === "prompt")
+      return buildIdePrompt(
+        scoped,
+        { specTitle: specTitle ?? undefined, serverUrls: specServerUrls, securitySchemes: specSecuritySchemes ?? undefined },
+        specSchemas,
+      );
     return "";
-  }, [activeTab, result, hasCurrent]);
+  }, [activeTab, scoped, isGenerated, specSchemas, specTitle, specServerUrls, specSecuritySchemes]);
 
   const lines = useMemo(
     () => (displayText ? displayText.split("\n").length : 0),
@@ -212,30 +184,11 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
   const downloadName = useMemo(() => {
     const base = generationScope === "endpoint" ? fileSlug : "collection";
     return activeTab === "prompt"
-      ? `${base}-prompt.${exportExtension("prompt")}`
-      : `${base}.${exportExtension("typescript")}`;
+      ? `${base}-prompt.md`
+      : `${base}.ts`;
   }, [generationScope, fileSlug, activeTab]);
 
   const outputName = activeTab === "prompt" ? "AI prompt" : "TypeScript";
-  const readSubject =
-    generationScope === "endpoint" && primaryForFile
-      ? `the ${operationLabel} contract`
-      : "the collection contract";
-  const progressStatus = useProgressStatus(
-    Boolean(streamTab) && hasCurrent && loading,
-    activeTab === "prompt"
-      ? [
-          `Reading ${readSubject}…`,
-          "Collecting parameters and responses…",
-          "Writing the prompt…",
-        ]
-      : [
-          `Reading ${readSubject}…`,
-          "Resolving request and response schemas…",
-          "Writing types…",
-        ],
-  );
-
   const onSelectTab = useCallback(
     (id: OutputTab) => {
       if (bodyRef.current) {
@@ -269,22 +222,7 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
     else toast.error("Couldn't save the file", { description: "Copy the output instead.", id: "ai-download" });
   }, [displayText, downloadName, activeTab]);
 
-  const onRegenerate = useCallback(() => runGenerate(true), [runGenerate]);
-
   const showCodeBody = activeTab === "typescript" || activeTab === "prompt";
-
-  const showEmpty = showCodeBody && scoped.length > 0 && !hasCurrent;
-
-  const showLoading =
-    showCodeBody && scoped.length > 0 && hasCurrent && loading && !result;
-
-  const streaming = showCodeBody && hasCurrent && loading && Boolean(result);
-
-  const canUseStreamOutput = scoped.length > 0;
-
-  const streamActionDisabled = !canUseStreamOutput || !displayText;
-
-  const generateBlocked = !canUseStreamOutput || loading || exhausted;
 
   const bodyPlaceholder = (() => {
     if (endpoints.length === 0) return t("workspace.selectEndpoint");
@@ -310,40 +248,35 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
 
   const copyLabel = copied ? t("workspace.copied") : t("workspace.copy");
 
-  const editorActions = showCodeBody ? (
+  const editorActions = displayText ? (
     <>
       <button
         type="button"
         className={`${btn.btn} ${btn.ghost} ${btn.sm} focusRing ${copied ? styles.chromeActionBtnCopied : ""}`}
         onClick={() => void onCopy()}
-        disabled={streamActionDisabled}
+        disabled={!displayText}
         aria-label={`${copyLabel} ${outputName}`}
       >
-        <MaterialIcon name={copied ? "check" : "content_copy"} size="xs" />
+        <span className="t-icon-swap" data-state={copied ? "b" : "a"} aria-hidden>
+          <span className="t-icon" data-icon="a">
+            <MaterialIcon name="content_copy" size="xs" />
+          </span>
+          <span className="t-icon" data-icon="b">
+            <MaterialIcon name="check" size="xs" />
+          </span>
+        </span>
         <span className={styles.chromeActionLabel}>{copyLabel}</span>
       </button>
       <button
         type="button"
         className={`${btn.btn} ${btn.ghost} ${btn.sm} focusRing`}
         onClick={onDownload}
-        disabled={streamActionDisabled || loading}
+        disabled={!displayText}
         aria-label={`Download ${downloadName}`}
       >
         <MaterialIcon name="download" size="xs" />
         <span className={styles.chromeActionLabel}>Download</span>
       </button>
-      {hasCurrent ? (
-        <button
-          type="button"
-          className={`${btn.btn} ${btn.ghost} ${btn.sm} focusRing`}
-          onClick={onRegenerate}
-          disabled={generateBlocked}
-          aria-label={t("workspace.regenerate")}
-        >
-          <MaterialIcon name="refresh" size="xs" />
-          <span className={styles.chromeActionLabel}>{t("workspace.regenerate")}</span>
-        </button>
-      ) : null}
     </>
   ) : null;
 
@@ -352,7 +285,6 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
       id="workspace-code"
       className={`${styles.wrap} ${focusMode ? styles.wrapFocus : ""}`}
     >
-      {endpoints.length > 0 ? <QualityScoreTeaser t={t} /> : null}
       {activeEndpoint ? (
         <div className={styles.endpointSummary}>
           <EndpointStrip
@@ -363,62 +295,27 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
         </div>
       ) : null}
 
-      {activeTab !== "runApi" ? (
-        <div className={styles.scopeContext} aria-label={t("workspace.generationScopeAria")}>
-          <MaterialIcon name="terminal" size="xs" />
-          <span className={styles.scopeContextText}>
-            {t("workspace.scopeContext", { scope: scopeLabel })}
-          </span>
-        </div>
-      ) : null}
-
       <div
         className={`${styles.toolbar} ${activeTab === "runApi" ? styles.toolbarRunApiOnly : ""}`}
       >
-        <div className={styles.tabList} role="tablist" aria-label={t("workspace.previewAria")}>
-          {TAB_ORDER.map((id) => {
-            const isActive = activeTab === id;
-            const disabled = tabNeedsEndpointDisabled(id, endpoints.length);
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                disabled={disabled}
-                className={`${styles.tab} focusRing ${isActive ? styles.tabActive : ""} ${disabled ? styles.tabDisabled : ""}`}
-                onClick={() => onSelectTab(id)}
-              >
-                <span className={styles.tabInner}>
-                  <MaterialIcon name={tabMaterialIcon(id)} size="xs" />
-                  {t(tabLabelKey(id))}
-                </span>
-              </button>
-            );
-          })}
+        <div ref={tabs.listRef} className={`t-tabs ${styles.tabList}`} role="tablist" aria-label={t("workspace.previewAria")}>
+          <span ref={tabs.pillRef} className="t-tabs-pill" aria-hidden />
+          {TAB_ORDER.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === id}
+              disabled={tabNeedsEndpointDisabled(id, endpoints.length)}
+              className={`t-tab ${styles.tab} focusRing`}
+              onClick={() => onSelectTab(id)}
+            >
+              {t(tabLabelKey(id))}
+            </button>
+          ))}
         </div>
         {activeTab === "typescript" || activeTab === "prompt" ? (
-          <div className={styles.scopeSegment} role="group" aria-label={t("workspace.generationScopeAria")}>
-            {(
-              [
-                ["endpoint", "workspace.levelEndpoint"],
-                ["collection", "workspace.levelCollection"],
-              ] as const
-            ).map(([value, labelKey]) => {
-              const isActive = generationScope === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  className={`${styles.scopeSegBtn} focusRing ${isActive ? styles.scopeSegBtnActive : ""}`}
-                  disabled={endpoints.length === 0}
-                  onClick={() => setGenerationScope(value as GenerationScope)}
-                >
-                  {t(labelKey)}
-                </button>
-              );
-            })}
-          </div>
+          <ScopeSwitch t={t} />
         ) : null}
       </div>
 
@@ -428,9 +325,6 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
         <div className={`${styles.editor} ${activeTab === "runApi" ? styles.editorFlat : ""}`}>
           {showCodeBody ? (
             <>
-              <div className={styles.aiBanner}>
-                <AiLimitBanner />
-              </div>
               <EditorChrome
                 fileLabel={operationLabel}
                 fileMeta={activeTab === "prompt" ? "Markdown" : "TypeScript"}
@@ -441,123 +335,50 @@ export default function WorkspaceCodePanel({ t }: WorkspaceCodePanelProps) {
 
           <div
             ref={bodyRef}
-            className={`${styles.body} ${activeTab === "runApi" ? styles.bodyRunApi : ""} ${showCodeBody ? styles.bodyStream : ""} ${activeTab === "typescript" && showCodeBody && !showEmpty && !showLoading && !error ? styles.bodyTsForge : ""} ${activeTab === "prompt" && showCodeBody ? styles.bodyPrompt : ""}`}
-            aria-live={showCodeBody ? "polite" : undefined}
-            aria-busy={showCodeBody ? loading : undefined}
+            className={`${styles.body} ${activeTab === "runApi" ? styles.bodyRunApi : ""} ${showCodeBody ? styles.bodyStream : ""} ${activeTab === "typescript" ? styles.bodyTsForge : ""} ${activeTab === "prompt" && showCodeBody ? styles.bodyPrompt : ""}`}
           >
             {bodyPlaceholder ? (
               <p className={styles.placeholder}>{bodyPlaceholder}</p>
             ) : activeTab === "runApi" ? (
               <RunApiPanel t={t} />
-            ) : showEmpty ? (
-              <div className={styles.emptyState}>
-                <h3 className={styles.emptyTitle}>
-                  {activeTab === "prompt" ? "Generate an AI prompt" : "Generate TypeScript types"}
+            ) : !displayText ? (
+              <div className={styles.generate}>
+                <h3 className={styles.generateTitle}>
+                  {activeTab === "prompt" ? "AI prompt" : "TypeScript types"} for <span>{operationLabel}</span>
                 </h3>
-                <p className={styles.emptyText}>
+                <p className={styles.generateText}>
                   {activeTab === "prompt"
-                    ? `Builds a Markdown prompt for ${generationScope === "endpoint" ? operationLabel : "this collection"} with its parameters, bodies, and responses, ready to paste into your IDE assistant.`
-                    : `Writes TypeScript interfaces and a typed client for ${generationScope === "endpoint" ? operationLabel : "this collection"} from its OpenAPI contract.`}
-                </p>
-                <div className={styles.emptyActions}>
-                  <button
-                    type="button"
-                    className={`${btn.btn} ${btn.primary} ${btn.sm} focusRing`}
-                    onClick={() => runGenerate(false)}
-                    disabled={generateBlocked}
-                  >
-                    <MaterialIcon name="auto_awesome" size="xs" />
-                    Generate
-                  </button>
-                  <span className={styles.emptyNote}>
-                    {exhausted ? "No AI requests left in this window." : "Uses 1 AI request."}
-                  </span>
-                </div>
-              </div>
-            ) : showLoading ? (
-              <div className={styles.loadingState}>
-                <AiShimmer lines={5} />
-                <div className={styles.loadingRow}>
-                  <p className={styles.loadingText} role="status">
-                    {progressStatus}
-                  </p>
-                  <button
-                    type="button"
-                    className={`${btn.btn} ${btn.ghost} ${btn.sm} focusRing`}
-                    onClick={stop}
-                  >
-                    <MaterialIcon name="stop_circle" size="xs" />
-                    Stop
-                  </button>
-                </div>
-              </div>
-            ) : error && !result ? (
-              <div className={styles.error} role="alert">
-                <MaterialIcon name="error" size="sm" className={styles.errorIcon} />
-                <p className={styles.errorText}>
-                  {error}. Nothing was generated.
+                    ? "One prompt with the endpoint, its types and the rules. Paste it into Cursor, Claude or Copilot."
+                    : "Interfaces for the payload, the response and the errors. Paste them into your IDE."}
                 </p>
                 <button
                   type="button"
-                  className={`${btn.btn} ${btn.secondary} ${btn.sm} focusRing`}
-                  onClick={onRegenerate}
-                  disabled={generateBlocked}
+                  className={`${btn.btn} ${btn.ai} ${btn.md} t-lit focusRing`}
+                  onClick={() => setGenerated((prev) => new Set(prev).add(outputKey))}
                 >
-                  <MaterialIcon name="refresh" size="xs" />
-                  Try again
+                  {activeTab === "prompt" ? "Generate prompt" : "Generate types"}
                 </button>
+                <p className={styles.generateNote}>Written from the spec. Uses no AI requests.</p>
               </div>
             ) : activeTab === "typescript" ? (
               <HighlightedCode
-                code={displayText || t("workspace.emptyOutput")}
+                key={outputKey}
+                code={displayText}
                 language="typescript"
-                className={styles.highlighted}
+                className={`${styles.highlighted} t-write`}
                 skin="forgeTs"
               />
             ) : (
-              <AiMarkdown source={displayText} streaming={streaming} className={styles.promptMd} />
+              <AiMarkdown key={outputKey} source={displayText} className={`${styles.promptMd} t-write`} />
             )}
           </div>
 
-          {showCodeBody ? (
+          {displayText ? (
             <div className={styles.footer}>
               <div className={styles.footerGroup}>
-                <span className={styles.stats}>
-                  {streaming
-                    ? `${t("workspace.stats", { lines, chars })} · ${t("common.streaming")}`
-                    : t("workspace.stats", { lines, chars })}
-                </span>
-                {streaming ? (
-                  <span className={styles.streamStatus}>
-                    <span className={styles.streamCaret} aria-hidden />
-                    {progressStatus}
-                  </span>
-                ) : null}
+                <span className={styles.stats}>{t("workspace.stats", { lines, chars })}</span>
               </div>
-              <div className={styles.footerGroup}>
-                {streaming ? (
-                  <button
-                    type="button"
-                    className={`${btn.btn} ${btn.ghost} ${btn.sm} focusRing`}
-                    onClick={stop}
-                  >
-                    <MaterialIcon name="stop_circle" size="xs" />
-                    Stop
-                  </button>
-                ) : null}
-                {lastLatencyMs != null && hasCurrent ? (
-                  <span className={styles.latency}>
-                    {t("footer.latency", { ms: lastLatencyMs })}
-                  </span>
-                ) : null}
-                {lastGroqUsage != null && lastGroqUsage.totalTokens > 0 && hasCurrent ? (
-                  <span className={styles.tokens} title={t("footer.tokensTitle")}>
-                    {t("footer.tokensShort", {
-                      total: lastGroqUsage.totalTokens,
-                    })}
-                  </span>
-                ) : null}
-              </div>
+              <span className={styles.stats}>Written from the spec. Uses no AI requests.</span>
             </div>
           ) : null}
         </div>

@@ -18,7 +18,7 @@ import {
   aiBurstGuard,
   aiErrorResponse,
   aiUpstreamErrorResponse,
-  applyAiUsageHeaders,
+  applyAiQuotaHeaders,
   consumeAiQuota,
 } from "@/lib/ai/quota";
 
@@ -106,9 +106,10 @@ export async function POST(req: Request) {
       (txt) => parseTestCasesFromModelText(txt as string),
     );
 
-    const headers = applyAiUsageHeaders(
+    const headers = applyAiQuotaHeaders(
       new Headers({ "Content-Type": "application/json; charset=utf-8" }),
-      gate.usage,
+      req,
+      gate,
     );
     applyAIResponseHeaders(headers, {
       usage: res.usage,
@@ -126,6 +127,6 @@ export async function POST(req: Request) {
         ? " Try **Endpoint** level first; ensure schemas are not larger than your model context."
         : "";
     // Non-upstream failures here are unparseable model output: keep the historical 422.
-    return aiUpstreamErrorResponse(req, e, gate.usage, { fallbackStatus: 422, hint });
+    return aiUpstreamErrorResponse(req, e, gate, { fallbackStatus: 422, hint });
   }
 }

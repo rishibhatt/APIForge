@@ -1,7 +1,6 @@
 "use client";
 
 import type { TranslateFn } from "@/context/LanguageContext";
-import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
 import MethodBadge from "@/components/atomic/atoms/MethodBadge/MethodBadge";
 import type { Endpoint } from "@/types/api";
 import styles from "./EndpointStrip.module.css";
@@ -32,20 +31,11 @@ export default function EndpointStrip({ t, endpoint, className = "" }: EndpointS
 
   return (
     <div className={`${styles.strip} ${className}`.trim()}>
-      <div className={styles.row}>
-        <MethodBadge method={endpoint.method} />
-        <h1 className={styles.path}>{endpoint.path}</h1>
-      </div>
+      <h1 className={endpoint.summary ? styles.title : styles.path}>{endpoint.summary || endpoint.path}</h1>
       <div className={styles.meta}>
-        {endpoint.summary ? (
-          <p className={styles.summary}>{endpoint.summary}</p>
-        ) : null}
-        {tag ? (
-          <span className={styles.tagPill}>
-            <MaterialIcon name="tag" size="xs" />
-            {tag}
-          </span>
-        ) : null}
+        <MethodBadge method={endpoint.method} />
+        {endpoint.summary ? <code className={styles.path}>{endpoint.path}</code> : null}
+        {tag ? <span className={styles.tag}>{tag}</span> : null}
         <div className={styles.counts}>
           <span>
             <strong>{nParams}</strong> {t(nParams === 1 ? "endpointStrip.param" : "endpointStrip.params")}

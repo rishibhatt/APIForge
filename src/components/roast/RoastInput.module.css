@@ -1,58 +1,18 @@
-/*
- * The roast command bar. Same grammar as the landing paste field: a 1px gradient frame that sweeps
- * while focused, a link glyph, a mono URL and ONE gradient action. Roast-zone tokens make it ember.
- */
+/* The roast field. Same grammar as the home spec field: orb, link, one round action. */
 .wrap {
   width: 100%;
-  max-width: 680px;
-  margin: var(--space-10) auto 0;
+  max-width: 700px;
 }
 
-/* —— Segmented control —— */
 .segmented {
   display: flex;
-  gap: 2px;
-  width: 100%;
-  margin: 0 0 var(--space-3);
-  padding: 3px;
-  border: 1px solid var(--color-segmented-border);
-  border-radius: var(--radius-md);
-  background: var(--color-segmented-track-bg);
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 var(--space-4);
 }
 
 .segment {
-  display: inline-flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  height: 32px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-on-surface-variant);
-  font-family: var(--font-mono);
-  font-size: var(--label-size);
-  font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
-}
-
-.segment:hover {
-  color: var(--color-on-surface);
-}
-
-.segment[aria-selected="true"] {
-  background: color-mix(in srgb, var(--color-roast-heat) 14%, var(--color-surface-container-lowest));
-  color: var(--color-roast-heat-text);
-}
-
-.segment:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
 }
 
 .body {
@@ -61,41 +21,34 @@
 
 /* —— Frame: 1px gradient border shared by all three modes —— */
 .frame {
-  padding: 1px;
-  border-radius: calc(var(--radius-md) + 1px);
-  background: var(--color-field-border);
-  background-size: 300% 100%;
-  transition: background-color 160ms ease, box-shadow 200ms ease;
+  padding: 1.5px;
+  border-radius: 20px;
+  background: linear-gradient(100deg, var(--ember), var(--ember-peach) 24%, var(--ember-gold) 50%, var(--ember-deep) 76%, var(--ember));
+  background-size: 200% 100%;
+  box-shadow: 0 14px 36px -18px var(--ember-shadow);
+  transition: box-shadow 200ms var(--ease-out);
 }
 
 .frame:hover {
-  background: color-mix(in srgb, var(--color-primary) 40%, var(--color-field-border));
+  box-shadow: 0 16px 42px -16px var(--ember-shadow);
 }
 
 .frame:focus-within,
-.frameActive,
-.frameActive:hover {
-  background-image: linear-gradient(
-    100deg,
-    var(--color-primary-container),
-    var(--color-primary),
-    color-mix(in srgb, var(--color-primary) 30%, var(--color-field-border)),
-    var(--color-primary-container)
-  );
-  animation: sweep 4s linear infinite;
-  box-shadow: 0 10px 40px -14px color-mix(in srgb, var(--color-primary) 55%, transparent);
+.frameActive {
+  animation: sweep 5s linear infinite;
+  box-shadow: 0 0 0 3px var(--ember-ring), 0 16px 42px -16px var(--ember-shadow);
 }
 
 .frame.frameError,
 .frame.frameError:hover,
 .frame.frameError:focus-within {
-  background: var(--color-error);
+  background: var(--ember-deep);
   animation: none;
 }
 
 @keyframes sweep {
   to {
-    background-position: 300% 0;
+    background-position: 200% 0;
   }
 }
 
@@ -103,22 +56,11 @@
 .urlRow {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  height: 56px;
-  padding: 0 6px 0 var(--space-4);
-  border-radius: var(--radius-md);
+  gap: 12px;
+  height: 65px;
+  padding: 0 11px 0 12px;
+  border-radius: 18.5px;
   background: var(--color-field-bg);
-  box-shadow: var(--shadow-inner-recess);
-}
-
-.urlIcon {
-  flex-shrink: 0;
-  color: var(--color-on-surface-subtle);
-  transition: color 140ms ease;
-}
-
-.frame:focus-within .urlIcon {
-  color: var(--color-text-accent);
 }
 
 .urlInput {
@@ -129,9 +71,11 @@
   outline: none;
   background: transparent;
   color: var(--color-on-surface);
-  caret-color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 15px;
+  caret-color: var(--ember-deep);
+  font-family: var(--font-body);
+  font-size: 17px;
+  letter-spacing: -0.005em;
+  text-overflow: ellipsis;
 }
 
 .urlInput::placeholder,
@@ -146,7 +90,7 @@
 .urlInput:-webkit-autofill:focus,
 .urlInput:-webkit-autofill:active {
   -webkit-text-fill-color: var(--color-on-surface);
-  caret-color: var(--color-primary);
+  caret-color: var(--ember-deep);
   box-shadow: 0 0 0 1000px var(--color-field-bg) inset;
   transition: background-color 600000s ease-in-out 0s;
 }
@@ -160,23 +104,16 @@
   height: 44px;
   padding: 0 var(--space-5);
   border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--gradient-primary);
-  box-shadow: var(--shadow-cta);
+  border-radius: 999px;
+  background: var(--color-cta-fill);
   color: var(--color-cta-foreground);
   font-family: var(--font-body);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.005em;
   white-space: nowrap;
   cursor: pointer;
   transition: filter 140ms ease, transform 100ms ease, opacity 140ms ease;
-}
-
-.fire {
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  font-size: 16px;
-  line-height: 1;
 }
 
 .submit:hover:not(:disabled) {
@@ -188,8 +125,8 @@
 }
 
 .submit:disabled {
-  opacity: 0.85;
-  filter: saturate(0.85);
+  color: color-mix(in oklab, var(--color-on-surface) 48%, var(--color-field-bg));
+  background: color-mix(in oklab, var(--color-on-surface) 8%, var(--color-field-bg));
   cursor: not-allowed;
 }
 
@@ -213,12 +150,12 @@
   min-height: 200px;
   padding: var(--space-3) var(--space-4);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: 18.5px;
   outline: none;
   background: var(--color-field-bg);
   box-shadow: var(--shadow-inner-recess);
   color: var(--color-on-surface);
-  caret-color: var(--color-primary);
+  caret-color: var(--ember-deep);
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.6;
@@ -245,7 +182,7 @@
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-8) var(--space-4);
-  border-radius: var(--radius-md);
+  border-radius: 18.5px;
   background: var(--color-field-bg);
   box-shadow: var(--shadow-inner-recess);
   text-align: center;
@@ -291,161 +228,45 @@
   display: none;
 }
 
-/* —— Error —— */
-.error {
-  display: flex;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-error-surface-border);
-  border-radius: var(--radius-md);
-  background: var(--color-error-surface-bg);
-}
-
-.errorIcon {
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: var(--color-error);
-}
-
-.errorTitle {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-on-surface);
-}
-
-.errorHint {
-  margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--color-on-surface-variant);
-}
-
-.errorRaw {
-  margin: var(--space-2) 0 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--color-on-surface-subtle);
-  overflow-wrap: anywhere;
-}
-
 /* —— Sample chips —— */
 .samples {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: var(--space-2) var(--space-3);
   margin-top: var(--space-5);
 }
 
-.samplesLead {
-  font-size: 13px;
-  color: var(--color-on-surface-subtle);
-}
-
 .chip {
-  position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 42px;
-  padding: 0 var(--space-4);
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-roast-heat) 48%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-roast-heat) 12%, transparent);
-  color: var(--color-roast-heat-text);
-  font-size: 14px;
-  font-weight: 700;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow-ambient);
+  color: var(--color-on-surface);
+  font-size: 15px;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 220ms ease, border-color 220ms ease, transform 100ms ease;
+  transition: transform 180ms var(--ease-out);
 }
 
-/* Hover: a circle floods the chip from the dot. */
-.chip::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--gradient-roast);
-  clip-path: circle(0 at 20px 50%);
-  transition: clip-path 420ms var(--ease-out);
-}
-
-.chip:hover,
-.chip:focus-visible {
-  border-color: var(--color-roast-heat);
-  color: var(--color-on-roast-heat);
-}
-
-.chip:hover::before,
-.chip:focus-visible::before {
-  clip-path: circle(160% at 20px 50%);
+.chip:hover {
+  transform: translateY(-1.5px);
 }
 
 .chip:active {
-  transform: translateY(1px);
-}
-
-.chipDot {
-  position: relative;
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.chipDot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: currentColor;
-  animation: ping 1.8s var(--ease-out) infinite;
-}
-
-@keyframes ping {
-  0% {
-    opacity: 0.6;
-    transform: scale(1);
-  }
-  80%,
-  100% {
-    opacity: 0;
-    transform: scale(2.6);
-  }
-}
-
-.chipArrow {
-  transition: transform 200ms var(--ease-out);
-}
-
-.chip:hover .chipArrow,
-.chip:focus-visible .chipArrow {
-  transform: translateX(3px);
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .frame:focus-within,
   .frameActive {
     animation: none;
-  }
-
-  .chipDot::after {
-    animation: none;
-  }
-
-  .chip::before {
-    transition: none;
-  }
-
-  .chipArrow {
-    transition: none;
   }
 }
 
@@ -455,44 +276,15 @@
   .textarea {
     font-size: 16px;
   }
-
-  .segment {
-    height: 40px;
-  }
 }
 
 @media (max-width: 560px) {
-  .urlRow {
-    flex-wrap: wrap;
-    height: auto;
-    padding: 6px;
-  }
-
-  .urlIcon {
-    display: none;
-  }
-
-  .urlInput {
-    flex-basis: 100%;
-    height: 44px;
-    padding: 0 var(--space-2);
-  }
-
-  .urlRow .submit {
+  .pasteFoot .submit {
     width: 100%;
   }
 
   .pasteFoot {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .pasteFoot .submit {
-    width: 100%;
-  }
-
-  .samplesLead {
-    flex-basis: 100%;
-    text-align: center;
   }
 }

@@ -1,27 +1,19 @@
 "use client";
 
-import Image, { getImageProps } from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ROAST_LOGO_PATH } from "@/constants/assets";
+import AiOrb from "@/components/ai/AiOrb";
+import AppLogo from "@/components/atomic/atoms/AppLogo/AppLogo";
 import styles from "./RoastTransition.module.css";
 
 type Gsap = typeof import("gsap").gsap;
 
 const ROAST_PATH = "/roast-my-api";
-const MIN_MS = 3000;
+const MIN_MS = 1100;
 const FAILSAFE_MS = 6000;
 const WIPE_IN_S = 0.55;
 const WIPE_OUT_S = 0.5;
 const FADE_S = 0.25;
-const SUBLINE_MS = 750;
-const EMBER_COUNT = 20;
-const SUBLINES = [
-  "Sharpening the jokes",
-  "Finding your worst endpoint",
-  "Warming up the meme",
-  "Counting your missing error responses",
-];
 
 type Overlay = { x: number; y: number; reduced: boolean };
 
@@ -34,17 +26,6 @@ function loadGsap(): Promise<Gsap> {
     });
   }
   return gsapPromise;
-}
-
-let logoWarm = false;
-/** Fetch the optimized fire logo ahead of the click so it never pops in as an empty silhouette. */
-function warmLogo() {
-  if (logoWarm || typeof window === "undefined") return;
-  logoWarm = true;
-  const { props } = getImageProps({ src: ROAST_LOGO_PATH, alt: "", width: 120, height: 120, priority: true });
-  const img = new window.Image();
-  if (props.srcSet) img.srcset = props.srcSet;
-  img.src = String(props.src);
 }
 
 function normalizePath(p: string): string {
@@ -76,11 +57,7 @@ export function RoastTransition() {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const logoWrapRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLDivElement>(null);
-  const embersRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
-  const dotsRef = useRef<HTMLSpanElement>(null);
-  const subRef = useRef<HTMLDivElement>(null);
 
   routerRef.current = router;
   overlayRef.current = overlay;
@@ -174,7 +151,6 @@ export function RoastTransition() {
       const a = findAnchor(e.target);
       if (a && toRoast(a)) {
         void loadGsap().catch(() => undefined);
-        warmLogo();
       }
     };
 
@@ -208,7 +184,6 @@ export function RoastTransition() {
       lockScroll();
       setOverlay({ x, y, reduced });
       void loadGsap().catch(() => undefined);
-      warmLogo();
 
       routerRef.current.prefetch(href);
       routerRef.current.push(href);
@@ -234,9 +209,6 @@ export function RoastTransition() {
   useEffect(() => {
     if (!overlay) return;
     let killed = false;
-    let subInterval: number | null = null;
-
-    const embersEl = embersRef.current;
 
     loadGsap()
       .then((gsap) => {
@@ -244,12 +216,7 @@ export function RoastTransition() {
         gsapRef.current = gsap;
         const root = rootRef.current;
         const ctx = gsap.context(() => {
-          const subs = subRef.current ? Array.from(subRef.current.children) : [];
-          const dots = dotsRef.current ? Array.from(dotsRef.current.children) : [];
-
           if (overlay.reduced) {
-            gsap.set(subs[0], { opacity: 1 });
-            gsap.set(dots, { opacity: 1 });
             gsap.to(root, { opacity: 1, duration: FADE_S, ease: "none" });
             return;
           }
@@ -265,61 +232,7 @@ export function RoastTransition() {
             { scale: 0.6, opacity: 0 },
             { scale: 1, opacity: 1, duration: 0.5, delay: 0.25, ease: "power3.out" },
           );
-          gsap.to(logoRef.current, {
-            scale: 1.04,
-            filter: "brightness(1.18)",
-            duration: 1,
-            delay: 0.85,
-            ease: "sine.inOut",
-            yoyo: true,
-            repeat: -1,
-          });
-
-          gsap.to(dots, {
-            opacity: 1,
-            duration: 0.3,
-            stagger: { each: 0.25, repeat: -1, repeatDelay: 0.45, yoyo: true },
-            ease: "none",
-          });
-
           gsap.fromTo(fillRef.current, { scaleX: 0 }, { scaleX: 1, duration: MIN_MS / 1000, ease: "none" });
-
-          let idx = 0;
-          gsap.fromTo(subs[0], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25, delay: 0.3 });
-          subInterval = window.setInterval(() => {
-            const prev = subs[idx];
-            idx = (idx + 1) % subs.length;
-            gsap.to(prev, { opacity: 0, y: -8, duration: 0.2, ease: "power2.in" });
-            gsap.fromTo(subs[idx], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25, delay: 0.1, ease: "power2.out" });
-          }, SUBLINE_MS);
-
-          const box = embersEl;
-          if (box) {
-            const h = window.innerHeight;
-            for (let i = 0; i < EMBER_COUNT; i += 1) {
-              const el = document.createElement("div");
-              const size = 3 + Math.round(Math.random() * 3);
-              el.className = styles.ember;
-              el.style.width = `${size}px`;
-              el.style.height = `${size}px`;
-              el.style.left = `${Math.random() * 100}%`;
-              if (Math.random() > 0.5) el.style.background = "var(--ov-amber)";
-              box.appendChild(el);
-              gsap.fromTo(
-                el,
-                { y: 0, x: 0, opacity: 0.9, rotation: Math.random() > 0.5 ? 45 : 0 },
-                {
-                  y: -(h * (0.45 + Math.random() * 0.5)),
-                  x: (Math.random() - 0.5) * 120,
-                  opacity: 0,
-                  duration: 2 + Math.random() * 2,
-                  delay: Math.random() * 2,
-                  ease: "power1.out",
-                  repeat: -1,
-                },
-              );
-            }
-          }
         }, root);
         ctxRef.current = ctx;
         tryExit();
@@ -330,8 +243,6 @@ export function RoastTransition() {
 
     return () => {
       killed = true;
-      if (subInterval !== null) window.clearInterval(subInterval);
-      embersEl?.replaceChildren();
     };
   }, [overlay, tryExit, finish]);
 
@@ -356,40 +267,18 @@ export function RoastTransition() {
   return (
     <div ref={rootRef} className={styles.overlay} style={initialStyle} role="status" aria-live="polite">
       <span className={styles.srOnly}>Loading the roast page</span>
-      <div aria-hidden="true" className={styles.embers} ref={embersRef} />
       <div aria-hidden="true" className={styles.stack}>
         <div ref={logoWrapRef} className={styles.logoWrap} style={{ opacity: overlay.reduced ? 1 : 0 }}>
-          <div ref={logoRef}>
-            <Image src={ROAST_LOGO_PATH} alt="" width={120} height={120} priority className={styles.logo} />
-          </div>
+          <AiOrb size={132} state="thinking" />
+          <AppLogo size={46} />
         </div>
-        <p className={styles.headline}>
-          Heating up the roast
-          <span ref={dotsRef}>
-            <span className={styles.dot} style={{ opacity: 0 }}>.</span>
-            <span className={styles.dot} style={{ opacity: 0 }}>.</span>
-            <span className={styles.dot} style={{ opacity: 0 }}>.</span>
-          </span>
-        </p>
-        <div ref={subRef} className={styles.subline}>
-          {SUBLINES.map((s) => (
-            <span key={s} className={styles.subItem}>
-              {s}
-            </span>
-          ))}
-        </div>
+        <p className={styles.headline}>Heating up the roast</p>
         {!overlay.reduced && (
           <div className={styles.track}>
             <div ref={fillRef} className={styles.fill} />
           </div>
         )}
       </div>
-      <p aria-hidden="true" className={`${styles.corner} ${styles.cornerLeft}`}>
-        APIForge / Roast My API
-      </p>
-      <p aria-hidden="true" className={`${styles.corner} ${styles.cornerRight}`}>
-        No mercy, rule-based score
-      </p>
     </div>
   );
 }

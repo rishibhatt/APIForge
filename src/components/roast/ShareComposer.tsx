@@ -3,6 +3,9 @@
 import { useId, useRef, useState } from "react";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
 import type { SanitizedRoastReport } from "@/lib/roast/types";
+import { useTabsPill } from "@/hooks/useTabsPill";
+import ShareImage from "./ShareImage";
+import { CARD_FORMATS, type CardFormat } from "./renderCard";
 import { SHARE_TONES, X_LIMIT, useRoastShare, xLength, type ShareTone } from "./useRoastShare";
 import styles from "./ShareComposer.module.css";
 
@@ -27,12 +30,14 @@ function LinkedInIcon() {
 }
 
 /**
- * Share bar under the poster: tone chips, an editable draft with the X character count, the share
- * targets, and a "challenge a friend" link that the entry page turns into a banner.
+ * The image in three sizes, the post that goes with it, and a challenge link that the entry page
+ * turns into a banner.
  */
 export default function ShareComposer({ report }: ShareComposerProps) {
   const s = useRoastShare(report);
   const uid = useId();
+  const [format, setFormat] = useState<CardFormat>("wide");
+  const { listRef, pillRef } = useTabsPill(format);
   const [tone, setTone] = useState<ShareTone>("roast");
   // null = show the generated draft; a string = the user's own edit.
   const [edited, setEdited] = useState<string | null>(null);
@@ -51,7 +56,42 @@ export default function ShareComposer({ report }: ShareComposerProps) {
   };
 
   return (
-    <div className={styles.composer} role="group" aria-label="Share this roast">
+    <section id="share-image" className={styles.composer} aria-labelledby={`${uid}-title`}>
+      <h2 id={`${uid}-title`} className={styles.title}>
+        Post it
+      </h2>
+
+      <div className={styles.image}>
+        <div ref={listRef} className="t-tabs" role="group" aria-label="Image size">
+          <span ref={pillRef} className="t-tabs-pill" aria-hidden />
+          {CARD_FORMATS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className="t-tab"
+              aria-pressed={format === f.id}
+              onClick={() => setFormat(f.id)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className={styles.frame} data-format={format}>
+          <ShareImage data={s.card} format={format} />
+        </div>
+        <div className={styles.imageFoot}>
+          <button type="button" className={`${styles.btn} ${styles.secondary}`} onClick={() => s.copyCard(format)}>
+            <MaterialIcon name={s.copied === "image" ? "check" : "content_copy"} size="sm" />
+            <span>{s.copied === "image" ? "Copied" : "Copy image"}</span>
+          </button>
+          <button type="button" className={`${styles.btn} ${styles.secondary}`} onClick={() => s.saveCard(format)}>
+            <MaterialIcon name="download" size="sm" />
+            <span>Save image</span>
+          </button>
+          <span className={styles.hint}>{CARD_FORMATS.find((f) => f.id === format)!.use}</span>
+        </div>
+      </div>
+
       <div className={styles.post}>
         <div className={styles.toolbar}>
           <span id={`${uid}-tone`} className={styles.label}>
@@ -122,12 +162,8 @@ export default function ShareComposer({ report }: ShareComposerProps) {
             <MaterialIcon name={s.copied === "post" ? "check" : "content_copy"} size="sm" />
             <span>{s.copied === "post" ? "Copied" : "Copy post"}</span>
           </button>
-          <button type="button" className={`${styles.btn} ${styles.secondary}`} onClick={s.downloadCard}>
-            <MaterialIcon name="download" size="sm" />
-            <span>Save card</span>
-          </button>
           {s.canNativeShare ? (
-            <button type="button" className={`${styles.btn} ${styles.secondary}`} onClick={() => s.shareNative(draft)}>
+            <button type="button" className={`${styles.btn} ${styles.secondary}`} onClick={() => s.shareNative(draft, format)}>
               <MaterialIcon name="share" size="sm" />
               <span>Share…</span>
             </button>
@@ -139,7 +175,7 @@ export default function ShareComposer({ report }: ShareComposerProps) {
         <p className={styles.label} id={`${uid}-challenge`}>
           Challenge a friend
         </p>
-        <p className={styles.challengeLede}>Send them your number. Their entry page shows it before they roast.</p>
+        <p className={styles.challengeLede}>The link shows them your score before they roast theirs, then compares the two.</p>
         <textarea
           ref={challengeRef}
           className={`${styles.draft} ${styles.challengeText}`}
@@ -175,6 +211,6 @@ export default function ShareComposer({ report }: ShareComposerProps) {
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

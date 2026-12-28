@@ -1,51 +1,32 @@
-"use client";
-
-import type { CSSProperties } from "react";
-import Image from "next/image";
-import { APP_LOGO_PATH } from "@/constants/assets";
-import styles from "./AppLogo.module.css";
+import { MARK_PARTS, WORDMARK_PATH, WORDMARK_VIEWBOX } from "@/constants/brand";
 
 export interface AppLogoProps {
-  /** Display height in px; width follows aspect ratio */
+  /** Height in px. The colour follows the text colour. */
   size?: number;
-  /** Cap width so wide marks don’t dominate the header */
-  maxWidth?: number;
   className?: string;
-  priority?: boolean;
-  /** Next/Image quality (1–100); higher keeps fine marks sharp when scaled up */
-  quality?: number;
-  /** Custom logo source path, defaults to APP_LOGO_PATH */
-  src?: string;
 }
 
-export default function AppLogo({
-  size = 42,
-  maxWidth = 180,
-  className = "",
-  priority = false,
-  quality = 95,
-  src = APP_LOGO_PATH,
-}: AppLogoProps) {
+export default function AppLogo({ size = 28, className }: AppLogoProps) {
   return (
-    <span
-      className={`${styles.wrap} ${className}`.trim()}
-      style={
-        {
-          "--app-logo-size": `${size}px`,
-          "--app-logo-max-w": `${maxWidth}px`,
-        } as CSSProperties
-      }
+    <svg className={className} width={size} height={size} viewBox="4 4 56 56" fill="currentColor" aria-hidden>
+      {MARK_PARTS.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+/** The name as artwork. `size` is the height of the capitals. Give the parent link its own accessible name. */
+export function Wordmark({ size, className }: { size?: number; className?: string }) {
+  return (
+    <svg
+      className={className}
+      style={size ? { height: (size * 95) / 70, width: "auto" } : undefined}
+      viewBox={WORDMARK_VIEWBOX}
+      fill="currentColor"
+      aria-hidden
     >
-      <Image
-        src={src}
-        alt=""
-        width={size}
-        height={size}
-        className={styles.img}
-        priority={priority}
-        quality={quality}
-        sizes={`${size}px`}
-      />
-    </span>
+      <path d={WORDMARK_PATH} />
+    </svg>
   );
 }

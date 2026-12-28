@@ -1,4 +1,4 @@
-/* Floating support action. A small action badge, so it is the one place a pill shape is allowed. */
+/* Floating support action. */
 
 .fab {
   position: fixed;
@@ -20,9 +20,9 @@
   gap: 10px;
   height: 44px;
   padding: 0 16px 0 8px;
-  border: 1px solid var(--color-border-strong);
+  border: 0;
   border-radius: 999px;
-  background: var(--color-surface-container);
+  background: var(--card);
   box-shadow: var(--shadow-float);
   color: var(--color-on-surface);
   text-align: left;
@@ -55,7 +55,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--gradient-primary);
+  background: var(--color-cta-fill);
   color: var(--color-cta-foreground);
 }
 
@@ -76,31 +76,15 @@
 }
 
 .label {
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.005em;
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
-.sub {
-  display: none;
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-  color: var(--color-on-surface-subtle);
-}
 
 @media (min-width: 640px) {
   .button {
     height: 48px;
-  }
-
-  .sub {
-    display: block;
   }
 }
 

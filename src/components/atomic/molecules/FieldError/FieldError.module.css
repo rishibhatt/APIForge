@@ -1,0 +1,70 @@
+/* A small card under the field, on its own ground so it reads over the paintings. */
+.note {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 14px 18px 15px 14px;
+  border-radius: 18px;
+  color: var(--color-on-surface);
+  background: var(--color-field-bg);
+  box-shadow: 0 0 0 1px var(--ember-ring), 0 14px 36px -18px var(--ember-shadow);
+  font-family: var(--font-body);
+  text-align: left;
+}
+
+/* The toast's glass ball, in ember. */
+.ball {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--light);
+  background:
+    radial-gradient(circle at 32% 20%, color-mix(in oklab, var(--light) 60%, transparent), transparent 42%),
+    var(--ember-deep);
+  box-shadow: 0 6px 12px -5px var(--ember-shadow);
+}
+
+.note p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.note .title {
+  padding-top: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.note .hint {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-on-surface-variant);
+  text-wrap: pretty;
+}
+
+.note .detail {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--color-on-surface-subtle);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .note {
+    animation: arrive 320ms var(--ease-out);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

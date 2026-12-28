@@ -4,7 +4,7 @@
   "description": "Swagger Editor writes and validates specs. APIForge scores, tests and generates from them. See what each does, where each wins, and when to use both.",
   "competitorName": "Swagger Editor",
   "heroSubtitle": "A spec authoring tool and a spec testing and scoring workbench",
-  "verdict": "Use Swagger Editor to write and edit a spec, to generate server stubs and client libraries in many languages, or to run everything on your own machine. Use APIForge after a spec exists: load a published spec from a URL, score its design, send requests with a CORS fallback, check responses against the schema and generate tests.\n\nThe two tools overlap less than their names suggest, and many teams will use both. We checked the Swagger Editor claims below against Swagger's own pages; where those pages say nothing, the table says so.",
+  "verdict": "Use Swagger Editor to write and edit a spec, to generate server stubs and client libraries in many languages, or to run everything on your own machine. Use APIForge after a spec exists: load a published spec from a URL, score its design, send requests with a CORS fallback, check responses against the schema and generate TypeScript types.\n\nThe two tools overlap less than their names suggest, and many teams will use both. We checked the Swagger Editor claims below against Swagger's own pages; where those pages say nothing, the table says so.",
   "featuresTable": [
     {
       "feature": "Edit the spec",
@@ -88,7 +88,7 @@
     },
     {
       "title": "Code and test generation",
-      "description": "Swagger Editor generates server stubs and client libraries in every popular language, according to Swagger. These are deterministic generators: the same spec produces the same code.\n\nAPIForge generates TypeScript types, IDE prompts, example payloads and a test matrix with AI. The output is fast to get and still needs a human read. APIForge says its AI features currently run on community free-tier models with strict rate limits, so expect limits on large specs. Test cases export to cURL, JavaScript fetch, JSON and a Postman collection. The [guide to generating test cases from an OpenAPI spec](/guides/generate-test-cases-from-openapi) shows how to judge them.",
+      "description": "Swagger Editor generates server stubs and client libraries in every popular language, according to Swagger. These are deterministic generators: the same spec produces the same code.\n\nAPIForge builds TypeScript types from the schema and writes IDE prompts and example payloads with AI. The AI output is fast to get and still needs a human read. APIForge says its AI features currently run on community free-tier models with strict rate limits, so expect limits on large specs. APIForge does not generate test suites. The [guide to generating test cases from an OpenAPI spec](/guides/generate-test-cases-from-openapi) shows how to derive the cases yourself.",
       "apiforgeWay": "AI-written types, payloads and tests, to be reviewed",
       "competitorWay": "Deterministic server stubs and client libraries"
     },
@@ -102,7 +102,7 @@
   "faqs": [
     {
       "question": "Can APIForge replace Swagger Editor?",
-      "answer": "No. APIForge does not edit specs, and it does not cover AsyncAPI or local-only use. It is a better fit once a spec exists and you want to score it, send requests and generate tests."
+      "answer": "No. APIForge does not edit specs, and it does not cover AsyncAPI or local-only use. It is a better fit once a spec exists and you want to score it, send requests and generate types."
     },
     {
       "question": "Do APIForge and Swagger Editor work together?",

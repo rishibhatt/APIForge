@@ -1,7 +1,5 @@
 "use client";
 
-import FireIcon from "@/components/atomic/atoms/FireIcon/FireIcon";
-
 import Link from "next/link";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
 import type { SanitizedRoastReport } from "@/lib/roast/types";
@@ -31,12 +29,10 @@ export default function RoastActions({ report, isRoasting, isPublic, onRoastAgai
         ) : null}
         {onReset ? (
           <button type="button" className={styles.heat} onClick={onReset}>
-            <FireIcon size={22} />
             <span>Roast another API</span>
           </button>
         ) : (
           <Link href="/roast-my-api" className={styles.heat}>
-            <FireIcon size={22} />
             <span>Roast your API</span>
           </Link>
         )}

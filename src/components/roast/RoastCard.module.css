@@ -1,0 +1,124 @@
+/* .card is also the shell of the home page's card row. */
+.card {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 344px;
+  height: 640px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 32px;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--tall-ink);
+  background: var(--tall-ground);
+}
+
+.card p {
+  margin: 0;
+}
+
+.embers {
+  background: var(--band-ember);
+}
+
+.top {
+  display: flex;
+  height: 100px;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px 0;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.source {
+  overflow: hidden;
+  max-width: 100%;
+  flex-shrink: 0;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--tall-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ball {
+  position: relative;
+  width: min(272px, 84%);
+  flex-shrink: 0;
+  align-self: center;
+  margin-top: 12px;
+  aspect-ratio: 1;
+}
+
+/* AiOrb sets its own pixel size inline; here the card decides. */
+.ball .orb {
+  width: 100% !important;
+  height: 100% !important;
+  box-shadow: 0 36px 48px -20px oklch(0.3 0.09 38 / 0.7);
+}
+
+/* No edge of its own: the smoke thins out behind the number. */
+.score {
+  position: absolute;
+  inset: 8%;
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--on-orb);
+  background: var(--orb-haze);
+}
+
+.score span {
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+}
+
+.foot {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 44px 16px 26px;
+  color: var(--on-art);
+  text-wrap: balance;
+}
+
+.habit {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.habit + p:not(.address) {
+  margin-top: 8px;
+}
+
+.foot .address {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  font-size: 14px;
+}

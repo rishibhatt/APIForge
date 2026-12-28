@@ -26,7 +26,7 @@ Point APIForge to any **OpenAPI 3.0** or **Swagger 2.0** URL (including hosted S
 - **Interactive Auto-Fix Preview**: Side-by-side visual diff of original vs. REST-aligned routes with exportable transformations.
 
 ### 3. ⚡ Code, Type & Prompt Forge (Groq LLM Powered)
-- **TypeScript Generation**: Stream production-ready TypeScript client types, interfaces, request shapes, and response models for any endpoint, collection, or full API.
+- **TypeScript Generation**: Generate interfaces for payloads, responses and errors, for one endpoint or a whole collection. Types only, ready to paste.
 - **IDE Meta-Prompts**: Generate tailored context prompts for **Cursor**, **Antigravity**, **GitHub Copilot**, or **Claude** to accelerate feature implementation.
 - **Natural Language Payload Generator**: Describe the payload you need in plain English (e.g., *"Valid user registration with special characters in name and an expired invite token"*), and get valid JSON conforming to the schema.
 
@@ -43,12 +43,7 @@ Point APIForge to any **OpenAPI 3.0** or **Swagger 2.0** URL (including hosted S
 - **Issue Diagnostics**: Identifies type mismatches, missing required properties, unlisted status codes, and unexpected payload properties.
 - **AI Diagnostics**: Explains contract discrepancies in clear language and suggests actionable fixes.
 
-### 6. 📋 AI Test Suite Matrix & Multi-Format Exporter
-- **Automated Scenario Generation**: Generates comprehensive test matrices categorized into **Valid / Happy Path**, **Invalid / Client Error**, and **Edge Case / Boundary** scenarios.
-- **Live Test Runner**: Execute test cases directly against your live API and verify expectations against real HTTP status codes.
-- **Multi-Format Export**: One-click export of generated tests to **cURL**, **JavaScript Fetch**, **JSON**, and **Postman Collections**.
-
-### 7. 🤖 Context-Aware Workspace AI Assistant
+### 6. 🤖 Context-Aware Workspace AI Assistant
 - Embedded floating AI assistant pinned to the active endpoint, schema, and parameters.
 - Ask questions, generate integration snippets, troubleshoot error responses, and draft documentation with zero context-switching.
 
@@ -71,8 +66,6 @@ Point APIForge to any **OpenAPI 3.0** or **Swagger 2.0** URL (including hosted S
 | :--- | :--- |
 | **Contract Drift & Schema Regressions** | Validates runtime server responses against the published OpenAPI spec, catching missing keys or altered types before deployment. |
 | **Inconsistent API Design** | Quality scoring engine identifies non-standard HTTP methods, poor path naming (`camelCase` vs `kebab-case`), missing error responses, and semantic violations. |
-| **Time-Consuming Test Case Writing** | Instantly creates full test matrices covering boundary values, authentication failures, and validation errors. |
-| **Sharing Specs & Postman Collections** | Exports executable cURL, JavaScript, and Postman collections directly from any parsed OpenAPI source. |
 
 ---
 
@@ -80,7 +73,7 @@ Point APIForge to any **OpenAPI 3.0** or **Swagger 2.0** URL (including hosted S
 
 - **Framework**: [Next.js 14 (App Router)](https://nextjs.org/)
 - **UI & State**: React 18, [Zustand](https://github.com/pmndrs/zustand)
-- **Styling**: Modular Vanilla CSS & Design Tokens (Rich Dark/Light Mode, Glassmorphism, Micro-animations)
+- **Styling**: Modular Vanilla CSS & Design Tokens (light and dark themes, reduced-motion support)
 - **AI & LLM Engine**: [Vercel AI SDK](https://sdk.vercel.ai/) with [Groq Cloud](https://groq.com/) (`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`)
 - **Parsers & Validation**: `@apidevtools/swagger-parser`, `js-yaml`
 - **Security & Networking**: Multi-tier SSRF guard, IPv4/IPv6 CIDR validation, header sanitization, rate-limiting, and manual redirect validation
@@ -107,7 +100,7 @@ npm install
 Create a `.env.local` file in the project root:
 
 ```env
-# Groq API Key for AI features (TypeScript generation, payloads, test cases, chat assistant)
+# Groq API Key for AI features (payloads, prompts, type names, chat assistant)
 GROQ_API_KEY=your_groq_api_key_here
 
 # Optional: AI model customization (defaults to llama-3.3-70b-versatile)

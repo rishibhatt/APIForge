@@ -64,6 +64,8 @@ export interface WorkspaceState {
   specServerUrls: string[];
   /** `components.securitySchemes` from parsed spec */
   specSecuritySchemes: Record<string, unknown> | null;
+  /** Self-referencing schemas the endpoints point at with `$ref` */
+  specSchemas: Record<string, unknown>;
   /** URL field (header + landing) */
   specUrlInput: string;
   /** Optional header sent with the spec fetch (docs behind auth). Memory only. */
@@ -97,6 +99,7 @@ export interface WorkspaceState {
     e: Endpoint[],
     serverUrls?: string[],
     securitySchemes?: Record<string, unknown>,
+    schemas?: Record<string, unknown>,
   ) => void;
   setActiveEndpoint: (e: Endpoint | null) => void;
   setActiveTab: (t: OutputTab) => void;
@@ -140,6 +143,7 @@ const initial = {
   specVersion: null as string | null,
   specServerUrls: [] as string[],
   specSecuritySchemes: null as Record<string, unknown> | null,
+  specSchemas: {} as Record<string, unknown>,
   specUrlInput: "",
   specAuthHeader: EMPTY_AUTH_HEADER,
   availableSpecs: [] as SpecChoice[],
@@ -170,7 +174,7 @@ function firstCollectionTag(endpoints: Endpoint[]): string | null {
 
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   ...initial,
-  setEndpoints: (endpoints, serverUrls, securitySchemes) => {
+  setEndpoints: (endpoints, serverUrls, securitySchemes, schemas) => {
     const tag = endpoints.length ? firstCollectionTag(endpoints) : null;
     const firstEp = endpoints.length ? endpoints[0]! : null;
     set({
@@ -183,6 +187,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
         securitySchemes && Object.keys(securitySchemes).length > 0
           ? securitySchemes
           : null,
+      specSchemas: schemas ?? {},
     });
   },
   setActiveEndpoint: (activeEndpoint) =>

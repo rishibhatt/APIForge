@@ -1,23 +1,17 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useSwaggerParser } from "@/hooks/useSwaggerParser";
 import { useWorkspaceStore } from "@/store/workspaceStore";
-import LandingHeader from "@/components/sections/LandingHeader/LandingHeader";
+import HomePage from "@/components/home/HomePage";
 import WorkspaceSidebar from "@/components/atomic/organisms/WorkspaceSidebar/WorkspaceSidebar";
-import HeroSection from "@/components/sections/HeroSection/HeroSection";
-import LandingMarketing from "@/components/sections/LandingMarketing/LandingMarketing";
-import LandingFooter from "@/components/sections/LandingFooter/LandingFooter";
 import shell from "./WorkspaceShell.module.css";
 
 // Workspace-only UI loads on demand so the landing page ships less JavaScript.
 const WorkspaceCodePanel = dynamic(
   () => import("@/components/atomic/organisms/WorkspaceCodePanel/WorkspaceCodePanel"),
-);
-const WorkspaceFooter = dynamic(
-  () => import("@/components/atomic/organisms/WorkspaceFooter/WorkspaceFooter"),
 );
 const WorkspaceHeader = dynamic(
   () => import("@/components/atomic/organisms/WorkspaceHeader/WorkspaceHeader"),
@@ -51,68 +45,36 @@ export default function WorkspaceShell() {
     [parseUrl, setSpecUrlInput]
   );
 
-  const mainClass = useMemo(
-    () =>
-      [
-        shell.main,
-        workspaceVisible ? shell.withWorkspaceMobile : shell.mainLanding,
-        workspaceVisible && focusMode ? shell.mainFocus : "",
-      ]
-        .filter(Boolean)
-        .join(" "),
-    [workspaceVisible, focusMode],
-  );
+  if (!workspaceVisible) {
+    return (
+      <HomePage t={t} isLoading={isLoading} error={error} onForge={onForge} onOpenSpec={onSelectSampleUrl} />
+    );
+  }
+
+  const mainClass = [shell.main, shell.withWorkspaceMobile, focusMode ? shell.mainFocus : ""].filter(Boolean).join(" ");
 
   return (
-    <div
-      className={`${shell.shell} ${workspaceVisible ? shell.workspaceShell : ""} ${focusMode && workspaceVisible ? shell.focusMode : ""}`}
-    >
-      {workspaceVisible ? (
-        <WorkspaceHeader
-          t={t}
-          hasWorkspace={workspaceVisible}
-          isParsing={isLoading}
-          parseError={error}
-          onParse={onForge}
-          onSelectSpec={(url) => void selectSpec(url)}
-        />
-      ) : (
-        <LandingHeader t={t} />
-      )}
-      <WorkspaceSidebar t={t} hasWorkspace={workspaceVisible} />
+    <div className={`${shell.shell} ${shell.workspaceShell} ${focusMode ? shell.focusMode : ""}`}>
+      <WorkspaceHeader
+        t={t}
+        hasWorkspace
+        isParsing={isLoading}
+        parseError={error}
+        onParse={onForge}
+        onSelectSpec={(url) => void selectSpec(url)}
+      />
+      <WorkspaceSidebar t={t} hasWorkspace />
       <main className={mainClass}>
-        {!workspaceVisible ? (
-          <>
-            <HeroSection
-              t={t}
-              isLoading={isLoading}
-              error={error}
-              onForge={onForge}
-              onSelectSampleUrl={onSelectSampleUrl}
-            />
-            <LandingMarketing
-              t={t}
-              isLoading={isLoading}
-              error={error}
-              onForge={onForge}
-            />
-            <LandingFooter t={t} />
-          </>
-        ) : (
-          <div className={shell.workspaceMain}>
-            <div className={`${shell.workspaceChrome} ${shell.workspaceChromeNoCollection}`}>
-              <div className={shell.workspaceEngine}>
-                <WorkspaceCodePanel t={t} />
-              </div>
+        <div className={shell.workspaceMain}>
+          <div className={`${shell.workspaceChrome} ${shell.workspaceChromeNoCollection}`}>
+            <div className={shell.workspaceEngine}>
+              <WorkspaceCodePanel t={t} />
             </div>
           </div>
-        )}
+        </div>
       </main>
-      {workspaceVisible ? <QualityScoreModal t={t} /> : null}
-      {workspaceVisible && !focusMode ? (
-        <MobileBottomNav t={t} hasWorkspace={workspaceVisible} />
-      ) : null}
-      {workspaceVisible ? <WorkspaceFooter t={t} hasWorkspace /> : null}
+      <QualityScoreModal t={t} />
+      {!focusMode ? <MobileBottomNav t={t} hasWorkspace /> : null}
     </div>
   );
 }

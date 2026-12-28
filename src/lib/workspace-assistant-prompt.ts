@@ -24,7 +24,6 @@ export type AssistantPromptKind =
   | "general"
   | "endpoint_explain"
   | "example_response"
-  | "typescript_client"
   | "errors";
 
 export function isAssistantPromptKind(v: unknown): v is AssistantPromptKind {
@@ -32,7 +31,6 @@ export function isAssistantPromptKind(v: unknown): v is AssistantPromptKind {
     v === "general" ||
     v === "endpoint_explain" ||
     v === "example_response" ||
-    v === "typescript_client" ||
     v === "errors"
   );
 }
@@ -51,12 +49,6 @@ function kindGuidance(kind: AssistantPromptKind): string {
         "Derive shape ONLY from the success responses in the context (prefer 2xx).",
         "If the spec includes an explicit example or schema, stay within it.",
         "Output JSON in a fenced code block when showing a body.",
-      ].join(" ");
-    case "typescript_client":
-      return [
-        "The user wants a TypeScript client snippet for the current endpoint only.",
-        "Use fetch() against a placeholder base URL variable (e.g. const baseUrl = \"…\").",
-        "Types and fields must match request/response schemas in the context only.",
       ].join(" ");
     case "errors":
       return [

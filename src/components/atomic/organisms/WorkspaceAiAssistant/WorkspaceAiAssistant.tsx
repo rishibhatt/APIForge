@@ -12,10 +12,14 @@ import type { TranslateFn } from "@/context/LanguageContext";
 import type { WorkspaceAssistantApiContext } from "@/lib/workspace-assistant-context";
 import type { AssistantPromptKind } from "@/lib/workspace-assistant-prompt";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
+import SendButton from "@/components/atomic/atoms/SendButton/SendButton";
 import AiLimitBanner from "@/components/ai/AiLimitBanner";
 import AiMarkdown from "@/components/ai/AiMarkdown";
-import AiShimmer from "@/components/ai/AiShimmer";
-import AssistantIcon from "@/components/ai/AssistantIcon";
+import ThinkingLine from "@/components/ai/ThinkingLine";
+import ThinkingTrace from "@/components/ai/ThinkingTrace";
+import AiOrb from "@/components/ai/AiOrb";
+import ElapsedTime from "@/components/ai/ElapsedTime";
+import { copyWithToast } from "@/components/ai/clipboard";
 import {
   AiRequestError,
   handleAiErrorResponse,
@@ -24,11 +28,20 @@ import {
 } from "@/components/ai/aiRequest";
 import { useProgressStatus } from "@/components/ai/useProgressStatus";
 import { reportAiHeaders, useAiUsage } from "@/hooks/useAiUsage";
+import { splitReasoning } from "@/lib/ai/output";
 import styles from "./WorkspaceAiAssistant.module.css";
 
 export type { WorkspaceAssistantApiContext } from "@/lib/workspace-assistant-context";
 
-type ChatMsg = { id: string; role: "user" | "assistant"; content: string };
+type ChatMsg = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  /** The model's reasoning before the answer; `ms` is set once the answer starts. */
+  thinking?: { text: string; ms?: number };
+  /** What an answer replied to, so it can be asked again. */
+  question?: { text: string; kind: AssistantPromptKind };
+};
 
 function id(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -43,25 +56,8 @@ interface WorkspaceAiAssistantProps {
 const PRESETS: { kind: AssistantPromptKind; labelKey: string }[] = [
   { kind: "endpoint_explain", labelKey: "workspace.assistant.preEndpoint" },
   { kind: "example_response", labelKey: "workspace.assistant.preResponse" },
-  { kind: "typescript_client", labelKey: "workspace.assistant.preTypescript" },
   { kind: "errors", labelKey: "workspace.assistant.preErrors" },
 ];
-
-async function typewriterReveal(
-  full: string,
-  onTick: (slice: string) => void,
-  signal: AbortSignal,
-  speedMs = 12,
-): Promise<void> {
-  for (let i = 0; i <= full.length; i += 3) {
-    if (signal.aborted) return;
-    onTick(full.slice(0, i));
-    if (i < full.length) {
-      await new Promise<void>((r) => setTimeout(r, speedMs));
-    }
-  }
-  if (!signal.aborted) onTick(full);
-}
 
 export default function WorkspaceAiAssistant({
   t,
@@ -174,7 +170,7 @@ export default function WorkspaceAiAssistant({
       setThreads((prev) => {
         const list = [...(prev[threadKey] ?? [])];
         list.push({ id: uid, role: "user", content: userQuery });
-        list.push({ id: aid, role: "assistant", content: "" });
+        list.push({ id: aid, role: "assistant", content: "", question: { text: userQuery, kind } });
         return { ...prev, [threadKey]: list };
       });
 
@@ -189,6 +185,7 @@ export default function WorkspaceAiAssistant({
 
       const onRetry = () => void runRef.current(userQuery, kind);
       let gotText = false;
+      const started = performance.now();
 
       try {
         const res = await fetch("/api/groq/assistant", {
@@ -203,45 +200,59 @@ export default function WorkspaceAiAssistant({
         });
         reportAiHeaders(res.headers);
 
-        const ct = res.headers.get("content-type") ?? "";
-
         if (!res.ok) {
           throw await handleAiErrorResponse(res, { onRetry });
         }
 
-        if (!res.body || !ct.includes("text/plain")) {
-          const full = await res.text();
-          if (!full.trim()) {
-            setError(t("workspace.assistant.aiFailed"));
-            rollback();
-            return;
-          }
-          gotText = true;
-          await typewriterReveal(
-            full,
-            (slice) => patchLast((m) => ({ ...m, content: slice })),
-            ctrl.signal,
-          );
+        if (!res.body) {
+          setError(t("workspace.assistant.aiFailed"));
+          rollback();
           return;
         }
 
+        // Tokens arrive in bursts; the text on screen catches up a little every frame.
+        const instant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let raw = "";
+        let shown = 0;
+        let thoughtMs: number | undefined;
+        const paint = () => {
+          shown = instant ? raw.length : Math.min(raw.length, shown + Math.max(2, Math.ceil((raw.length - shown) / 14)));
+          const { reasoning, answer } = splitReasoning(raw.slice(0, shown));
+          if (answer !== null) thoughtMs ??= performance.now() - started;
+          patchLast((m) => ({
+            ...m,
+            content: answer ?? "",
+            thinking: reasoning.trim() ? { text: reasoning.trim(), ms: thoughtMs } : undefined,
+          }));
+        };
+        const frame = () => new Promise((r) => setTimeout(r, 24));
+
         const reader = res.body.getReader();
         const dec = new TextDecoder();
-        let acc = "";
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          acc += dec.decode(value, { stream: true });
-          if (acc) gotText = true;
-          patchLast((m) => ({ ...m, content: acc }));
+        let reading = true;
+        const read = (async () => {
+          try {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              raw += dec.decode(value, { stream: true });
+              if (splitReasoning(raw).answer) gotText = true;
+            }
+          } finally {
+            reading = false;
+          }
+        })();
+        while (reading || shown < raw.length) {
+          if (ctrl.signal.aborted) break;
+          if (shown < raw.length) paint();
+          await frame();
         }
-        acc += dec.decode();
-        const finalText = acc.trim() ? acc : t("workspace.assistant.emptyReply");
-        patchLast((m) => ({ ...m, content: finalText }));
+        await read;
+        if (!splitReasoning(raw).answer?.trim()) patchLast((m) => ({ ...m, content: t("workspace.assistant.emptyReply") }));
       } catch (e) {
         if (isAbortError(e)) {
           patchLast((m) =>
-            m.content.length === 0 ? { ...m, content: t("workspace.assistant.stopped") } : m,
+            m.content.length === 0 ? { ...m, content: t("workspace.assistant.stopped"), thinking: undefined } : m,
           );
         } else {
           const failure = e instanceof AiRequestError ? e : handleAiThrown(e, { onRetry });
@@ -336,7 +347,7 @@ export default function WorkspaceAiAssistant({
 
       {variant !== "sheet" ? (
         <div className={styles.head}>
-          <AssistantIcon size={20} className={styles.headIcon} />
+          <AiOrb size={22} still />
           <h2 className={styles.title}>APIForge Assistant</h2>
           <span className={styles.beta}>Free model</span>
         </div>
@@ -354,7 +365,7 @@ export default function WorkspaceAiAssistant({
       >
         {messages.length === 0 ? (
           <div className={styles.empty}>
-            <AssistantIcon size={32} className={styles.emptyIcon} animated />
+            <AiOrb size={72} />
             <p className={styles.chatEmpty}>{t("workspace.assistant.lead")}</p>
           </div>
         ) : (
@@ -366,20 +377,42 @@ export default function WorkspaceAiAssistant({
               </div>
             ) : (
               <div key={m.id} className={styles.msgAssistant}>
-                <span className={styles.msgAvatar} aria-hidden>
-                  <AssistantIcon size={20} animated={false} />
-                </span>
+                <AiOrb size={28} still={!(generating && m.id === lastId)} state={m.content ? "streaming" : "thinking"} className={styles.msgAvatar} />
                 <div className={styles.msgBody}>
                   <span className="srOnly">APIForge Assistant: </span>
-                  {m.content.length === 0 && generating && m.id === lastId ? (
-                    <div className={styles.waiting}>
-                      <AiShimmer lines={4} />
-                      <p className={styles.progress} role="status">
-                        {progress}
-                      </p>
-                    </div>
+                  {m.thinking ? <ThinkingTrace text={m.thinking.text} ms={m.thinking.ms} /> : null}
+                  {m.thinking && m.content.length === 0 ? null : m.content.length === 0 && generating && m.id === lastId ? (
+                    <p className={styles.progress}>
+                      <ThinkingLine text={progress} />
+                      <ElapsedTime />
+                    </p>
                   ) : (
-                    <AiMarkdown source={m.content} streaming={generating && m.id === lastId} />
+                    <>
+                      <AiMarkdown source={m.content} streaming={generating && m.id === lastId} />
+                      {m.question && !(generating && m.id === lastId) ? (
+                        <div className={styles.answerActions}>
+                          <button
+                            type="button"
+                            className={`${styles.answerAction} focusRing`}
+                            onClick={() => void copyWithToast(m.content, "Answer")}
+                          >
+                            <MaterialIcon name="content_copy" size="xs" />
+                            Copy
+                          </button>
+                          {m.id === lastId ? (
+                            <button
+                              type="button"
+                              className={`${styles.answerAction} focusRing`}
+                              disabled={exhausted}
+                              onClick={() => void runAssistant(m.question!.text, m.question!.kind)}
+                            >
+                              <MaterialIcon name="refresh" size="xs" />
+                              Ask again
+                            </button>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </>
                   )}
                 </div>
               </div>
@@ -446,15 +479,7 @@ export default function WorkspaceAiAssistant({
             <MaterialIcon name="stop_circle" size="sm" />
           </button>
         ) : (
-          <button
-            type="button"
-            className={`${styles.send} ${canSend ? styles.sendActive : ""} focusRing`}
-            aria-label={t("workspace.assistant.sendAria")}
-            disabled={!canSend}
-            onClick={onSend}
-          >
-            <MaterialIcon name="send" size="sm" />
-          </button>
+          <SendButton label={t("workspace.assistant.sendAria")} ready={canSend} onClick={onSend} className={styles.send} />
         )}
       </div>
       <p className={styles.disclaimer}>{t("workspace.assistant.disclaimer")}</p>

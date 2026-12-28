@@ -7,7 +7,6 @@ import { useScrollReveal } from "@/hooks/useScrollReveal";
  * Roast-page motion on top of the landing reveal hook. Markup opts in with data attributes:
  *
  *   data-reveal / data-reveal-group + data-reveal-item   handled by useScrollReveal
- *   data-grow="0.62"    a meter fill: its inline scaleX(0.62) is the SSR value; it grows from 0 on reveal
  *   data-countup="87"   a number that counts up from 0 once when it scrolls into view (SSR text is the final value)
  *   data-rise           one-time mount entrance, rises 24px without overshoot
  *
@@ -33,21 +32,6 @@ export function useRoastMotion(scope: RefObject<HTMLElement | null>) {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.utils.toArray<HTMLElement>("[data-rise]", root).forEach((el) => {
           gsap.from(el, { y: 24, autoAlpha: 0, duration: 0.8, ease: "power3.out", clearProps: "transform,opacity,visibility" });
-        });
-
-        gsap.utils.toArray<HTMLElement>("[data-grow]", root).forEach((el) => {
-          const target = Number(el.dataset.grow);
-          if (!Number.isFinite(target)) return;
-          gsap.fromTo(
-            el,
-            { scaleX: 0 },
-            {
-              scaleX: target,
-              duration: 1,
-              ease: "power3.out",
-              scrollTrigger: { trigger: el, start: "top 94%", once: true },
-            },
-          );
         });
 
         const restore: (() => void)[] = [];

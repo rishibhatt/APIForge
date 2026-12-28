@@ -5,8 +5,9 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { TranslateFn } from "@/context/LanguageContext";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
-import AssistantIcon from "@/components/ai/AssistantIcon";
+import AiOrb from "@/components/ai/AiOrb";
 import WorkspaceAiAssistant from "@/components/atomic/organisms/WorkspaceAiAssistant/WorkspaceAiAssistant";
+import { usePresence } from "@/hooks/usePresence";
 import { SUPPORT_PATH } from "@/lib/ai/usage-types";
 import type { WorkspaceAssistantApiContext } from "@/lib/workspace-assistant-context";
 import styles from "./WorkspaceAiChatDock.module.css";
@@ -16,25 +17,8 @@ interface WorkspaceAiChatDockProps {
   apiContext: WorkspaceAssistantApiContext;
 }
 
-const HINT_KEY = "apiforge:assistant-hint-seen";
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-function readHintSeen(): boolean {
-  try {
-    return window.sessionStorage.getItem(HINT_KEY) === "1";
-  } catch {
-    return true; // storage blocked: do not nag on every render
-  }
-}
-
-function writeHintSeen() {
-  try {
-    window.sessionStorage.setItem(HINT_KEY, "1");
-  } catch {
-    /* ignore */
-  }
-}
 
 export default function WorkspaceAiChatDock({
   t,
@@ -42,30 +26,17 @@ export default function WorkspaceAiChatDock({
 }: WorkspaceAiChatDockProps) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [hint, setHint] = useState(false);
+  const { mounted: shown, state } = usePresence(open, "--panel-close-dur");
   const titleId = useId();
-  const hintId = useId();
   const fabRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // One-time label on the first visit of the session.
-  useEffect(() => {
-    if (!mounted || readHintSeen()) return;
-    writeHintSeen();
-    setHint(true);
-    const id = window.setTimeout(() => setHint(false), 9000);
-    return () => window.clearTimeout(id);
-  }, [mounted]);
+  useEffect(() => setMounted(true), []);
 
   const close = useCallback(() => setOpen(false), []);
 
   const openDock = useCallback(() => {
-    setHint(false);
     setOpen(true);
   }, []);
 
@@ -144,51 +115,50 @@ export default function WorkspaceAiChatDock({
     };
   }, [open]);
 
+  const button = (
+    <button
+      ref={fabRef}
+      type="button"
+      className={`${styles.fab} t-lit focusRing`}
+      onClick={openDock}
+      aria-expanded={open}
+      aria-haspopup="dialog"
+      aria-label="Ask AI about this endpoint"
+    >
+      <AiOrb size={48} className={styles.fabOrb} />
+      <span className={styles.fabLabel}>
+        <span>
+          Ask AI<span className={styles.fabMore}> about this endpoint</span>
+        </span>
+      </span>
+    </button>
+  );
+
   const dock = (
     <>
-      {!open ? (
-        <div className={styles.fabWrap}>
-          {hint ? (
-            <p id={hintId} className={styles.hint} role="status">
-              Ask the API assistant about this operation
-            </p>
-          ) : null}
-          <button
-            ref={fabRef}
-            type="button"
-            className={`${styles.fab} focusRing`}
-            onClick={openDock}
-            aria-expanded={false}
-            aria-haspopup="dialog"
-            aria-label="Open API assistant"
-            aria-describedby={hint ? hintId : undefined}
-          >
-            <AssistantIcon size={26} />
-          </button>
-        </div>
-      ) : null}
+      {open ? null : button}
 
-      {open ? (
+      {shown ? (
         <>
           <button
             type="button"
             className={styles.backdrop}
+            data-state={state}
             aria-label={t("workspace.assistant.closeBackdrop")}
             onClick={close}
             tabIndex={-1}
           />
           <div
             ref={sheetRef}
-            className={styles.sheet}
+            className={`t-panel-slide ${styles.sheet}`}
+            data-open={state === "is-open"}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
           >
             <div className={styles.sheetHeader}>
               <div className={styles.sheetTitleRow}>
-                <span className={styles.avatar} aria-hidden>
-                  <AssistantIcon size={24} />
-                </span>
+                <AiOrb size={36} still />
                 <div className={styles.titleStack}>
                   <h2 id={titleId} className={styles.sheetTitle}>
                     APIForge Assistant

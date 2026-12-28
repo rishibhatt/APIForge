@@ -2,6 +2,12 @@
  * Client-side checks before POST /api/swagger/parse.
  * Server still performs authoritative parse; this avoids obviously invalid input.
  */
+/** People paste "petstore.swagger.io": a bare domain gets https://, anything else is left alone. */
+export function withScheme(input: string): string {
+  const t = input.trim();
+  return /^[\w-]+(\.[\w-]+)+([:/?#]|$)/.test(t) ? `https://${t}` : t;
+}
+
 export function getSpecUrlValidationError(input: string): string | null {
   const t = input.trim();
   if (!t) {

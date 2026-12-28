@@ -12,7 +12,7 @@ export interface ParseErrorInfo {
 }
 
 const RAW_LINK_FIX =
-  "Paste the raw spec link instead: open the docs page, look for the openapi.json or swagger.json link (often /openapi.json, /swagger.json, /v3/api-docs or /v2/swagger.json) and use that URL.";
+  "Open the docs page in your browser, copy the openapi.json or swagger.json link it loads, and paste that.";
 
 export function describeParseError(rawMessage: string): ParseErrorInfo {
   const raw = rawMessage.trim() || "Parse failed";

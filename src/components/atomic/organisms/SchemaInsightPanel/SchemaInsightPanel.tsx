@@ -7,6 +7,8 @@ import btn from "@/components/atomic/atoms/Button/Button.module.css";
 import HighlightedCode from "@/components/atomic/molecules/HighlightedCode/HighlightedCode";
 import AiLimitBanner from "@/components/ai/AiLimitBanner";
 import AiShimmer from "@/components/ai/AiShimmer";
+import ElapsedTime from "@/components/ai/ElapsedTime";
+import ThinkingLine from "@/components/ai/ThinkingLine";
 import {
   AiRequestError,
   handleAiErrorResponse,
@@ -267,7 +269,7 @@ export default function SchemaInsightPanel({
         <div className={styles.payloadActions}>
           <button
             type="button"
-            className={`${btn.btn} ${nlOutput ? btn.secondary : btn.primary} ${btn.sm} focusRing`}
+            className={`${btn.btn} ${btn.ai} ${btn.sm} t-lit focusRing`}
             onClick={() => void onGeneratePayload()}
             disabled={nlLoading || exhausted || !nlPrompt.trim()}
             aria-busy={nlLoading}
@@ -288,10 +290,11 @@ export default function SchemaInsightPanel({
         </div>
         {nlLoading ? (
           <div className={styles.waiting}>
-            <AiShimmer lines={4} />
-            <p className={styles.progress} role="status">
-              {progress}
+            <p className={styles.progress}>
+              <ThinkingLine text={progress} />
+              <ElapsedTime />
             </p>
+            <AiShimmer lines={4} />
           </div>
         ) : null}
         {nlError ? (
@@ -302,7 +305,7 @@ export default function SchemaInsightPanel({
         {nlOutput ? (
           <div className={styles.result}>
             <div className={styles.nlPre}>
-              <HighlightedCode code={nlOutput} language="json" wrap={false} />
+              <HighlightedCode key={nlOutput} code={nlOutput} language="json" wrap={false} className="t-write" />
             </div>
             <div className={styles.payloadActions}>
               {acceptsBody ? (

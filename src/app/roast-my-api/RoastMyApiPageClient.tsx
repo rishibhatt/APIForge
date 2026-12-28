@@ -5,14 +5,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import LandingHeader from "@/components/sections/LandingHeader/LandingHeader";
 import LandingFooter from "@/components/sections/LandingFooter/LandingFooter";
 import RoastHero from "@/components/roast/RoastHero";
-import RoastInput, { explainRoastError } from "@/components/roast/RoastInput";
+import RoastInput from "@/components/roast/RoastInput";
 import ChallengeBanner from "@/components/roast/ChallengeBanner";
 import ChallengeResult from "@/components/roast/ChallengeResult";
-import { toast } from "@/components/providers/Toaster/toast";
 import RoastProgress from "@/components/roast/RoastProgress";
 import RoastReport from "@/components/roast/RoastReport";
 import RoastFinalCTA from "@/components/roast/RoastFinalCTA";
-import RoastPreview from "@/components/roast/RoastPreview";
+import ShareImage from "@/components/roast/ShareImage";
+import { CARD_FORMATS } from "@/components/roast/renderCard";
+import { EXAMPLE_CARDS } from "@/lib/roast/card";
 import { useRoastMotion } from "@/components/roast/useRoastMotion";
 import shared from "@/components/roast/RoastSection.module.css";
 import type { SanitizedRoastReport } from "@/lib/roast/types";
@@ -40,8 +41,8 @@ const REPORT_PARTS = [
     body: "A projected score, then every proposed change in APIForge before you apply it.",
   },
   {
-    title: "A roast, a meme, a card",
-    body: "A roast written about your actual endpoints, a reaction clip, and a share card built for X and LinkedIn.",
+    title: "A link you can dare people with",
+    body: "Send a challenge. Your friend sees your score first, roasts their own API, and gets the two side by side.",
   },
 ];
 
@@ -84,27 +85,39 @@ function IdleExplainer({ onRoastPetstore, onSupport }: { onRoastPetstore: () => 
 
   return (
     <div ref={ref}>
-      <section className={styles.explainer} aria-labelledby="report-parts-title">
-        <div className={styles.parts}>
-          <h2 id="report-parts-title" className={styles.partsTitle} data-reveal>
-            What comes back
-          </h2>
-          <dl className={styles.partsList} data-reveal-group>
-            {REPORT_PARTS.map((part) => (
-              <div key={part.title} className={styles.part} data-reveal-item>
-                <dt>{part.title}</dt>
-                <dd>{part.body}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+      <section className={styles.cards} aria-labelledby="cards-title">
+        <h2 id="cards-title" className={styles.partsTitle} data-reveal>
+          Every roast comes ready to post
+        </h2>
+        <ul data-reveal-group>
+          {CARD_FORMATS.map((f, i) => (
+            <li key={f.id} data-reveal-item>
+              <ShareImage data={EXAMPLE_CARDS[i]!} format={f.id} />
+              <p>
+                <strong>{f.label}</strong> {f.use}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <div className={styles.sample} data-reveal>
-          <RoastPreview />
+      <section className={styles.explainer} aria-labelledby="report-parts-title">
+        <div className={styles.partsHead} data-reveal>
+          <h2 id="report-parts-title" className={styles.partsTitle}>
+            Behind the jokes is a real review
+          </h2>
           <button type="button" className={shared.btnSecondary} onClick={onRoastPetstore}>
-            Roast Petstore yourself
+            Roast Swagger Petstore
           </button>
         </div>
+        <dl className={styles.partsList} data-reveal-group>
+          {REPORT_PARTS.map((part) => (
+            <div key={part.title} className={styles.part} data-reveal-item>
+              <dt>{part.title}</dt>
+              <dd>{part.body}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <RoastFinalCTA onSupport={onSupport} />
@@ -144,8 +157,6 @@ export default function RoastMyApiPageClient() {
       setError(message);
       setErrorStatus(status);
       setViewState("error");
-      const info = explainRoastError(message, status);
-      toast.error(info.title, { description: info.hint, id: "roast-analyze-error" });
     };
 
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
@@ -183,10 +194,6 @@ export default function RoastMyApiPageClient() {
         setError("Invalid URL");
         setErrorStatus(null);
         setViewState("error");
-        toast.error("That doesn't look like a valid URL", {
-          description: "Start with https:// and use the full address of the spec.",
-          id: "roast-analyze-error",
-        });
         return;
       }
       setActiveUrl(url);
@@ -308,8 +315,7 @@ export default function RoastMyApiPageClient() {
       <main className={styles.mainContent}>
         {viewState !== "complete" ? (
           <div hidden={viewState === "analyzing"}>
-            <section className={styles.intro}>
-              <RoastHero />
+            <RoastHero>
               {beat !== null ? <ChallengeBanner from={fromTitle} beat={beat} /> : null}
               <RoastInput
                 initialUrl={activeUrl}
@@ -318,7 +324,7 @@ export default function RoastMyApiPageClient() {
                 onSubmitUrl={startRoastUrl}
                 onFileUpload={startRoastFile}
               />
-            </section>
+            </RoastHero>
 
             <IdleExplainer onRoastPetstore={() => startRoastUrl(PETSTORE_URL)} onSupport={toggleSupportModal} />
           </div>

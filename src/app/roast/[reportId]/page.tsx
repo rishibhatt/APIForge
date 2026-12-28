@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import PublicRoastClient from "./PublicRoastClient";
-import { getRoastReport } from "@/lib/roast/roastStorage";
+import { cardOf } from "@/lib/roast/card";
+import { findRoastReport } from "@/lib/roast/roastStorage";
 import { normalizeDescription, resolveTitle, SITE_URL } from "@/lib/seo/metadata";
 
-
-export async function generateMetadata({
-  params,
-}: {
+interface PageProps {
   params: { reportId: string };
-}): Promise<Metadata> {
-  const report = getRoastReport(params.reportId);
+  searchParams: { r?: string | string[] };
+}
+
+const tokenOf = ({ r }: PageProps["searchParams"]) => (typeof r === "string" ? r : undefined);
+
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  const report = findRoastReport(params.reportId, tokenOf(searchParams));
 
   if (!report) {
     return {
@@ -20,20 +23,23 @@ export async function generateMetadata({
     };
   }
 
-  // Reports live in an in-memory store and expire, so they are shareable but not indexed.
+  // Shared reports are for people with the link, so they are not indexed.
   const title = `${report.title}: API Roast (${report.score}/100)`;
   const description = normalizeDescription(
     `${report.title} scored ${report.score}/100 (${report.summary.verdict}). ${report.summary.roast}`
   );
-  // Ember roast card, rendered by the edge /api/og route from the data below.
+  const card = cardOf(report);
+  // The roast card, rendered by the edge /api/og route from the data below.
   const imageUrl = `${SITE_URL}/api/og?${new URLSearchParams({
     type: "Roast",
     title,
     score: String(report.score),
     verdict: report.summary.verdict,
-    api: report.title,
+    api: card.title,
+    ...(card.charge ? { charge: card.charge } : {}),
   }).toString()}`;
-  const reportUrl = `${SITE_URL}/roast/${params.reportId}`;
+  // Scrapers follow og:url, so it keeps the signed copy of the report.
+  const reportUrl = `${SITE_URL}/roast/${params.reportId}${report.shareToken ? `?r=${report.shareToken}` : ""}`;
 
   return {
     title: resolveTitle(title),
@@ -63,12 +69,8 @@ export async function generateMetadata({
   };
 }
 
-export default function PublicRoastPage({
-  params,
-}: {
-  params: { reportId: string };
-}) {
-  const report = getRoastReport(params.reportId);
+export default function PublicRoastPage({ params, searchParams }: PageProps) {
+  const report = findRoastReport(params.reportId, tokenOf(searchParams));
   const jsonLd = report
     ? {
         "@context": "https://schema.org",
@@ -89,10 +91,11 @@ export default function PublicRoastPage({
       {jsonLd ? (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          // The title comes from someone else's spec, so "</script>" must not end this tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       ) : null}
-      <PublicRoastClient reportId={params.reportId} />
+      <PublicRoastClient report={report} />
     </>
   );
 }

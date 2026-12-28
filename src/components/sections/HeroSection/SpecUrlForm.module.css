@@ -1,56 +1,56 @@
 /*
  * The spec URL field: the first action on every marketing surface.
- * A deep tonal well with a mono URL, and the lavender→violet "Open workspace" inside it.
+ * The AI orb leads and one round button ends the row.
+ * Hallmark · component: input · genre: modern-minimal · theme: inherits page tokens
+ * states: default · hover · focus · active · disabled · loading · error · success
  */
 .wrap {
-  --field-h: 52px;
+  --field-h: 60px;
   width: 100%;
   max-width: 640px;
 }
 
 .hero {
-  --field-h: 56px;
+  --field-h: 68px;
   max-width: 700px;
 }
 
-/* The field is a command bar: prompt, mono URL, paste, one gradient action.
- * A 1px gradient border sweeps around it while it has focus. */
 @property --p {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
 }
 
+/* The border carries the orb's colours. It is still at rest and travels while the field has focus. */
 .frame {
   --p: 0;
-  padding: 1px;
-  border-radius: calc(var(--radius-md) + 1px);
-  background: var(--color-field-border);
-  background-size: 300% 100%;
-  transition: background-color 160ms ease, box-shadow 200ms ease;
+  --ring: linear-gradient(100deg, var(--ember), var(--ember-peach) 24%, var(--ember-gold) 50%, var(--ember-deep) 76%, var(--ember));
+  padding: 1.5px;
+  border-radius: 20px;
+  background: var(--ring);
+  background-size: 200% 100%;
+  box-shadow: 0 14px 36px -18px var(--ember-shadow);
+  transition: box-shadow 200ms var(--ease-out);
 }
 
 .frame:hover {
-  background: color-mix(in srgb, var(--color-primary) 40%, var(--color-field-border));
+  box-shadow: 0 16px 42px -16px var(--ember-shadow);
+}
+
+/* Not on a rejected field: it would replace the shake. */
+.frame:focus-within:not(.frameError, .frameBusy) {
+  animation: sweep 5s linear infinite;
 }
 
 .frame:focus-within {
-  background-image: linear-gradient(
-    100deg,
-    var(--color-primary-container),
-    var(--color-primary),
-    color-mix(in srgb, var(--color-primary) 30%, var(--color-field-border)),
-    var(--color-primary-container)
-  );
-  animation: sweep 4s linear infinite;
-  box-shadow: 0 10px 40px -14px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  box-shadow: 0 0 0 3px var(--ember-ring), 0 16px 42px -16px var(--ember-shadow);
 }
 
-.frameError,
-.frameError:hover,
-.frameError:focus-within {
-  background: var(--color-error);
-  animation: none;
+.frame.frameError,
+.frame.frameError:hover,
+.frame.frameError:focus-within {
+  background: var(--ember-deep);
+  box-shadow: 0 0 0 3px var(--ember-ring), 0 16px 42px -16px var(--ember-shadow);
 }
 
 /* Busy: the border itself fills left to right as the spec is fetched, parsed, and listed. */
@@ -59,35 +59,23 @@
 .frame.frameBusy:focus-within {
   background-image: linear-gradient(
     90deg,
-    var(--color-primary-container) 0,
-    var(--color-primary) calc(var(--p) * 1%),
+    var(--ember-gold) 0,
+    var(--ember) calc(var(--p) * 1%),
     var(--color-field-border) calc(var(--p) * 1%)
   );
   background-size: 100% 100%;
-  animation: none;
   transition: --p 700ms var(--ease-out), box-shadow 200ms ease;
-  box-shadow: 0 10px 40px -14px color-mix(in srgb, var(--color-primary) 55%, transparent);
 }
 
 .form {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 12px;
   height: var(--field-h);
-  padding: 0 6px 0 var(--space-4);
-  border-radius: var(--radius-md);
+  padding: 0 11px 0 12px;
+  border-radius: 18.5px;
   background: var(--color-field-bg);
   box-shadow: var(--shadow-inner-recess);
-}
-
-.linkIcon {
-  flex-shrink: 0;
-  color: var(--color-on-surface-subtle);
-  transition: color 140ms ease;
-}
-
-.frame:focus-within .linkIcon {
-  color: var(--color-text-accent);
 }
 
 .input {
@@ -98,13 +86,20 @@
   outline: none;
   background: transparent;
   color: var(--color-on-surface);
-  caret-color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 14px;
+  caret-color: var(--ember-deep);
+  font-family: var(--font-body);
+  font-size: 16px;
+  letter-spacing: -0.005em;
+  text-overflow: ellipsis;
+}
+
+/* The frame shows focus for the whole field. */
+.form .input:focus-visible {
+  outline: none;
 }
 
 .hero .input {
-  font-size: 15px;
+  font-size: 17px;
 }
 
 .input::placeholder {
@@ -118,225 +113,36 @@
 .input:-webkit-autofill:focus,
 .input:-webkit-autofill:active {
   -webkit-text-fill-color: var(--color-on-surface);
-  caret-color: var(--color-primary);
+  caret-color: var(--ember-deep);
   box-shadow: 0 0 0 1000px var(--color-field-bg) inset;
   transition: background-color 600000s ease-in-out 0s;
 }
 
-.submit {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: calc(var(--field-h) - 12px);
-  padding: 0 14px 0 var(--space-5);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--gradient-primary);
-  box-shadow: var(--shadow-cta);
-  color: var(--color-cta-foreground);
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.005em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: filter 140ms ease, transform 100ms ease;
-}
-
-.kbd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--color-cta-foreground) 16%, transparent);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.submit:hover:not(:disabled) {
-  filter: brightness(1.07) saturate(1.05);
-}
-
-.submit:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.submit:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.submit:disabled {
-  cursor: progress;
-  filter: saturate(0.6);
-}
-
-.spinner {
-  animation: spin 900ms linear infinite;
-}
-
 @keyframes sweep {
   to {
-    background-position: 300% 0;
+    background-position: 200% 0;
   }
 }
 
 .hint {
   margin: var(--space-3) 0 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--color-on-surface-subtle);
   text-align: inherit;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  text-wrap: balance;
+  --think-base: var(--color-on-surface-variant);
+  --think-highlight: var(--ember-deep);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 2.5s;
-  }
-
-  .frame:focus-within {
+  .frame:focus-within:not(.frameError, .frameBusy) {
     animation: none;
   }
 }
 
-/* Touch floor: 16px input text (no iOS zoom), 44px targets. */
-@media (max-width: 767px) {
-  .input,
+@media (max-width: 560px) {
   .hero .input {
     font-size: 16px;
   }
-}
-
-/* Narrow: the URL gets its own row; paste and the action share the row below. */
-@media (max-width: 560px) {
-  .form {
-    flex-wrap: wrap;
-    height: auto;
-    padding: 6px;
-  }
-
-  .linkIcon {
-    display: none;
-  }
-
-  .input {
-    flex-basis: 100%;
-    height: 44px;
-    padding: 0 var(--space-2);
-  }
-
-  .submit {
-    flex: 1;
-    height: 44px;
-  }
-
-  .kbd {
-    display: none;
-  }
-}
-
-/* Parse progress: three honest steps under the field */
-.steps {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: fit-content;
-  max-width: 100%;
-  margin: var(--space-3) auto 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  text-align: left;
-}
-
-.step {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-on-surface-subtle);
-  transition: color 0.15s ease;
-}
-
-.step_active {
-  color: var(--color-on-surface);
-}
-
-.step_active > :first-child {
-  color: var(--color-text-accent);
-}
-
-.step_done {
-  color: var(--color-on-surface-variant);
-}
-
-.step_done > :first-child {
-  color: var(--color-pill-success-fg);
-}
-
-.errorBox {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-error-surface-border);
-  border-radius: var(--radius-md);
-  background: var(--color-error-surface-bg);
-  text-align: left;
-}
-
-.errorTitle {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--color-on-surface);
-}
-
-.errorTitle > :first-child {
-  flex-shrink: 0;
-  color: var(--color-error);
-}
-
-.errorFix {
-  margin: 0;
-  padding-left: 28px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--color-on-surface-variant);
-}
-
-.errorRaw {
-  margin: 0;
-  padding-left: 28px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--color-on-surface-subtle);
-  overflow-wrap: anywhere;
-}
-
-/* One calm line under the field. The toast carries the explanation and the fix. */
-.inlineError {
-  margin: var(--space-3) 0 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-error);
-  text-align: inherit;
 }

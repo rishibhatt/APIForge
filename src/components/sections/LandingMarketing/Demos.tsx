@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
+import Meter from "@/components/score/Meter";
 import styles from "./Demos.module.css";
 
 /*
  * Small, static recreations of real workspace panels for marketing pages.
  * Values are illustrative and every frame is labeled "Example" in its chrome.
- * Server-safe: no hooks, no client state.
+ * Server-safe: no hooks here, only the meter runs on the client.
  */
 
 interface DemoFrameProps {
@@ -95,15 +96,10 @@ export function ScoreDemo() {
         <span className={styles.scoreNote}>7 pillars · rule-based</span>
       </div>
       <ul className={styles.pillars}>
-        {EXAMPLE_PILLARS.map(([name, value]) => (
+        {EXAMPLE_PILLARS.map(([name, value], i) => (
           <li key={name}>
             <span className={styles.pillarName}>{name}</span>
-            <span className={styles.pillarTrack}>
-              <span
-                className={`${styles.pillarFill} ${value < 65 ? styles.pillarWarn : ""}`}
-                style={{ width: `${value}%` }}
-              />
-            </span>
+            <Meter value={value / 100} index={i} />
             <span className={styles.pillarValue}>{value}</span>
           </li>
         ))}

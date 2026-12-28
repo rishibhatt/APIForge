@@ -15,13 +15,13 @@
 
 .mono {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .muted {
   margin: 0;
   max-width: 72ch;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--color-on-surface-subtle);
   overflow-wrap: anywhere;
@@ -29,7 +29,7 @@
 
 .placeholder {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--color-on-surface-subtle);
 }
 
@@ -43,7 +43,7 @@
 
 .urlBox {
   display: flex;
-  height: 36px;
+  height: 44px;
   min-width: 0;
   flex: 1;
   align-items: center;
@@ -65,14 +65,15 @@
   flex: 1;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--color-on-surface);
 }
 
 .sendBtn {
-  min-width: 96px;
+  min-width: 104px;
+  height: 44px;
 }
 
 /* ——— Server + mode ——— */
@@ -92,24 +93,21 @@
   gap: 6px;
 }
 
-/* Mono uppercase control labels: BASE URL, EXECUTION MODE, PATH PARAMS, RESPONSE */
 .metaLabel,
 .label,
 .groupTitle,
 .responseTitle {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
   line-height: 1.3;
-  text-transform: uppercase;
   color: var(--color-on-surface-subtle);
 }
 
 .fieldError {
   margin: calc(var(--space-1) * -1) 0 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-error);
 }
 
@@ -119,13 +117,13 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  height: 32px;
+  height: 36px;
   box-sizing: border-box;
   border: 1px solid var(--color-field-border);
   border-radius: var(--radius-sm);
   padding: 0 10px;
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--color-on-surface);
   background: var(--color-field-bg);
   outline: none;
@@ -135,7 +133,7 @@
 .input.mono,
 .textarea.mono {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .select {
@@ -240,11 +238,9 @@
   border: none;
   border-bottom: 2px solid transparent;
   padding: 0 var(--space-2);
-  font-family: var(--font-mono);
-  font-size: var(--label-size);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
   white-space: nowrap;
   color: var(--color-on-surface-subtle);
   background: none;
@@ -267,8 +263,8 @@
 
 .subTabActive,
 .subTabActive:hover {
-  color: var(--color-text-accent);
-  border-bottom-color: var(--color-primary);
+  color: var(--color-on-surface);
+  border-bottom-color: var(--color-on-surface);
 }
 
 .count {
@@ -279,8 +275,8 @@
   justify-content: center;
   padding: 0 5px;
   border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: var(--color-on-surface-variant);
@@ -288,10 +284,6 @@
   box-sizing: border-box;
 }
 
-.subTabActive .count {
-  color: var(--color-text-accent);
-  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
-}
 
 .dot {
   width: 6px;
@@ -357,7 +349,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-on-surface-subtle);
 }
@@ -388,7 +380,7 @@
   border-radius: var(--radius-xs);
   padding: 0 12px;
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-on-surface-variant);
   background: transparent;
@@ -399,7 +391,7 @@
 .segBtnSm {
   height: 24px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .segBtn:hover {
@@ -408,8 +400,8 @@
 
 .segBtnActive,
 .segBtnActive:hover {
-  color: var(--color-text-accent);
-  background: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+  background: var(--color-segmented-thumb);
 }
 
 .twoCol,
@@ -463,8 +455,8 @@
   border: 1px solid color-mix(in srgb, var(--status-c) 28%, transparent);
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--status-c);
   background: color-mix(in srgb, var(--status-c) 12%, transparent);
@@ -484,7 +476,7 @@
 
 .metric {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--color-on-surface-variant);
 }
@@ -505,7 +497,7 @@
   gap: var(--space-2);
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-on-surface-variant);
 }
 
@@ -572,7 +564,7 @@
 
 .emptyTitle {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-on-surface);
 }
@@ -580,7 +572,7 @@
 .emptyText {
   margin: 0;
   max-width: 48ch;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--color-on-surface-variant);
 }
@@ -610,7 +602,7 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-on-surface);
 }
@@ -622,7 +614,7 @@
 .noticeText {
   margin: 0;
   max-width: 72ch;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--color-on-surface-variant);
   overflow-wrap: anywhere;
@@ -630,7 +622,7 @@
 
 .requestId {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-on-surface-subtle);
 }
 
@@ -649,7 +641,7 @@
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-xs);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-on-surface-variant);
   background: var(--color-surface-container-low);
@@ -715,7 +707,7 @@ button.schemaChip:hover {
 .codeEmpty {
   margin: 0;
   padding: var(--space-4);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--color-on-surface-subtle);
 }
 
@@ -723,7 +715,7 @@ button.schemaChip:hover {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .headerTable th,
@@ -756,7 +748,7 @@ button.schemaChip:hover {
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--color-pill-success-fg);
 }
 
@@ -775,7 +767,7 @@ button.schemaChip:hover {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 2px var(--space-3);
   padding: var(--space-2) var(--space-3);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -788,11 +780,9 @@ button.schemaChip:hover {
   align-self: start;
   padding: 1px 6px;
   border-radius: var(--radius-xs);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .sevErr {
@@ -807,7 +797,7 @@ button.schemaChip:hover {
 
 .issuePath {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-on-surface);
   overflow-wrap: anywhere;
 }
@@ -823,7 +813,7 @@ button.schemaChip:hover {
   border: 1px solid var(--color-explain-border);
   border-radius: var(--radius-sm);
   background: var(--color-explain-bg);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.55;
   white-space: pre-wrap;
   color: var(--color-on-surface);
@@ -831,36 +821,28 @@ button.schemaChip:hover {
 
 /* ——— Touch ——— */
 @media (max-width: 767px) {
+  /* Send stays in reach while the body or the response is being read. */
   .requestLine {
-    flex-wrap: wrap;
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+    margin-inline: calc(var(--space-4) * -1);
+    padding: var(--space-2) var(--space-4);
+    background: var(--card);
   }
 
-  /* Long URLs wrap to two lines on phones instead of hiding the path */
-  .urlBox {
-    height: auto;
-    min-height: 40px;
-    flex-basis: 100%;
-    align-items: flex-start;
-    padding-top: 9px;
-    padding-bottom: 9px;
-  }
-
+  /* The end of the URL tells operations apart, so a long one is cut at the start. */
   .urlText {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 1.45;
-  }
-
-  .urlMethod {
-    margin-top: -1px;
+    direction: rtl;
+    text-align: left;
   }
 
   .sendBtn {
-    flex: 1 1 100%;
+    min-width: 92px;
+  }
+
+  .responseCol {
+    scroll-margin-top: calc(var(--header-h) + 72px);
   }
 
   .metaRow,
@@ -908,7 +890,7 @@ button.schemaChip:hover {
   min-width: 0;
   max-width: 100%;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* Raw file body (octet-stream, image/*, video/*, PDF…) */
@@ -926,7 +908,7 @@ button.schemaChip:hover {
 .binaryName {
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-on-surface-variant);
   overflow-wrap: anywhere;
 }

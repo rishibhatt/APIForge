@@ -1,211 +1,41 @@
-.teaser {
-  position: relative;
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
-  width: 100%;
-  min-height: 72px;
-  align-items: center;
-  column-gap: var(--space-4);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-  overflow: hidden;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  background: var(--color-surface-container-low);
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-  box-sizing: border-box;
-}
-
-.teaser:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border-default));
-  background: var(--color-surface-container);
-}
-
-/* Diagonal highlight swept across the banner by GSAP. */
-.shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 40%;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 0%,
-    color-mix(in srgb, var(--color-on-surface) 7%, transparent) 50%,
-    transparent 100%
-  );
-  transform: translateX(-130%) skewX(-18deg);
-}
-
-.dial {
-  grid-column: 1;
-  grid-row: 1;
-  width: 48px;
-  height: 48px;
-}
-
-.dialTrack {
-  fill: none;
-  stroke: var(--color-surface-container-highest);
-  stroke-width: 3;
-}
-
-.dialArc {
-  fill: none;
-  stroke: var(--color-text-accent);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.dialNum {
-  grid-column: 1;
-  grid-row: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-on-surface);
-  pointer-events: none;
-}
-
-.copy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.headline {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.3;
-  color: var(--color-on-surface);
-}
-
-.sub {
-  min-width: 0;
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: var(--color-on-surface-variant);
-}
-
-.cta {
-  position: relative;
+.score {
   display: inline-flex;
-  min-height: 40px;
+  height: 36px;
   flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 0 12px 0 16px;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--color-cta-foreground);
-  background: var(--gradient-primary);
-  transition: filter 150ms var(--ease-out), transform 100ms ease;
+  background: var(--card);
+  color: var(--ink-2);
+  font: 500 13px/1 var(--font-body);
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
 }
 
-/* Breathing glow: only the opacity of a pre-painted shadow changes. */
-.cta::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 55%, transparent), 0 4px 16px -2px var(--color-primary);
-  opacity: 0.15;
-  pointer-events: none;
-  animation: breathe 2.8s ease-in-out infinite;
+.score:hover {
+  border-color: var(--color-border-strong);
 }
 
-.teaser:hover .cta {
-  filter: brightness(1.1) saturate(1.05);
-}
-
-.teaser:active .cta {
+.score:active {
   transform: translateY(1px);
 }
 
-.ctaText {
-  white-space: nowrap;
+.score strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.arrow {
-  animation: nudge 2.2s var(--ease-out) infinite;
+.score .meter {
+  width: 52px;
+  height: 10px;
 }
 
-.teaser:hover .arrow {
-  animation-duration: 0.9s;
-}
-
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 0.12;
-  }
-  50% {
-    opacity: 0.65;
-  }
-}
-
-@keyframes nudge {
-  0%,
-  55%,
-  100% {
-    transform: translateX(0);
-  }
-  70% {
-    transform: translateX(4px);
-  }
-  85% {
-    transform: translateX(0);
-  }
-}
-
-@media (max-width: 640px) {
-  .teaser {
-    grid-template-columns: 44px minmax(0, 1fr);
-    row-gap: var(--space-3);
-    column-gap: var(--space-3);
-    padding: var(--space-3);
-  }
-
-  .dial,
-  .dialNum {
-    width: 44px;
-    height: 44px;
-  }
-
-  .headline {
-    font-size: 0.9375rem;
-  }
-
-  .cta {
-    grid-column: 1 / -1;
-    min-height: 44px;
-    width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shine {
+@media (max-width: 639px) {
+  .label,
+  .score .meter {
     display: none;
-  }
-
-  .cta::after {
-    animation: none;
-    opacity: 0;
-  }
-
-  .arrow {
-    animation: none;
   }
 }

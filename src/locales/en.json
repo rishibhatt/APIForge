@@ -388,7 +388,6 @@
       "lead": "Answers use only the loaded spec and the selected operation. Pick a quick prompt or type your own, then send.",
       "preEndpoint": "What does this endpoint do?",
       "preResponse": "Show example response",
-      "preTypescript": "Generate TypeScript client",
       "preErrors": "What are the likely errors?",
       "placeholder": "Ask a question…",
       "sendAria": "Send message",
@@ -433,8 +432,7 @@
   },
   "mobileNav": {
     "aria": "Mobile workspace",
-    "explorer": "Explorer",
-    "code": "Code"
+    "explorer": "Explorer"
   },
   "endpointStrip": {
     "params": "params",

@@ -1,92 +1,47 @@
 .strip {
-  box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
 }
 
-.row {
-  display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin-bottom: 6px;
-}
-
-.row > :first-child {
-  margin-top: 3px;
+.title {
+  margin: 0 0 var(--space-3);
+  color: var(--color-on-surface);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .path {
-  flex: 1 1 0%;
   min-width: 0;
-  max-width: 100%;
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.35;
   color: var(--color-on-surface);
-  overflow-wrap: anywhere;
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-4);
-  row-gap: var(--space-1);
-  min-width: 0;
-  max-width: 100%;
-}
-
-.summary {
-  margin: 0;
-  max-width: min(48rem, 100%);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--color-on-surface-variant);
-  overflow-wrap: anywhere;
-}
-
-.tagPill {
-  display: inline-flex;
-  max-width: 100%;
-  height: 20px;
-  align-items: center;
-  gap: 4px;
-  padding: 0 6px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-xs);
-  overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--color-on-surface-variant);
-  background: var(--color-surface-container);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 
+h1.path {
+  margin-bottom: var(--space-3);
+  font-size: 1.25rem;
+}
+
+.meta,
 .counts {
   display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: var(--label-weight);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  gap: 6px 14px;
   color: var(--color-on-surface-subtle);
+  font-size: 0.875rem;
 }
 
 .counts strong {
-  font-weight: 700;
-  color: var(--color-on-surface-variant);
-  font-variant-numeric: tabular-nums;
+  font-weight: inherit;
 }
 
-@media (max-width: 640px) {
-  .path {
-    font-size: 1rem;
-  }
+.tag {
+  color: var(--color-on-surface-variant);
 }

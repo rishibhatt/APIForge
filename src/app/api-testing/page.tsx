@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     question: "Can I test an API without Postman?",
-    answer: "Yes, for requests that follow from a spec. There is nothing to install and no account. Requests are built from the operations in the OpenAPI file, and you can export them as cURL, JavaScript fetch, JSON or a Postman collection. It does not replace a full client with scripting and shared team collections."
+    answer: "Yes, for requests that follow from a spec. There is nothing to install and no account. Requests are built from the operations in the OpenAPI file. It does not replace a full client with scripting and shared team collections."
   },
   {
     question: "Why do I get a CORS error when testing an API?",

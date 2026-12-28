@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useState, type RefObject } from "react";
 import type { SanitizedRoastReport } from "@/lib/roast/types";
-import { ROAST_LOGO_PATH } from "@/constants/assets";
+import { cardOf } from "@/lib/roast/card";
 import { toast } from "@/components/providers/Toaster/toast";
 import { TIER_LABELS } from "./labels";
+import { cardBlob, type CardFormat } from "./renderCard";
 
 const FALLBACK_ORIGIN = "https://apiforge.info";
 
-export type CopyKey = "link" | "markdown" | "html" | "url" | "post" | "challenge";
+export type CopyKey = "link" | "markdown" | "html" | "url" | "post" | "challenge" | "image";
 export type ShareTone = "roast" | "brag" | "dev";
 
 export const SHARE_TONES: { id: ShareTone; label: string }[] = [
@@ -56,19 +57,19 @@ function buildPostDraft(tone: ShareTone, f: DraftFacts): string {
   const n = `${f.findings} ${f.findings === 1 ? "finding" : "findings"}`;
   const verdict = clip(f.verdict.replace(/\s+/g, " "), 90);
 
+  const worst = f.topPath ? `, worst on ${f.topPath}` : "";
+
   if (tone === "brag") {
-    if (f.score >= 85) {
-      return `🛡️ APIForge Badge: ${t} scored ${f.score}/100 on Roast My API (${f.tier}). ${n}${f.topPath ? `, and the worst of them is ${f.topPath}` : ""}. I'll take it.\n\nScore yours:`;
-    }
-    return `🛡️ APIForge Badge: Ran ${t} through Roast My API: ${f.score}/100, ${f.tier}. ${n}${f.topPath ? `, worst on ${f.topPath}` : ""}. Better to hear it from a bot than from a customer.\n\nScore yours:`;
+    const close = f.score >= 85 ? "I'll take it." : "Better to hear it from a linter than from a customer.";
+    return `${t} got ${f.score}/100 on Roast My API. ${n}${worst}. ${close}\n\nScore yours:`;
   }
 
   if (tone === "dev") {
     const issue = f.topIssue ? ` Top pattern: ${clip(f.topIssue, 110)}` : "";
-    return `🛡️ APIForge API Quality Score: Linted the ${t} spec: ${f.score}/100 (${f.tier}), ${n}.${issue}${f.topPath ? ` (${f.topPath})` : ""}\n\nWorth running yours before the next release. #APIForge #OpenAPI #APIDesign`;
+    return `Linted the ${t} spec: ${f.score}/100, ${n}.${issue}\n\nWorth running yours before the next release. #OpenAPI #APIDesign`;
   }
 
-  return `🔥 APIForge Roast My API: Let a bot roast ${t}. ${f.score}/100, "${f.tier}".\n\n"${verdict}"\n\n${n}${f.topPath ? `, and ${f.topPath} is the one that hurts` : ""}. Roast yours:`;
+  return `I had ${t} roasted. ${f.score}/100, filed under "${f.tier}".\n\n"${verdict}"\n\n${n}${worst}. Your turn:`;
 }
 
 /** Characters X will count for this draft: text, a space, and the 23-character URL. */
@@ -111,9 +112,10 @@ export function useRoastShare(report: SanitizedRoastReport) {
   }, []);
 
   const { summary } = report;
-  const reportUrl = `${origin}/roast/${report.id}`;
-  const roastUrl = `${origin}/roast-my-api`;
-  const badgeUrl = `${origin}/api/roast/badge/${report.id}`;
+  const card = useMemo(() => cardOf(report), [report]);
+  const token = report.shareToken ? `?r=${report.shareToken}` : "";
+  const reportUrl = `${origin}/roast/${report.id}${token}`;
+  const badgeUrl = `${origin}/api/roast/badge/${report.id}${token}`;
   const markdown = `[![APIForge score](${badgeUrl})](${reportUrl})`;
   const html = `<a href="${reportUrl}"><img src="${badgeUrl}" alt="APIForge score" /></a>`;
   const tier = TIER_LABELS[summary.statusTier] ?? summary.statusTier;
@@ -171,7 +173,7 @@ export function useRoastShare(report: SanitizedRoastReport) {
    */
   const shareLinkedIn = useCallback(
     (text: string, fallback?: RefObject<HTMLElement | null>) => {
-      const full = `🛡️ APIForge Badge & Report\n\n${text}\n\n${reportUrl}`;
+      const full = `${text}\n\n${reportUrl}`;
       // Open synchronously so popup blockers see a user gesture; the clipboard write races it.
       window.open(
         `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(full)}`,
@@ -183,211 +185,75 @@ export function useRoastShare(report: SanitizedRoastReport) {
     [copy, reportUrl],
   );
 
-  /** Native share sheet; the caller shows the button only when `canNativeShare`. */
+  const shareWhatsApp = useCallback(
+    (text: string) =>
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${reportUrl}`)}`, "_blank", "noopener,noreferrer"),
+    [reportUrl],
+  );
+
+  const shareReddit = useCallback(() => {
+    const title = `${report.title} scored ${report.score}/100 on Roast My API: "${summary.verdict}"`;
+    window.open(
+      `https://www.reddit.com/submit?url=${encodeURIComponent(reportUrl)}&title=${encodeURIComponent(title)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  }, [report.score, report.title, reportUrl, summary.verdict]);
+
+  /** Native share sheet with the image attached where the device takes files. Shown only when `canNativeShare`. */
   const shareNative = useCallback(
-    async (text: string): Promise<void> => {
+    async (text: string, format: CardFormat): Promise<void> => {
       if (typeof navigator.share !== "function") return;
       try {
-        await navigator.share({ title: `${report.title}: ${report.score}/100`, text, url: reportUrl });
+        const file = new File([await cardBlob(card, format)], `apiforge-roast-${report.score}.png`, { type: "image/png" });
+        const files = navigator.canShare?.({ files: [file] }) ? { files: [file] } : {};
+        await navigator.share({ title: `${report.title}: ${report.score}/100`, text, url: reportUrl, ...files });
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         toast.error("Couldn't open the share sheet", { description: "Use Copy post instead." });
       }
     },
-    [report.score, report.title, reportUrl],
+    [card, report.score, report.title, reportUrl],
   );
 
-  /**
-   * 1200x630 share card in the Roast look: ember dark ground, coral score, verdict headline,
-   * the meme frame currently on screen (same-origin video, so the canvas stays untainted).
-   */
-  const downloadCard = useCallback(() => {
-    const W = 1200;
-    const H = 630;
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const family = getComputedStyle(document.body).fontFamily || "ui-sans-serif, system-ui, sans-serif";
-    const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() || "ui-monospace, monospace";
-
-    const wrap = (text: string, maxWidth: number): string[] => {
-      const lines: string[] = [];
-      let line = "";
-      for (const word of text.split(" ")) {
-        const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width > maxWidth && line) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = test;
-        }
-      }
-      if (line) lines.push(line);
-      return lines;
-    };
-
-    const render = (logo?: HTMLImageElement) => {
-      // Ground + ember glow + grid
-      ctx.fillStyle = "#131315";
-      ctx.fillRect(0, 0, W, H);
-      const glow = ctx.createRadialGradient(W * 0.72, -40, 20, W * 0.72, -40, 620);
-      glow.addColorStop(0, "rgba(255,107,74,0.30)");
-      glow.addColorStop(1, "rgba(255,107,74,0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "rgba(255,255,255,0.035)";
-      ctx.lineWidth = 1;
-      for (let x = 0; x <= W; x += 44) {
-        ctx.beginPath();
-        ctx.moveTo(x + 0.5, 0);
-        ctx.lineTo(x + 0.5, H);
-        ctx.stroke();
-      }
-      for (let y = 0; y <= H; y += 44) {
-        ctx.beginPath();
-        ctx.moveTo(0, y + 0.5);
-        ctx.lineTo(W, y + 0.5);
-        ctx.stroke();
-      }
-
-      // Meme frame on the right, if the clip has a decoded frame
-      const video = document.querySelector<HTMLVideoElement>("video[data-roast-meme]");
-      const mx = 712;
-      const my = 112;
-      const mw = 432;
-      const mh = 432;
-      if (video && video.readyState >= 2 && video.videoWidth > 0) {
-        const vr = video.videoWidth / video.videoHeight;
-        let sw = video.videoWidth;
-        let sh = video.videoHeight;
-        let sx = 0;
-        let sy = 0;
-        if (vr > 1) {
-          sw = sh;
-          sx = (video.videoWidth - sw) / 2;
-        } else {
-          sh = sw;
-          sy = (video.videoHeight - sh) / 2;
-        }
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(mx, my, mw, mh, 8);
-        ctx.clip();
-        ctx.drawImage(video, sx, sy, sw, sh, mx, my, mw, mh);
-        const shade = ctx.createLinearGradient(0, my + mh - 150, 0, my + mh);
-        shade.addColorStop(0, "rgba(0,0,0,0)");
-        shade.addColorStop(1, "rgba(0,0,0,0.78)");
-        ctx.fillStyle = shade;
-        ctx.fillRect(mx, my + mh - 150, mw, 150);
-        ctx.restore();
-        const cap = summary.meme?.caption;
-        if (cap) {
-          ctx.fillStyle = "#ffffff";
-          ctx.font = `800 26px ${family}`;
-          let cy = my + mh - 24;
-          for (const l of wrap(cap.toUpperCase(), mw - 48).slice(0, 3).reverse()) {
-            ctx.fillText(l, mx + 24, cy);
-            cy -= 32;
-          }
-        }
-      } else {
-        ctx.strokeStyle = "rgba(255,107,74,0.35)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(mx, my, mw, mh);
-      }
-
-      // Brand
-      let bx = 64;
-      if (logo && logo.naturalWidth > 0) {
-        ctx.drawImage(logo, 64, 52, 36, 36);
-        bx = 112;
-      }
-      ctx.fillStyle = "#e5e1e4";
-      ctx.font = `800 26px ${family}`;
-      ctx.fillText("APIForge", bx, 80);
-      const bw = ctx.measureText("APIForge").width;
-      ctx.fillStyle = "#ff7a5c";
-      ctx.font = `600 15px ${mono}`;
-      ctx.fillText("ROAST MY API", bx + bw + 14, 79);
-
-      // Spec title
-      ctx.fillStyle = "#958ea0";
-      ctx.font = `600 18px ${mono}`;
-      ctx.fillText(report.title.slice(0, 48).toUpperCase(), 64, 150);
-
-      // Score
-      ctx.fillStyle = "#ff6b4a";
-      ctx.font = `800 148px ${family}`;
-      ctx.fillText(String(report.score), 58, 294);
-      const sw2 = ctx.measureText(String(report.score)).width;
-      ctx.fillStyle = "#958ea0";
-      ctx.font = `700 38px ${family}`;
-      ctx.fillText("/100", 58 + sw2 + 10, 294);
-
-      // Tier stamp
-      ctx.save();
-      ctx.translate(64 + sw2 + 150, 230);
-      ctx.rotate(-0.08);
-      ctx.strokeStyle = "#ff6b4a";
-      ctx.lineWidth = 3;
-      ctx.font = `800 20px ${mono}`;
-      const tw = ctx.measureText(tier.toUpperCase()).width + 28;
-      ctx.strokeRect(0, -26, tw, 40);
-      ctx.fillStyle = "#ff6b4a";
-      ctx.fillText(tier.toUpperCase(), 14, 2);
-      ctx.restore();
-
-      // Verdict
-      ctx.fillStyle = "#ffffff";
-      ctx.font = `800 46px ${family}`;
-      let y = 376;
-      for (const line of wrap(summary.verdict, 600).slice(0, 2)) {
-        ctx.fillText(line, 64, y);
-        y += 54;
-      }
-
-      // Roast excerpt
-      ctx.fillStyle = "#cbc3d7";
-      ctx.font = `500 22px ${family}`;
-      y += 6;
-      for (const line of wrap(firstSentence(summary.roast, 140), 600).slice(0, 3)) {
-        ctx.fillText(line, 64, y);
-        y += 31;
-      }
-
-      // Attribution
-      ctx.fillStyle = "#958ea0";
-      ctx.font = `600 16px ${mono}`;
-      ctx.fillText(`${report.endpointsCount} ENDPOINTS · ${summary.totalFindings} ISSUES · APIFORGE.INFO/ROAST-MY-API`, 64, 584);
-
+  const saveCard = useCallback(
+    async (format: CardFormat) => {
       try {
+        const href = URL.createObjectURL(await cardBlob(card, format));
         const link = document.createElement("a");
-        link.download = `apiforge-roast-${report.score}.png`;
-        link.href = canvas.toDataURL("image/png");
+        link.download = `apiforge-roast-${report.score}-${format}.png`;
+        link.href = href;
         link.click();
-        toast.success("Card saved", { description: link.download, id: "roast-card" });
+        window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
+        toast.success("Image saved", { description: link.download, id: "roast-card" });
       } catch {
-        toast.error("Couldn't save the card", { description: "Take a screenshot of the poster instead.", id: "roast-card" });
+        toast.error("Couldn't save the image", { description: "Take a screenshot of the card instead.", id: "roast-card" });
       }
-    };
+    },
+    [card, report.score],
+  );
 
-    const logo = new Image();
-    logo.onload = () => render(logo);
-    logo.onerror = () => render();
-    logo.src = ROAST_LOGO_PATH;
-  }, [report, summary, tier]);
+  const copyCard = useCallback(
+    async (format: CardFormat) => {
+      try {
+        // The promise goes in as it is: Safari rejects a clipboard write that waits for the image first.
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": cardBlob(card, format) })]);
+        setCopied("image");
+        window.setTimeout(() => setCopied((k) => (k === "image" ? null : k)), 2000);
+        toast.success("Image copied", { description: "Paste it into your post.", id: "roast-card" });
+      } catch {
+        toast.error("Couldn't copy the image", { description: "Use Save image instead.", id: "roast-card" });
+      }
+    },
+    [card],
+  );
 
   return {
-    origin,
+    card,
     reportUrl,
-    roastUrl,
     badgeUrl,
     markdown,
     html,
-    tier,
     draftFor,
     challengeUrl,
     challengeMessage,
@@ -398,6 +264,9 @@ export function useRoastShare(report: SanitizedRoastReport) {
     shareX,
     shareLinkedIn,
     shareNative,
-    downloadCard,
+    shareWhatsApp,
+    shareReddit,
+    saveCard,
+    copyCard,
   };
 }

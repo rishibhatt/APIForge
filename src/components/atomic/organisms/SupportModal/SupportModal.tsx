@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import MaterialIcon from "@/components/atomic/atoms/Icon/MaterialIcon";
 import btn from "@/components/atomic/atoms/Button/Button.module.css";
 import type { TranslateFn } from "@/context/LanguageContext";
+import { useTabsPill } from "@/hooks/useTabsPill";
+import { usePresence } from "@/hooks/usePresence";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import styles from "./SupportModal.module.css";
 
@@ -36,6 +38,8 @@ export default function SupportModal({ t }: SupportModalProps) {
   const [copied, setCopied] = useState(false);
   const [qrLoaded, setQrLoaded] = useState(false);
   const [bmacLoaded, setBmacLoaded] = useState(false);
+  const { listRef, pillRef } = useTabsPill(open ? activeTab : "");
+  const { mounted, state } = usePresence(open, "--modal-close-dur");
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
@@ -97,7 +101,7 @@ export default function SupportModal({ t }: SupportModalProps) {
     };
   }, [open]);
 
-  if (!open || typeof document === "undefined") return null;
+  if (!mounted || typeof document === "undefined") return null;
 
   const tabs: { id: Tab; label: string; icon: string }[] = [
     { id: "bmac", label: "Card", icon: "credit_card" },
@@ -107,6 +111,7 @@ export default function SupportModal({ t }: SupportModalProps) {
   return createPortal(
     <div
       className={styles.backdrop}
+      data-state={state}
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -114,7 +119,7 @@ export default function SupportModal({ t }: SupportModalProps) {
     >
       <div
         ref={panelRef}
-        className={styles.panel}
+        className={`t-modal ${state} ${styles.panel}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="support-modal-title"
@@ -141,7 +146,8 @@ export default function SupportModal({ t }: SupportModalProps) {
           </button>
         </header>
 
-        <div className={styles.tabs} role="tablist" aria-label="Payment method">
+        <div ref={listRef} className={`t-tabs ${styles.tabs}`} role="tablist" aria-label="Payment method">
+          <span ref={pillRef} className="t-tabs-pill" aria-hidden />
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -150,7 +156,7 @@ export default function SupportModal({ t }: SupportModalProps) {
               id={`support-tab-${tab.id}`}
               aria-selected={activeTab === tab.id}
               aria-controls={`support-panel-${tab.id}`}
-              className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ""}`}
+              className={`t-tab ${styles.tab}`}
               onClick={() => setActiveTab(tab.id)}
             >
               <MaterialIcon name={tab.icon} size="xs" />
